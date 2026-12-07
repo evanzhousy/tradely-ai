@@ -3,6 +3,9 @@ import type { Locale } from "@/i18n/messages";
 /** The public setup page for Tradely's MCP connector (src/server/mcp.server.ts). */
 export const CONNECTOR_URL = "https://www.tradely.ai/mcp";
 export const SUPPORT_EMAIL = "support@tradely.ai";
+/** Tradely's listing in Claude's connector directory (Community, published 2026-12-06). */
+export const CLAUDE_DIRECTORY_URL =
+	"https://claude.ai/directory/connectors/tradely";
 
 export type ConnectorSection = {
 	heading: string;
@@ -10,6 +13,7 @@ export type ConnectorSection = {
 	bullets?: string[];
 	/** A command or address shown as code, to copy. */
 	code?: string;
+	/** A site path, or a full https:// address that opens in a new tab. */
 	link?: { href: string; label: string };
 };
 
@@ -32,16 +36,26 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "Add it to Claude",
 				paragraphs: [
-					"In Claude on the web or the desktop app, open Settings, then Connectors. If Tradely is in the directory, choose it and connect. Otherwise choose Add custom connector, name it Tradely and enter the address below. There is nothing to sign in to. Custom connectors depend on your Claude plan.",
+					"Tradely is in Claude's connector directory. Open its listing and choose Connect. There is nothing to sign in to.",
 					"Turn Tradely on for a chat from the tools menu, then ask about an options concept.",
+				],
+				link: {
+					href: CLAUDE_DIRECTORY_URL,
+					label: "Open Tradely in the Claude directory",
+				},
+			},
+			{
+				heading: "Add it by address",
+				paragraphs: [
+					"In Claude, you can also open Settings, then Connectors, choose Add custom connector, name it Tradely and enter the address below. Custom connectors depend on your Claude plan.",
+					"In ChatGPT, turn on developer mode in the Apps settings, then create a connector with the address below and no authentication.",
 				],
 				code: CONNECTOR_URL,
 			},
 			{
-				heading: "Add it to ChatGPT or Claude Code",
+				heading: "Add it to Claude Code",
 				paragraphs: [
-					"In ChatGPT, turn on developer mode in the Apps settings, then create a connector with the address above and no authentication.",
-					"In Claude Code, add it from the terminal. Coding tools show the lesson's title, summary and link instead of the film.",
+					"Add it from the terminal. Coding tools show the lesson's title, summary and link instead of the film.",
 				],
 				code: `claude mcp add --transport http tradely ${CONNECTOR_URL}`,
 			},
@@ -100,16 +114,26 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "添加到 Claude",
 				paragraphs: [
-					"在 Claude 网页版或桌面应用中打开“设置”，再进入“连接器”。如果目录中已有 Tradely，选择它并连接；否则选择“添加自定义连接器”，命名为 Tradely 并填入下方地址。无需登录。能否添加自定义连接器取决于你的 Claude 套餐。",
+					"Tradely 已收录在 Claude 的连接器目录中。打开它的目录页并点击“Connect”（连接），无需登录。",
 					"在对话的工具菜单中打开 Tradely，然后提问期权概念即可。",
+				],
+				link: {
+					href: CLAUDE_DIRECTORY_URL,
+					label: "在 Claude 目录中打开 Tradely",
+				},
+			},
+			{
+				heading: "通过地址添加",
+				paragraphs: [
+					"在 Claude 中，也可以打开“设置”，进入“连接器”，选择“添加自定义连接器”，命名为 Tradely 并填入下方地址。能否添加自定义连接器取决于你的 Claude 套餐。",
+					"在 ChatGPT 中，于 Apps 设置里开启开发者模式，然后用下方地址创建连接器，认证方式选择“无”。",
 				],
 				code: CONNECTOR_URL,
 			},
 			{
-				heading: "添加到 ChatGPT 或 Claude Code",
+				heading: "添加到 Claude Code",
 				paragraphs: [
-					"在 ChatGPT 中，于 Apps 设置里开启开发者模式，然后用上方地址创建连接器，认证方式选择“无”。",
-					"在 Claude Code 中，可在终端添加。编程工具会显示课程标题、简介和链接，而不是动画。",
+					"在终端中添加。编程工具会显示课程标题、简介和链接，而不是动画。",
 				],
 				code: `claude mcp add --transport http tradely ${CONNECTOR_URL}`,
 			},

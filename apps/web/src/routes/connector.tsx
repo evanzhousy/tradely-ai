@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { ExternalLinkIcon } from "lucide-react";
 import { useRef } from "react";
 import { PageIntro } from "@/components/page-intro";
 import { ScrollProgress } from "@/components/scroll-progress";
@@ -75,12 +76,28 @@ function ConnectorPage() {
 								) : null}
 								{section.link ? (
 									<p>
-										<Link
-											to={section.link.href}
-											className="font-medium underline underline-offset-4"
-										>
-											{section.link.label}
-										</Link>
+										{section.link.href.startsWith("https://") ? (
+											<a
+												href={section.link.href}
+												target="_blank"
+												rel="noopener noreferrer"
+												className="font-medium underline underline-offset-4"
+											>
+												{section.link.label}
+												<ExternalLinkIcon
+													aria-hidden="true"
+													size={14}
+													className="ms-1.5 inline align-[-0.125em]"
+												/>
+											</a>
+										) : (
+											<Link
+												to={section.link.href}
+												className="font-medium underline underline-offset-4"
+											>
+												{section.link.label}
+											</Link>
+										)}
 									</p>
 								) : null}
 							</section>
