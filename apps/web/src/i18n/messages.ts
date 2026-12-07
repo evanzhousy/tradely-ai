@@ -160,6 +160,19 @@ const messages = {
 		"nav.optionsTraders": "Options traders",
 		"nav.changelog": "Changelog",
 		"nav.blog": "Blog",
+		"home.claudeLabel": "Tradely in Claude",
+		"home.claudeTitle": "Watch a lesson without leaving the chat.",
+		"home.claudeDescription":
+			"Tradely is now listed in Claude’s connector directory. Connect it, ask about an options idea, and Claude can play the lesson’s film and practice in the conversation. Free, read-only, no account.",
+		"home.claudeAskLabel": "Try asking",
+		"home.claudeAsk": "Explain calls vs puts with the Tradely lesson.",
+		"home.claudeOpen": "Open Tradely in Claude",
+		"home.claudeSetup": "How to add it",
+		"home.claudeAnnouncement": "Read the announcement",
+		"home.claudeLessonsTitle": "Lessons that play in Claude",
+		"home.claudeOtherLessons":
+			"Ask about any other lesson and Claude gets its title, summary and link.",
+		"home.newTab": "(opens in a new tab)",
 		"home.guidesTitle": "Start with a question about options.",
 		"home.guidesDescription":
 			"Six free guides, from choosing a strike to reading gamma exposure. Worked examples, clear assumptions and a chance to check your understanding.",
@@ -493,6 +506,19 @@ const messages = {
 		"nav.optionsTraders": "期权交易者",
 		"nav.changelog": "更新日志",
 		"nav.blog": "博客",
+		"home.claudeLabel": "在 Claude 中学习",
+		"home.claudeTitle": "不离开对话，也能看 Tradely 的课程。",
+		"home.claudeDescription":
+			"Tradely 已收录在 Claude 的连接器目录中。连接后提问期权概念，Claude 可以在对话中播放这节课的动画和练习。免费、只读，无需账户。",
+		"home.claudeAskLabel": "可以这样问",
+		"home.claudeAsk": "用 Tradely 的课程讲讲看涨期权和看跌期权的区别。",
+		"home.claudeOpen": "在 Claude 目录中打开 Tradely",
+		"home.claudeSetup": "添加方法",
+		"home.claudeAnnouncement": "阅读发布文章",
+		"home.claudeLessonsTitle": "可在 Claude 中播放的课程",
+		"home.claudeOtherLessons":
+			"问到其他课程时，Claude 会收到课程标题、简介和链接。",
+		"home.newTab": "（在新标签页打开）",
 		"home.guidesTitle": "从一个期权问题开始。",
 		"home.guidesDescription":
 			"六篇免费英文指南，从选择行权价到解读 Gamma 敞口：示例计算、明确假设与理解检查。",

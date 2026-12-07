@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { AppLink } from "@/components/app-link";
 import { GuideCards } from "@/components/guide-cards";
+import { LandingClaudeConnector } from "@/components/landing-claude-connector";
 import { LandingCurriculum } from "@/components/landing-curriculum";
 import { LandingLessonSample } from "@/components/landing-lesson-sample";
 import { useLandingMotion } from "@/components/landing-motion";
@@ -178,6 +179,7 @@ function HomeComponent() {
 				</div>
 			</section>
 			<LandingLessonSample />
+			<LandingClaudeConnector />
 			<section
 				className="observatory-container flex flex-col gap-6 py-12"
 				aria-labelledby="home-guides-title"
