@@ -64,6 +64,7 @@ const SEND_BEACON_EVENTS = new Set<AnalyticsEventName>([
 	"analytics_consent_updated",
 	"auth_sign_in_completed",
 	"billing_action_redirected",
+	"connector_link_opened",
 	"guest_work_save_requested",
 	"guest_work_import_succeeded",
 	"lesson_completed",

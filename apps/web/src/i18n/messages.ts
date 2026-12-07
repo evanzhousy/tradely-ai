@@ -159,6 +159,7 @@ const messages = {
 		"nav.guides": "Guides",
 		"nav.optionsTraders": "Options traders",
 		"nav.changelog": "Changelog",
+		"nav.blog": "Blog",
 		"home.guidesTitle": "Start with a question about options.",
 		"home.guidesDescription":
 			"Six free guides, from choosing a strike to reading gamma exposure. Worked examples, clear assumptions and a chance to check your understanding.",
@@ -491,6 +492,7 @@ const messages = {
 		"nav.guides": "知识指南",
 		"nav.optionsTraders": "期权交易者",
 		"nav.changelog": "更新日志",
+		"nav.blog": "博客",
 		"home.guidesTitle": "从一个期权问题开始。",
 		"home.guidesDescription":
 			"六篇免费英文指南，从选择行权价到解读 Gamma 敞口：示例计算、明确假设与理解检查。",

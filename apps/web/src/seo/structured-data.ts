@@ -1,3 +1,4 @@
+import type { BlogPost } from "@/content/blog";
 import type { Guide } from "@/content/guides";
 import { guideShareCards } from "./share-cards";
 import { canonicalUrl, SITE_NAME, SITE_ORIGIN, serializeJsonLd } from "./site";
@@ -49,6 +50,49 @@ export function guideStructuredData(guide: Guide) {
 							item: canonicalUrl("/guides"),
 						},
 						{ "@type": "ListItem", position: 3, name: guide.title, item: url },
+					],
+				},
+			],
+		}),
+	};
+}
+
+export function blogPostStructuredData(post: BlogPost) {
+	const url = canonicalUrl(`/blog/${post.slug}`);
+	return {
+		type: "application/ld+json",
+		children: serializeJsonLd({
+			"@context": "https://schema.org",
+			"@graph": [
+				organization,
+				{
+					"@type": "BlogPosting",
+					headline: post.title,
+					description: post.description,
+					inLanguage: "en",
+					datePublished: post.published,
+					dateModified: post.updated ?? post.published,
+					image: canonicalUrl(post.image.src),
+					mainEntityOfPage: url,
+					author: { "@id": organization["@id"] },
+					publisher: { "@id": organization["@id"] },
+				},
+				{
+					"@type": "BreadcrumbList",
+					itemListElement: [
+						{
+							"@type": "ListItem",
+							position: 1,
+							name: "Home",
+							item: `${SITE_ORIGIN}/`,
+						},
+						{
+							"@type": "ListItem",
+							position: 2,
+							name: "Blog",
+							item: canonicalUrl("/blog"),
+						},
+						{ "@type": "ListItem", position: 3, name: post.title, item: url },
 					],
 				},
 			],

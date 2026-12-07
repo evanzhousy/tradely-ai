@@ -1,3 +1,4 @@
+import { blogPosts, getBlogPost } from "@/content/blog";
 import { getLesson, tradingFlowCourse } from "@/content/course";
 import { getGuide, guides } from "@/content/guides";
 import { getLocalizedCourse } from "@/i18n/course";
@@ -39,6 +40,14 @@ const staticPages: SeoPage[] = [
 		title: "Options Guides with Interactive Examples | Tradely",
 		description:
 			"Free options guides: choosing a strike and expiry, how many contracts to buy, covered calls vs cash-secured puts, gamma exposure, open interest and IV crush.",
+		index: true,
+		sitemap: true,
+	},
+	{
+		path: "/blog",
+		title: "Blog: News and Notes from Tradely | Tradely",
+		description:
+			"News from Tradely, the free visual options course: new ways to learn, such as playing Tradely lessons inside Claude, and the thinking behind them.",
 		index: true,
 		sitemap: true,
 	},
@@ -202,6 +211,20 @@ export function seoPage(path: string): SeoPage | undefined {
 					: undefined,
 			};
 	}
+	if (normalized.startsWith("/blog/")) {
+		const post = getBlogPost(normalized.slice("/blog/".length));
+		if (post)
+			return {
+				path: normalized,
+				title: `${post.title} | Tradely`,
+				description: post.description,
+				index: true,
+				sitemap: true,
+				updated: post.updated ?? post.published,
+				article: true,
+				image: post.image.src,
+			};
+	}
 	if (normalized.startsWith("/learn/")) {
 		const lesson = getLesson(normalized.slice("/learn/".length));
 		if (lesson)
@@ -295,6 +318,7 @@ export function indexablePages(): SeoPage[] {
 	return [
 		...staticPages,
 		...guides.map((guide) => seoPage(`/guides/${guide.slug}`)),
+		...blogPosts.map((post) => seoPage(`/blog/${post.slug}`)),
 		...tradingFlowCourse.lessons.map((lesson) =>
 			seoPage(`/learn/${lesson.slug}`),
 		),
@@ -332,9 +356,12 @@ export function llmsTxt(): string {
 	const directory = section((path) => path === "/options-traders");
 	const guidePages = section((path) => path.startsWith("/guides"));
 	const lessons = section((path) => path.startsWith("/learn/"));
+	const blog = section((path) => path.startsWith("/blog"));
 	const other = pages.filter(
 		(page) =>
-			![...start, ...directory, ...guidePages, ...lessons].includes(page),
+			![...start, ...directory, ...guidePages, ...lessons, ...blog].includes(
+				page,
+			),
 	);
 	return [
 		"# Tradely",
@@ -357,6 +384,9 @@ export function llmsTxt(): string {
 		"",
 		"## Lessons",
 		...lessons.map((page) => llmsLink(page)),
+		"",
+		"## Blog",
+		...blog.map((page) => llmsLink(page)),
 		"",
 		"## Optional",
 		...other.map((page) => llmsLink(page)),

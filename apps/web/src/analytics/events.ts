@@ -256,6 +256,11 @@ export type AnalyticsEventMap = {
 		placement: "post" | "subreddit_list";
 		subreddit: string;
 	};
+	/** A link toward the Claude connector: its directory listing, the /connector page or the post. */
+	connector_link_opened: {
+		surface: "home" | "blog";
+		destination: "claude_directory" | "connector_page" | "blog_post";
+	};
 	/** A list filter changed by the visitor. Search text is never sent, only that a search ran. */
 	options_list_filtered: {
 		surface: OptionsTradersSurface;
@@ -362,6 +367,7 @@ export const ANALYTICS_EVENT_NAMES = {
 	options_profile_opened: true,
 	options_post_opened: true,
 	options_subreddit_opened: true,
+	connector_link_opened: true,
 	options_list_filtered: true,
 	lesson_opened: true,
 	lesson_video_started: true,
@@ -502,6 +508,7 @@ export const ANALYTICS_EVENT_PROPERTY_KEYS = {
 		"subreddit",
 	],
 	options_subreddit_opened: ["surface", "placement", "subreddit"],
+	connector_link_opened: ["surface", "destination"],
 	options_list_filtered: [
 		"surface",
 		"filter",

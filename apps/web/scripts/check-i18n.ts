@@ -320,7 +320,7 @@ for (const file of files) {
 	};
 	/** A whole file is English only when its top-level render says so, or it's only reached from such a page. */
 	const englishOnlyFile =
-		/^(features\/(guides|options-traders|house|trading-hall)\/|components\/guide-|routes\/(house|changelog|guides|options-traders))/.test(
+		/^(features\/(guides|options-traders|house|trading-hall)\/|components\/(guide|blog)-|routes\/(house|changelog|guides|blog|options-traders))/.test(
 			where.split("\\").join("/"),
 		);
 	if (!englishOnlyFile)

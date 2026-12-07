@@ -41,7 +41,7 @@ export function Footer() {
 	});
 	const { isConfigured, openPreferences } = useAnalytics();
 	const year = new Date().getFullYear();
-	// Guides, the trader directory and the changelog are written in English only.
+	// Guides, the trader directory, the changelog and the blog are written in English only.
 	const inEnglish =
 		locale === "zh" ? <span className="ms-1 text-xs">（英文）</span> : null;
 	return (
@@ -85,6 +85,12 @@ export function Footer() {
 					<li>
 						<AppLink to="/changelog" className={footerLink}>
 							{t("nav.changelog")}
+							{inEnglish}
+						</AppLink>
+					</li>
+					<li>
+						<AppLink to="/blog" className={footerLink}>
+							{t("nav.blog")}
 							{inEnglish}
 						</AppLink>
 					</li>
