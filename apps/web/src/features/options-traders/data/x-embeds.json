@@ -1,6 +1,6 @@
 {
 	"version": 1,
-	"fetchedAt": "2026-11-22T18:53:00.354Z",
+	"fetchedAt": "2026-12-07T18:35:45.064Z",
 	"tweets": {
 		"2123351316739060001": {
 			"__typename": "Tweet",
@@ -156,11 +156,11 @@
 			"conversation_count": 14,
 			"news_action_type": "conversation",
 			"quoted_tweet": {
-				"favorite_count": 1066,
+				"favorite_count": 1072,
 				"lang": "en",
 				"possibly_sensitive": false,
 				"reply_count": 61,
-				"retweet_count": 170,
+				"retweet_count": 169,
 				"created_at": "2026-11-18T23:49:21.000Z",
 				"display_text_range": [0, 140],
 				"entities": {
@@ -318,7 +318,7 @@
 		},
 		"2122481373596299525": {
 			"__typename": "Tweet",
-			"favorite_count": 207,
+			"favorite_count": 206,
 			"lang": "en",
 			"created_at": "2026-11-17T00:06:07.000Z",
 			"display_text_range": [0, 279],
@@ -355,43 +355,165 @@
 				"id": "Tm90ZVR3ZWV0UmVzdWx0czoyMTIyNDgxMzczMTg1MjQxMDg4"
 			}
 		},
-		"2117606930042556676": {
+		"2124640063245988053": {
 			"__typename": "Tweet",
-			"favorite_count": 212,
+			"favorite_count": 129,
 			"lang": "en",
-			"created_at": "2026-11-03T13:16:50.000Z",
-			"display_text_range": [0, 276],
+			"possibly_sensitive": false,
+			"created_at": "2026-11-22T23:03:59.000Z",
+			"display_text_range": [0, 283],
 			"entities": {
-				"symbols": [
+				"media": [
 					{
-						"indices": [129, 133],
-						"text": "SPX"
+						"display_url": "pic.x.com/7x4wd9RWUH",
+						"expanded_url": "https://x.com/VolSignals/status/2124640063245988053/photo/1",
+						"indices": [284, 307],
+						"url": "https://t.co/7x4wd9RWUH"
 					}
 				]
 			},
-			"id_str": "2117606930042556676",
-			"text": "Most 0DTE scalpers spend 2 years staring at 1-minute candles before realizing this.\n\nAt a live VIX of 21.40, options are pricing $SPX for 101.7 points of movement today. History says 56 of those points tend to print before 11:30 AM.\n\nThey see \"VIX up a quarter point, market a",
+			"id_str": "2124640063245988053",
+			"text": "ES just opened Sunday night at 7,023.00\n\nthat puts the S&amp;P ~100 points ABOVE Friday's cash close\n\nMonday's SPX straddle closed Friday at ~$184.. a 2.7 pct move priced for one session\n\nso the futures have covered more than half of Monday's priced move before the cash market opens https://t.co/7x4wd9RWUH",
 			"user": {
-				"id_str": "1097056216923164672",
-				"name": "Azraël",
-				"screen_name": "azrael_options",
+				"id_str": "1174510105674571777",
+				"name": "VolSignals",
+				"screen_name": "VolSignals",
 				"is_blue_verified": true,
-				"profile_image_shape": "Circle",
+				"profile_image_shape": "Square",
 				"verified": false,
-				"profile_image_url_https": "https://pbs.twimg.com/profile_images/2084271896481157121/UH2W4yXf_normal.jpg"
+				"verified_type": "Business",
+				"profile_image_url_https": "https://pbs.twimg.com/profile_images/1926357211887927296/FhQByCai_normal.jpg"
 			},
 			"edit_control": {
-				"edit_tweet_ids": ["2117606930042556676"],
-				"editable_until_msecs": "1793715410000",
+				"edit_tweet_ids": ["2124640063245988053"],
+				"editable_until_msecs": "1795392239000",
 				"edits_remaining": "5",
-				"is_edit_eligible": false
+				"is_edit_eligible": true
 			},
-			"conversation_count": 4,
+			"mediaDetails": [
+				{
+					"display_url": "pic.x.com/7x4wd9RWUH",
+					"expanded_url": "https://x.com/VolSignals/status/2124640063245988053/photo/1",
+					"ext_alt_text": "A number line of SPX levels. A blue band from 6,726 to 7,094 marks the range that Monday's 6,910 straddle paid for at Friday's close, 183.90 points either side of 6910.79. A gold bar runs from Friday's cash close to about 7,005, where S&P futures less the basis put the index on Sunday at 6pm ET, 52 percent of the straddle.",
+					"ext_media_availability": {
+						"status": "Available"
+					},
+					"indices": [284, 307],
+					"media_url_https": "https://pbs.twimg.com/media/HXw84H8W4AAFD1h.jpg",
+					"original_info": {
+						"focus_rects": [
+							{
+								"h": 896,
+								"w": 1600,
+								"x": 0,
+								"y": 0
+							},
+							{
+								"h": 900,
+								"w": 900,
+								"x": 0,
+								"y": 0
+							},
+							{
+								"h": 900,
+								"w": 789,
+								"x": 46,
+								"y": 0
+							},
+							{
+								"h": 900,
+								"w": 450,
+								"x": 215,
+								"y": 0
+							},
+							{
+								"h": 900,
+								"w": 1600,
+								"x": 0,
+								"y": 0
+							}
+						],
+						"height": 900,
+						"width": 1600
+					},
+					"sizes": {
+						"large": {
+							"h": 900,
+							"resize": "fit",
+							"w": 1600
+						},
+						"medium": {
+							"h": 675,
+							"resize": "fit",
+							"w": 1200
+						},
+						"small": {
+							"h": 383,
+							"resize": "fit",
+							"w": 680
+						},
+						"thumb": {
+							"h": 150,
+							"resize": "crop",
+							"w": 150
+						}
+					},
+					"type": "photo",
+					"url": "https://t.co/7x4wd9RWUH"
+				}
+			],
+			"photos": [
+				{
+					"accessibilityLabel": "A number line of SPX levels. A blue band from 6,726 to 7,094 marks the range that Monday's 6,910 straddle paid for at Friday's close, 183.90 points either side of 6910.79. A gold bar runs from Friday's cash close to about 7,005, where S&P futures less the basis put the index on Sunday at 6pm ET, 52 percent of the straddle.",
+					"backgroundColor": {
+						"red": 204,
+						"green": 214,
+						"blue": 221
+					},
+					"cropCandidates": [
+						{
+							"h": 896,
+							"w": 1600,
+							"x": 0,
+							"y": 0
+						},
+						{
+							"h": 900,
+							"w": 900,
+							"x": 0,
+							"y": 0
+						},
+						{
+							"h": 900,
+							"w": 789,
+							"x": 46,
+							"y": 0
+						},
+						{
+							"h": 900,
+							"w": 450,
+							"x": 215,
+							"y": 0
+						},
+						{
+							"h": 900,
+							"w": 1600,
+							"x": 0,
+							"y": 0
+						}
+					],
+					"expandedUrl": "https://x.com/VolSignals/status/2124640063245988053/photo/1",
+					"url": "https://pbs.twimg.com/media/HXw84H8W4AAFD1h.jpg",
+					"width": 1600,
+					"height": 900
+				}
+			],
+			"conversation_count": 16,
 			"news_action_type": "conversation",
 			"isEdited": false,
 			"isStaleEdit": false,
 			"note_tweet": {
-				"id": "Tm90ZVR3ZWV0UmVzdWx0czoyMTE3NjA2OTI5NjE4ODc4NDY0"
+				"id": "Tm90ZVR3ZWV0UmVzdWx0czoyMTI0NjQwMDYzMTcwNDYxNjk2"
 			}
 		},
 		"2123206230680199356": {
@@ -433,104 +555,100 @@
 				"id": "Tm90ZVR3ZWV0UmVzdWx0czoyMTIzMjA2MjMwMzc0MDEwODgw"
 			}
 		},
-		"2119831983610274251": {
+		"2124684547790905565": {
 			"__typename": "Tweet",
-			"favorite_count": 42,
+			"favorite_count": 73,
 			"lang": "en",
 			"possibly_sensitive": false,
-			"created_at": "2026-11-09T16:38:24.000Z",
-			"display_text_range": [0, 74],
+			"created_at": "2026-11-23T02:00:45.000Z",
+			"display_text_range": [0, 284],
 			"entities": {
 				"media": [
 					{
-						"display_url": "pic.x.com/nLttP2HoAk",
-						"expanded_url": "https://x.com/kiantrades/status/2119831983610274251/photo/1",
-						"indices": [75, 98],
-						"url": "https://t.co/nLttP2HoAk"
-					}
-				],
-				"symbols": [
-					{
-						"indices": [23, 28],
-						"text": "CRWV"
+						"display_url": "pic.x.com/LV9IvyewAR",
+						"expanded_url": "https://x.com/VolSignals/status/2124684547790905565/photo/1",
+						"indices": [285, 308],
+						"url": "https://t.co/LV9IvyewAR"
 					}
 				]
 			},
-			"id_str": "2119831983610274251",
-			"text": "These are going to 0 \n\n$CRWV 70/80 call debit spread 10k size $1M December https://t.co/nLttP2HoAk",
+			"id_str": "2124684547790905565",
+			"text": "ES is up ~1.7 pct from Friday's 5pm close.. and that has the S&amp;P ~160 points over where it closed Friday at 4pm\n\nshould you trust it?\n\nMonday's SPX straddle was ~$184 at Friday's 4pm close.. a 2.7 pct move priced between Friday's close and Monday's close\n\nthe futures have already https://t.co/LV9IvyewAR",
 			"user": {
-				"id_str": "1414273270111559685",
-				"name": "Flowseidon",
-				"screen_name": "kiantrades",
+				"id_str": "1174510105674571777",
+				"name": "VolSignals",
+				"screen_name": "VolSignals",
 				"is_blue_verified": true,
-				"profile_image_shape": "Circle",
+				"profile_image_shape": "Square",
 				"verified": false,
-				"profile_image_url_https": "https://pbs.twimg.com/profile_images/2085123741236031488/GKotSM4g_normal.jpg"
+				"verified_type": "Business",
+				"profile_image_url_https": "https://pbs.twimg.com/profile_images/1926357211887927296/FhQByCai_normal.jpg"
 			},
 			"edit_control": {
-				"edit_tweet_ids": ["2119831983610274251"],
-				"editable_until_msecs": "1794245904000",
+				"edit_tweet_ids": ["2124684547790905565"],
+				"editable_until_msecs": "1795402845000",
 				"edits_remaining": "5",
-				"is_edit_eligible": true
+				"is_edit_eligible": false
 			},
 			"mediaDetails": [
 				{
-					"display_url": "pic.x.com/nLttP2HoAk",
-					"expanded_url": "https://x.com/kiantrades/status/2119831983610274251/photo/1",
+					"display_url": "pic.x.com/LV9IvyewAR",
+					"expanded_url": "https://x.com/VolSignals/status/2124684547790905565/photo/1",
+					"ext_alt_text": "A number line of SPX levels. A blue band from 6,726 to 7,094 marks the breakevens of Monday's 6,910 straddle at its Friday 4 PM price of 183.90. A gold bar runs from Friday's cash close of 6910.79 to about 7,070, where S&P futures less the basis put the index on Sunday at 9pm ET, 86 percent of the straddle.",
 					"ext_media_availability": {
 						"status": "Available"
 					},
-					"indices": [75, 98],
-					"media_url_https": "https://pbs.twimg.com/media/HWsn47VaIAA-pcA.jpg",
+					"indices": [285, 308],
+					"media_url_https": "https://pbs.twimg.com/media/HXxlVZIXAAARDNG.jpg",
 					"original_info": {
 						"focus_rects": [
 							{
-								"h": 663,
-								"w": 1184,
-								"x": 116,
+								"h": 896,
+								"w": 1600,
+								"x": 0,
 								"y": 0
 							},
 							{
-								"h": 663,
-								"w": 663,
-								"x": 637,
+								"h": 900,
+								"w": 900,
+								"x": 470,
 								"y": 0
 							},
 							{
-								"h": 663,
-								"w": 582,
-								"x": 718,
+								"h": 900,
+								"w": 789,
+								"x": 526,
 								"y": 0
 							},
 							{
-								"h": 663,
-								"w": 332,
-								"x": 906,
+								"h": 900,
+								"w": 450,
+								"x": 695,
 								"y": 0
 							},
 							{
-								"h": 663,
-								"w": 1300,
+								"h": 900,
+								"w": 1600,
 								"x": 0,
 								"y": 0
 							}
 						],
-						"height": 663,
-						"width": 1300
+						"height": 900,
+						"width": 1600
 					},
 					"sizes": {
 						"large": {
-							"h": 663,
+							"h": 900,
 							"resize": "fit",
-							"w": 1300
+							"w": 1600
 						},
 						"medium": {
-							"h": 612,
+							"h": 675,
 							"resize": "fit",
 							"w": 1200
 						},
 						"small": {
-							"h": 347,
+							"h": 383,
 							"resize": "fit",
 							"w": 680
 						},
@@ -541,11 +659,12 @@
 						}
 					},
 					"type": "photo",
-					"url": "https://t.co/nLttP2HoAk"
+					"url": "https://t.co/LV9IvyewAR"
 				}
 			],
 			"photos": [
 				{
+					"accessibilityLabel": "A number line of SPX levels. A blue band from 6,726 to 7,094 marks the breakevens of Monday's 6,910 straddle at its Friday 4 PM price of 183.90. A gold bar runs from Friday's cash close of 6910.79 to about 7,070, where S&P futures less the basis put the index on Sunday at 9pm ET, 86 percent of the straddle.",
 					"backgroundColor": {
 						"red": 204,
 						"green": 214,
@@ -553,318 +672,156 @@
 					},
 					"cropCandidates": [
 						{
-							"h": 663,
-							"w": 1184,
-							"x": 116,
+							"h": 896,
+							"w": 1600,
+							"x": 0,
 							"y": 0
 						},
 						{
-							"h": 663,
-							"w": 663,
-							"x": 637,
+							"h": 900,
+							"w": 900,
+							"x": 470,
 							"y": 0
 						},
 						{
-							"h": 663,
-							"w": 582,
-							"x": 718,
+							"h": 900,
+							"w": 789,
+							"x": 526,
 							"y": 0
 						},
 						{
-							"h": 663,
-							"w": 332,
-							"x": 906,
+							"h": 900,
+							"w": 450,
+							"x": 695,
 							"y": 0
 						},
 						{
-							"h": 663,
-							"w": 1300,
+							"h": 900,
+							"w": 1600,
 							"x": 0,
 							"y": 0
 						}
 					],
-					"expandedUrl": "https://x.com/kiantrades/status/2119831983610274251/photo/1",
-					"url": "https://pbs.twimg.com/media/HWsn47VaIAA-pcA.jpg",
-					"width": 1300,
-					"height": 663
+					"expandedUrl": "https://x.com/VolSignals/status/2124684547790905565/photo/1",
+					"url": "https://pbs.twimg.com/media/HXxlVZIXAAARDNG.jpg",
+					"width": 1600,
+					"height": 900
 				}
 			],
-			"conversation_count": 9,
+			"conversation_count": 7,
 			"news_action_type": "conversation",
 			"isEdited": false,
-			"isStaleEdit": false
+			"isStaleEdit": false,
+			"note_tweet": {
+				"id": "Tm90ZVR3ZWV0UmVzdWx0czoyMTI0Njg0NTQ3NzI3OTYyMTEy"
+			}
 		},
-		"2121315732327964882": {
+		"2129927493062730076": {
 			"__typename": "Tweet",
-			"favorite_count": 18,
+			"favorite_count": 144,
 			"lang": "en",
 			"possibly_sensitive": false,
-			"created_at": "2026-11-13T18:54:17.000Z",
-			"display_text_range": [0, 138],
+			"created_at": "2026-12-07T13:14:21.000Z",
+			"display_text_range": [0, 276],
 			"entities": {
 				"media": [
 					{
-						"display_url": "pic.x.com/n4jLwpsPeU",
-						"expanded_url": "https://x.com/kiantrades/status/2121315732327964882/photo/1",
-						"indices": [139, 162],
-						"url": "https://t.co/n4jLwpsPeU"
+						"display_url": "pic.x.com/rUGLqAI3kU",
+						"expanded_url": "https://x.com/Ksidiii/status/2129927493062730076/photo/1",
+						"indices": [277, 300],
+						"url": "https://t.co/rUGLqAI3kU"
 					}
 				],
 				"symbols": [
 					{
-						"indices": [82, 86],
-						"text": "SPY"
+						"indices": [15, 19],
+						"text": "VIX"
+					},
+					{
+						"indices": [98, 102],
+						"text": "VIX"
+					},
+					{
+						"indices": [171, 175],
+						"text": "VIX"
 					}
 				]
 			},
-			"id_str": "2121315732327964882",
-			"text": "update on the 0dte ETF filter. Streak was broken today. Whale bought $440k of the $SPY 752 puts for around 1.6/con. They are down over 60% https://t.co/n4jLwpsPeU",
+			"id_str": "2129927493062730076",
+			"text": "When you buy a $VIX call, its price is tied to the VIX futures contract for that expiration. Spot $VIX can rip and your call can remain unchanged, as a buyer or seller of $VIX calls you need the futures to move in order to make money!\n\nIf you’ve traded in this ecosystem for a https://t.co/rUGLqAI3kU",
 			"user": {
-				"id_str": "1414273270111559685",
-				"name": "Flowseidon",
-				"screen_name": "kiantrades",
+				"id_str": "718182886",
+				"name": "Kris Sidial",
+				"screen_name": "Ksidiii",
 				"is_blue_verified": true,
 				"profile_image_shape": "Circle",
 				"verified": false,
-				"profile_image_url_https": "https://pbs.twimg.com/profile_images/2085123741236031488/GKotSM4g_normal.jpg"
+				"profile_image_url_https": "https://pbs.twimg.com/profile_images/2123397945500299264/oqex3tW-_normal.jpg"
 			},
 			"edit_control": {
-				"edit_tweet_ids": ["2121315732327964882"],
-				"editable_until_msecs": "1794599657000",
+				"edit_tweet_ids": ["2129927493062730076"],
+				"editable_until_msecs": "1796652861000",
 				"edits_remaining": "5",
 				"is_edit_eligible": true
 			},
 			"mediaDetails": [
 				{
-					"display_url": "pic.x.com/n4jLwpsPeU",
-					"expanded_url": "https://x.com/kiantrades/status/2121315732327964882/photo/1",
+					"display_url": "pic.x.com/rUGLqAI3kU",
+					"expanded_url": "https://x.com/Ksidiii/status/2129927493062730076/photo/1",
 					"ext_media_availability": {
 						"status": "Available"
 					},
-					"indices": [139, 162],
-					"media_url_https": "https://pbs.twimg.com/media/HXBtPGIb0AAKFOl.png",
+					"indices": [277, 300],
+					"media_url_https": "https://pbs.twimg.com/media/HY7zPlUXAAA4bCP.jpg",
 					"original_info": {
 						"focus_rects": [
 							{
-								"h": 188,
-								"w": 336,
-								"x": 18,
+								"h": 672,
+								"w": 1200,
+								"x": 0,
 								"y": 0
 							},
 							{
-								"h": 188,
-								"w": 188,
-								"x": 92,
+								"h": 675,
+								"w": 675,
+								"x": 113,
 								"y": 0
 							},
 							{
-								"h": 188,
-								"w": 165,
-								"x": 104,
+								"h": 675,
+								"w": 592,
+								"x": 154,
 								"y": 0
 							},
 							{
-								"h": 188,
-								"w": 94,
-								"x": 139,
+								"h": 675,
+								"w": 338,
+								"x": 281,
 								"y": 0
 							},
 							{
-								"h": 188,
-								"w": 438,
+								"h": 675,
+								"w": 1200,
 								"x": 0,
 								"y": 0
 							}
 						],
-						"height": 188,
-						"width": 438
+						"height": 675,
+						"width": 1200
 					},
 					"sizes": {
 						"large": {
-							"h": 188,
+							"h": 675,
 							"resize": "fit",
-							"w": 438
+							"w": 1200
 						},
 						"medium": {
-							"h": 188,
-							"resize": "fit",
-							"w": 438
-						},
-						"small": {
-							"h": 188,
-							"resize": "fit",
-							"w": 438
-						},
-						"thumb": {
-							"h": 150,
-							"resize": "crop",
-							"w": 150
-						}
-					},
-					"type": "photo",
-					"url": "https://t.co/n4jLwpsPeU"
-				}
-			],
-			"photos": [
-				{
-					"backgroundColor": {
-						"red": 204,
-						"green": 214,
-						"blue": 221
-					},
-					"cropCandidates": [
-						{
-							"h": 188,
-							"w": 336,
-							"x": 18,
-							"y": 0
-						},
-						{
-							"h": 188,
-							"w": 188,
-							"x": 92,
-							"y": 0
-						},
-						{
-							"h": 188,
-							"w": 165,
-							"x": 104,
-							"y": 0
-						},
-						{
-							"h": 188,
-							"w": 94,
-							"x": 139,
-							"y": 0
-						},
-						{
-							"h": 188,
-							"w": 438,
-							"x": 0,
-							"y": 0
-						}
-					],
-					"expandedUrl": "https://x.com/kiantrades/status/2121315732327964882/photo/1",
-					"url": "https://pbs.twimg.com/media/HXBtPGIb0AAKFOl.png",
-					"width": 438,
-					"height": 188
-				}
-			],
-			"conversation_count": 6,
-			"news_action_type": "conversation",
-			"isEdited": false,
-			"isStaleEdit": false
-		},
-		"2117273443133739468": {
-			"__typename": "Tweet",
-			"favorite_count": 23,
-			"lang": "en",
-			"possibly_sensitive": false,
-			"created_at": "2026-11-02T15:11:40.000Z",
-			"display_text_range": [0, 171],
-			"entities": {
-				"media": [
-					{
-						"display_url": "pic.x.com/RClVTooJDj",
-						"expanded_url": "https://x.com/AndrewHiesinger/status/2117273443133739468/photo/1",
-						"indices": [172, 195],
-						"url": "https://t.co/RClVTooJDj"
-					}
-				],
-				"symbols": [
-					{
-						"indices": [32, 36],
-						"text": "SPX"
-					}
-				]
-			},
-			"id_str": "2117273443133739468",
-			"text": "Nice little range has formed on $SPX between the Gamma Flip level at 7638 and the Put Wall at 7615. I would keep an eye on this range and how price reacts at these levels. https://t.co/RClVTooJDj",
-			"user": {
-				"id_str": "1350935959999799299",
-				"name": "Andrew Hiesinger",
-				"screen_name": "AndrewHiesinger",
-				"is_blue_verified": true,
-				"profile_image_shape": "Circle",
-				"verified": false,
-				"profile_image_url_https": "https://pbs.twimg.com/profile_images/2102497318960259072/cvgnmNax_normal.jpg",
-				"highlighted_label": {
-					"badge": {
-						"url": "https://pbs.twimg.com/profile_images/1830098139082047489/OooZ63Uz_bigger.jpg"
-					},
-					"description": "Quant Data",
-					"url": {
-						"url": "https://twitter.com/QuantData",
-						"url_type": "DeepLink"
-					},
-					"user_label_display_type": "Badge",
-					"user_label_type": "BusinessLabel"
-				}
-			},
-			"edit_control": {
-				"edit_tweet_ids": ["2117273443133739468"],
-				"editable_until_msecs": "1793635900000",
-				"edits_remaining": "5",
-				"is_edit_eligible": true
-			},
-			"mediaDetails": [
-				{
-					"display_url": "pic.x.com/RClVTooJDj",
-					"expanded_url": "https://x.com/AndrewHiesinger/status/2117273443133739468/photo/1",
-					"ext_media_availability": {
-						"status": "Available"
-					},
-					"indices": [172, 195],
-					"media_url_https": "https://pbs.twimg.com/media/HWIQukPXgAAngDl.jpg",
-					"original_info": {
-						"focus_rects": [
-							{
-								"h": 665,
-								"w": 1188,
-								"x": 131,
-								"y": 0
-							},
-							{
-								"h": 665,
-								"w": 665,
-								"x": 654,
-								"y": 0
-							},
-							{
-								"h": 665,
-								"w": 583,
-								"x": 736,
-								"y": 0
-							},
-							{
-								"h": 665,
-								"w": 333,
-								"x": 922,
-								"y": 0
-							},
-							{
-								"h": 665,
-								"w": 1319,
-								"x": 0,
-								"y": 0
-							}
-						],
-						"height": 665,
-						"width": 1319
-					},
-					"sizes": {
-						"large": {
-							"h": 665,
-							"resize": "fit",
-							"w": 1319
-						},
-						"medium": {
-							"h": 605,
+							"h": 675,
 							"resize": "fit",
 							"w": 1200
 						},
 						"small": {
-							"h": 343,
+							"h": 383,
 							"resize": "fit",
 							"w": 680
 						},
@@ -875,7 +832,7 @@
 						}
 					},
 					"type": "photo",
-					"url": "https://t.co/RClVTooJDj"
+					"url": "https://t.co/rUGLqAI3kU"
 				}
 			],
 			"photos": [
@@ -887,43 +844,209 @@
 					},
 					"cropCandidates": [
 						{
-							"h": 665,
-							"w": 1188,
-							"x": 131,
+							"h": 672,
+							"w": 1200,
+							"x": 0,
 							"y": 0
 						},
 						{
-							"h": 665,
-							"w": 665,
-							"x": 654,
+							"h": 675,
+							"w": 675,
+							"x": 113,
 							"y": 0
 						},
 						{
-							"h": 665,
-							"w": 583,
-							"x": 736,
+							"h": 675,
+							"w": 592,
+							"x": 154,
 							"y": 0
 						},
 						{
-							"h": 665,
-							"w": 333,
-							"x": 922,
+							"h": 675,
+							"w": 338,
+							"x": 281,
 							"y": 0
 						},
 						{
-							"h": 665,
-							"w": 1319,
+							"h": 675,
+							"w": 1200,
 							"x": 0,
 							"y": 0
 						}
 					],
-					"expandedUrl": "https://x.com/AndrewHiesinger/status/2117273443133739468/photo/1",
-					"url": "https://pbs.twimg.com/media/HWIQukPXgAAngDl.jpg",
-					"width": 1319,
-					"height": 665
+					"expandedUrl": "https://x.com/Ksidiii/status/2129927493062730076/photo/1",
+					"url": "https://pbs.twimg.com/media/HY7zPlUXAAA4bCP.jpg",
+					"width": 1200,
+					"height": 675
 				}
 			],
-			"conversation_count": 5,
+			"conversation_count": 15,
+			"news_action_type": "conversation",
+			"isEdited": false,
+			"isStaleEdit": false,
+			"note_tweet": {
+				"id": "Tm90ZVR3ZWV0UmVzdWx0czoyMTI5OTI3NDkyODgyMzA5MTIw"
+			}
+		},
+		"2124594703702294919": {
+			"__typename": "Tweet",
+			"favorite_count": 71,
+			"lang": "en",
+			"possibly_sensitive": false,
+			"created_at": "2026-11-22T20:03:45.000Z",
+			"display_text_range": [0, 256],
+			"entities": {
+				"media": [
+					{
+						"display_url": "pic.x.com/80BZ4VTDgB",
+						"expanded_url": "https://x.com/3PeaksTrading/status/2124594703702294919/photo/1",
+						"indices": [255, 278],
+						"url": "https://t.co/80BZ4VTDgB"
+					}
+				],
+				"user_mentions": [
+					{
+						"id_str": "1156656695038357504",
+						"indices": [162, 172],
+						"name": "SpotGamma",
+						"screen_name": "spotgamma"
+					}
+				]
+			},
+			"id_str": "2124594703702294919",
+			"text": "1/5 🧵 Could the post-OpEx gamma setup fuel an SPX snapback rally this week?\n\nFriday's monthly options expiration cleared substantial positioning, and the updated @SpotGamma map reveals an interesting setup.\n\nHere's why I'm watching 7,200–7,250 closely. 👇 https://t.co/80BZ4VTDgB",
+			"user": {
+				"id_str": "63061242",
+				"name": "Jason",
+				"screen_name": "3PeaksTrading",
+				"is_blue_verified": true,
+				"profile_image_shape": "Circle",
+				"verified": false,
+				"profile_image_url_https": "https://pbs.twimg.com/profile_images/1956552035807195136/41cwF4W8_normal.jpg"
+			},
+			"edit_control": {
+				"edit_tweet_ids": ["2124594703702294919"],
+				"editable_until_msecs": "1795381425000",
+				"edits_remaining": "5",
+				"is_edit_eligible": false
+			},
+			"mediaDetails": [
+				{
+					"display_url": "pic.x.com/80BZ4VTDgB",
+					"expanded_url": "https://x.com/3PeaksTrading/status/2124594703702294919/photo/1",
+					"ext_media_availability": {
+						"status": "Available"
+					},
+					"indices": [255, 278],
+					"media_url_https": "https://pbs.twimg.com/media/HXwSIM2asAAiQIV.png",
+					"original_info": {
+						"focus_rects": [
+							{
+								"h": 1429,
+								"w": 2552,
+								"x": 419,
+								"y": 0
+							},
+							{
+								"h": 1429,
+								"w": 1429,
+								"x": 981,
+								"y": 0
+							},
+							{
+								"h": 1429,
+								"w": 1254,
+								"x": 1068,
+								"y": 0
+							},
+							{
+								"h": 1429,
+								"w": 715,
+								"x": 1338,
+								"y": 0
+							},
+							{
+								"h": 1429,
+								"w": 3391,
+								"x": 0,
+								"y": 0
+							}
+						],
+						"height": 1429,
+						"width": 3391
+					},
+					"sizes": {
+						"large": {
+							"h": 863,
+							"resize": "fit",
+							"w": 2048
+						},
+						"medium": {
+							"h": 506,
+							"resize": "fit",
+							"w": 1200
+						},
+						"small": {
+							"h": 287,
+							"resize": "fit",
+							"w": 680
+						},
+						"thumb": {
+							"h": 150,
+							"resize": "crop",
+							"w": 150
+						}
+					},
+					"type": "photo",
+					"url": "https://t.co/80BZ4VTDgB"
+				}
+			],
+			"photos": [
+				{
+					"backgroundColor": {
+						"red": 204,
+						"green": 214,
+						"blue": 221
+					},
+					"cropCandidates": [
+						{
+							"h": 1429,
+							"w": 2552,
+							"x": 419,
+							"y": 0
+						},
+						{
+							"h": 1429,
+							"w": 1429,
+							"x": 981,
+							"y": 0
+						},
+						{
+							"h": 1429,
+							"w": 1254,
+							"x": 1068,
+							"y": 0
+						},
+						{
+							"h": 1429,
+							"w": 715,
+							"x": 1338,
+							"y": 0
+						},
+						{
+							"h": 1429,
+							"w": 3391,
+							"x": 0,
+							"y": 0
+						}
+					],
+					"expandedUrl": "https://x.com/3PeaksTrading/status/2124594703702294919/photo/1",
+					"url": "https://pbs.twimg.com/media/HXwSIM2asAAiQIV.png",
+					"width": 3391,
+					"height": 1429
+				}
+			],
+			"conversation_count": 4,
 			"news_action_type": "conversation",
 			"isEdited": false,
 			"isStaleEdit": false
