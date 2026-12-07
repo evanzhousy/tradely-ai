@@ -1,6 +1,31 @@
 /** Newest first. Add a dated entry here when a user-facing update is ready. */
 export const changelog = [
 	{
+		id: "2026-12-07-tradely-in-claude",
+		date: "2026-12-07",
+		dateLabel: "December 7, 2026",
+		title: "Tradely lessons inside Claude",
+		summary:
+			"Tradely is now listed in Claude’s connector directory. Connect it, and Claude can play five Tradely lessons in the chat, film and practice included.",
+		changes: [
+			{
+				title: "Five lessons in the chat",
+				description:
+					"Options, premium and payoff, delta, gamma exposure, and implied against realized volatility play inside Claude. Ask about any other lesson and Claude gets its title, summary and link.",
+			},
+			{
+				title: "How to add it",
+				description:
+					"Choose Connect on Tradely’s listing in Claude’s directory, or add www.tradely.ai/mcp by address. The connector page has each step.",
+			},
+			{
+				title: "A Tradely blog",
+				description:
+					"Tradely now has a blog for news like this. Its first post explains what the connector does and what it receives.",
+			},
+		],
+	},
+	{
 		id: "2026-11-14-beginner-guides",
 		date: "2026-11-14",
 		dateLabel: "November 14, 2026",
