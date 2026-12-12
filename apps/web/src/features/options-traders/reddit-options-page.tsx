@@ -36,10 +36,10 @@ import {
 	type RedditFilters,
 	type RedditPost,
 	type RedditSnapshot,
+	redditContributors,
 	selectRedditPosts,
 	subredditCounts,
 } from "./reddit-model";
-import { savedProfiles } from "./saved-data";
 import {
 	FreshnessPanel,
 	isDelayed,
@@ -52,12 +52,13 @@ import { TraderRoster } from "./trader-roster";
 
 const FEED_PATH = "/api/reddit-options";
 
-/** Alphabetical on purpose: these are pseudonymous users, not a ranking of people. */
-const contributors = savedProfiles
-	.filter((profile) => profile.platform === "reddit.com")
-	.sort((a, b) => a.handle.localeCompare(b.handle));
-const contributorAnchors = new Set(contributors.map(profileAnchor));
 const NO_SUMMARIES = new Map();
+/** The saved file keeps its earlier shape until the weekly sync rewrites it. */
+const SAVED = savedPosts as unknown as RedditSnapshot;
+
+/** Summaries are written in Tradely Posts, some in Chinese, on a page that is otherwise English. */
+const summaryLang = (summary: string) =>
+	/[\u3400-\u9fff]/.test(summary) ? "zh-Hans" : undefined;
 
 const subredditUrl = (name: string) => `https://www.reddit.com/r/${name}/`;
 const userUrl = (name: string) => `https://www.reddit.com/user/${name}/`;
@@ -158,7 +159,10 @@ function RedditPostsTable({ posts }: { posts: readonly RedditPost[] }) {
 									{post.title}
 									<span className="sr-only"> (opens on Reddit)</span>
 								</a>
-								<p className="mt-1.5 text-muted-foreground text-sm leading-snug">
+								<p
+									lang={summaryLang(post.summary)}
+									className="mt-1.5 text-muted-foreground text-sm leading-snug"
+								>
 									{post.summary}
 								</p>
 								{/* Phones lose the Where column, and the smallest the Comments column too. */}
@@ -302,8 +306,14 @@ const METHOD = [
 ];
 
 export function RedditOptionsPage() {
-	const snapshot = useLatestSnapshot(savedPosts as RedditSnapshot, FEED_PATH);
+	const snapshot = useLatestSnapshot(SAVED, FEED_PATH);
 	const { posts, freshness } = snapshot;
+	// Alphabetical on purpose: these are pseudonymous users, not a ranking of people.
+	const contributors = useMemo(() => redditContributors(posts), [posts]);
+	const contributorAnchors = useMemo(
+		() => new Set(contributors.map(profileAnchor)),
+		[contributors],
+	);
 	const { capture } = useAnalytics();
 	const [filters, setFilters] = useState(DEFAULT_REDDIT_FILTERS);
 	const subreddits = useMemo(() => subredditCounts(posts), [posts]);
@@ -421,14 +431,13 @@ export function RedditOptionsPage() {
 			>
 				<div className="flex flex-col gap-2">
 					<h2 id="contributors-title" className="trader-section-title">
-						Reddit contributors we track
+						Who wrote these posts
 					</h2>
 					<p className="max-w-3xl text-muted-foreground text-sm leading-relaxed">
-						{contributors.length} users who have named levels or prints in
-						public posts, in alphabetical order. They are tracked separately:
-						the posts above come from anyone on Reddit and are chosen one by
-						one. This is not a ranking, and inclusion is not an endorsement.
-						Reddit karma is not tracked.
+						The {contributors.length}{" "}
+						{contributors.length === 1 ? "user" : "users"} behind the posts
+						above, in alphabetical order. This is not a ranking, and inclusion
+						is not an endorsement. Reddit karma is not tracked.
 					</p>
 				</div>
 				<TraderRoster

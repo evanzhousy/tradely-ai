@@ -197,7 +197,8 @@ export function profileAnchor(
 }
 
 export function languageLabel(language: string): string {
-	if (language === "und") return "Not recorded";
+	// Tradely Posts files a language it can't name as "other"; older snapshots used "und".
+	if (language === "other" || language === "und") return "Not recorded";
 	if (language === "zh") return "Chinese (中文)";
 	if (language === "es") return "Spanish (Español)";
 	return (

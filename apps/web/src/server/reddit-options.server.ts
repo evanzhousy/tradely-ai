@@ -8,38 +8,55 @@ import type {
 import {
 	createNotionClient,
 	createSnapshotFeed,
-	fieldsQuery,
 	plainText,
 	rowSchema,
-	SourceUnavailable,
 } from "./notion.server";
+import {
+	type AuthorRow,
+	checkProperties,
+	createSkipLog,
+	languageOf,
+	latestMoment,
+	momentTime,
+	type PropertyName,
+	postIdOf,
+	queryPosts,
+	topicOf,
+	windowStart,
+} from "./tradely-posts.server";
 
 /**
- * The Reddit Options Posts database in Notion. People edit it by hand, so one unfinished or mistyped
- * row stays off the page instead of failing the read. A changed column still fails it, because then
- * every row would look unfinished and the whole list would vanish.
+ * The Reddit posts in Tradely Posts from the last 30 days, most liked first. One unfinished or
+ * mistyped row stays off the page and is logged; a changed property still fails the read, because
+ * then every row would look unfinished and the whole list would vanish.
  */
 
-/** Fixed ID: nothing in a request can choose a database. */
-const REDDIT_POSTS_SOURCE = "965dc912-5e20-4127-9a85-2c321e2c11ca";
 const READ_TIMEOUT_MS = 30_000;
+const WINDOW_DAYS = 30;
 /** More than a reader will scroll, and it keeps the feed small. */
 const MAX_POSTS = 200;
 
-const PROPERTY_TYPES: Record<string, string> = {
-	Title: "title",
-	"Post URL": "url",
-	Subreddit: "select",
-	Author: "rich_text",
-	"Posted at": "date",
-	Score: "number",
-	Comments: "number",
-	"Metrics captured at": "date",
-	Summary: "rich_text",
-	Tickers: "multi_select",
-	Structure: "select",
-	Hidden: "checkbox",
-};
+/** The properties the Reddit read uses; each is checked against Notion before any row is read. */
+const FIELDS = [
+	"Source",
+	"Hidden",
+	"Post ID",
+	"Post URL",
+	"Title",
+	"Summary",
+	"Subreddit",
+	"Author",
+	"Author handle",
+	"Posted at",
+	"Ingested at",
+	"Metrics captured at",
+	"Language",
+	"Topic",
+	"Likes",
+	"Replies",
+	"Tickers",
+	"Structure",
+] as const satisfies readonly PropertyName[];
 
 const REDDIT_POST_URL =
 	/^https:\/\/(?:www\.|old\.|new\.)?reddit\.com\/r\/([A-Za-z0-9_]{2,21})\/comments\/([a-z0-9]{3,12})(?:\/[^?#]*)?(?:[?#].*)?$/;
@@ -59,55 +76,20 @@ const postSchema = z.object({
 	score: metric,
 	comments: metric,
 	metricsCapturedAt: moment.nullable(),
+	language: z.string().regex(/^(?:[a-z]{2,3}|other)$/),
+	topic: z.enum(["technicals", "fundamentals", "options_flow"]).nullable(),
 	tickers: z.array(z.string().min(1).max(30)).max(30),
 	structure: z.string().max(100),
 });
 
-/** The row as a public post, or null while it is unfinished or does not add up. */
-function toPost(row: unknown, now: number): RedditPost | null {
-	const page = rowSchema.parse(row);
-	if (page.in_trash || page.archived || page.is_archived) return null;
-	const p = page.properties;
-	for (const [name, type] of Object.entries(PROPERTY_TYPES)) {
-		if (p[name]?.type !== type) {
-			throw new SourceUnavailable("partial", "source_schema_changed");
-		}
-	}
-	if (p.Hidden?.checkbox) return null;
-
-	const match = p["Post URL"]?.url?.match(REDDIT_POST_URL);
-	const subreddit = p.Subreddit?.select?.name;
-	if (!match?.[1] || !match[2]) return null;
-	if (match[1].toLowerCase() !== subreddit?.toLowerCase()) return null;
-
-	const parsed = postSchema.safeParse({
-		id: match[2],
-		// One canonical link: no tracking parameters, and never a mirror of the site.
-		url: `https://www.reddit.com/r/${match[1]}/comments/${match[2]}/`,
-		subreddit,
-		author: plainText(p.Author).trim().replace(/^u\//, ""),
-		title: plainText(p.Title),
-		summary: plainText(p.Summary),
-		postedAt: p["Posted at"]?.date?.start,
-		score: p.Score?.number ?? null,
-		comments: p.Comments?.number ?? null,
-		metricsCapturedAt: p["Metrics captured at"]?.date?.start ?? null,
-		tickers: p.Tickers?.multi_select?.map((option) => option.name) ?? [],
-		structure: p.Structure?.select?.name ?? "",
-	});
-	if (!parsed.success) return null;
-	const post = parsed.data;
-
-	const posted = Date.parse(post.postedAt);
-	if (posted > now) return null;
-	// A number needs the date it was read, and that date can't precede the post.
-	const read = post.metricsCapturedAt && Date.parse(post.metricsCapturedAt);
-	if ((post.score !== null || post.comments !== null) && !read) return null;
-	if (read && (read > now || toDay(read) < toDay(posted))) return null;
-	return post;
-}
-
 const toDay = (time: number) => Math.floor(time / 86_400_000);
+
+export type RedditRead = {
+	posts: RedditPost[];
+	authors: AuthorRow[];
+	/** The newest `Ingested at`: when the collector last wrote a row this read saw. */
+	sourceUpdatedAt: string | null;
+};
 
 /** `request` and `now` can be replaced to exercise a read without a real token. */
 export function createRedditReader(
@@ -115,48 +97,135 @@ export function createRedditReader(
 	request: typeof fetch = fetch,
 	now: () => number = Date.now,
 ) {
-	return async (signal: AbortSignal) => {
-		const { paginate } = createNotionClient(token, signal, request, now);
-		const rows = await paginate(
-			`data_sources/${REDDIT_POSTS_SOURCE}/query?${fieldsQuery(Object.keys(PROPERTY_TYPES))}`,
-			{
-				page_size: 100,
-				filter: { property: "Hidden", checkbox: { equals: false } },
-				sorts: [{ property: "Score", direction: "descending" }],
-			},
-		);
+	return async (signal: AbortSignal): Promise<RedditRead> => {
+		const client = createNotionClient(token, signal, request, now);
+		const from = windowStart(now(), WINDOW_DAYS);
+		const rows = await queryPosts(client, {
+			source: "Reddit",
+			from,
+			fields: FIELDS,
+			sort: { property: "Likes", direction: "descending" },
+		});
+
+		const log = createSkipLog("Reddit options");
 		const posts = new Map<string, RedditPost>();
+		const authors: AuthorRow[] = [];
+		const ingested: string[] = [];
 		for (const row of rows) {
-			const post = toPost(row, now());
-			if (post && !posts.has(post.id)) posts.set(post.id, post);
+			const page = rowSchema.parse(row);
+			if (page.in_trash || page.archived || page.is_archived) continue;
+			const p = page.properties;
+			checkProperties(p, FIELDS);
+			if (p.Hidden?.checkbox || p.Source?.select?.name !== "Reddit") continue;
+
+			const rawId = plainText(p["Post ID"]);
+			const match = p["Post URL"]?.url?.match(REDDIT_POST_URL);
+			const subreddit = plainText(p.Subreddit).trim().replace(/^r\//, "");
+			// The id in the link, the Post ID and the subreddit must all agree.
+			if (
+				!match?.[1] ||
+				!match[2] ||
+				match[1].toLowerCase() !== subreddit.toLowerCase() ||
+				postIdOf(rawId, "reddit") !== match[2]
+			) {
+				log.skip("invalid_post_identity", rawId);
+				continue;
+			}
+			const author = (plainText(p["Author handle"]) || plainText(p.Author))
+				.trim()
+				.replace(/^u\//, "");
+			const capturedAt = p["Ingested at"]?.date?.start ?? null;
+			const parsed = postSchema.safeParse({
+				id: match[2],
+				// One canonical link: no tracking parameters, and never a mirror of the site.
+				url: `https://www.reddit.com/r/${match[1]}/comments/${match[2]}/`,
+				subreddit: match[1],
+				author,
+				title: plainText(p.Title),
+				summary: plainText(p.Summary),
+				postedAt: p["Posted at"]?.date?.start,
+				score: p.Likes?.number ?? null,
+				comments: p.Replies?.number ?? null,
+				metricsCapturedAt: p["Metrics captured at"]?.date?.start ?? null,
+				language: languageOf(p.Language?.select?.name),
+				topic: topicOf(p.Topic?.select?.name),
+				tickers: p.Tickers?.multi_select?.map((option) => option.name) ?? [],
+				structure: p.Structure?.select?.name ?? "",
+			});
+			if (!parsed.success) {
+				log.skip("invalid_fields", rawId);
+				continue;
+			}
+			const post = parsed.data;
+
+			const posted = momentTime(post.postedAt) ?? 0;
+			const read = momentTime(post.metricsCapturedAt);
+			const ingestedAt = momentTime(capturedAt);
+			// A number needs the date it was read, and neither that date nor the collector's can precede the post.
+			if (
+				posted > now() ||
+				posted < Date.parse(from) ||
+				((post.score !== null || post.comments !== null) && read === null) ||
+				(read !== null && (read > now() || toDay(read) < toDay(posted))) ||
+				(ingestedAt !== null && toDay(ingestedAt) < toDay(posted))
+			) {
+				log.skip("invalid_post_times", rawId);
+				continue;
+			}
+			if (posts.has(post.id)) {
+				log.skip("duplicate", rawId);
+				continue;
+			}
+			posts.set(post.id, post);
+			if (capturedAt) ingested.push(capturedAt);
+			authors.push({
+				platform: "reddit.com",
+				handle: post.author,
+				name: plainText(p.Author).trim() || post.author,
+				avatarSource: null,
+				language: post.language,
+				topic: post.topic,
+				postedAt: new Date(posted).toISOString(),
+				views: null,
+				likes: post.score,
+			});
 		}
-		return { posts: [...posts.values()], skipped: rows.length - posts.size };
+		log.report();
+		return {
+			posts: [...posts.values()],
+			authors,
+			sourceUpdatedAt: latestMoment(ingested),
+		};
 	};
 }
 
 /**
  * Notion is the only record here, so a read replaces the snapshot: hiding a row takes the post off
- * the page. The X feed merges instead because its snapshot also holds posts found outside Notion.
+ * the page. Posts keep Notion's order, most liked first.
  */
+export function redditSnapshot(
+	read: RedditRead,
+	syncedAt: string,
+): RedditSnapshot {
+	return {
+		version: 1,
+		freshness: {
+			dataSyncedAt: syncedAt,
+			sourceUpdatedAt: read.sourceUpdatedAt,
+			lastAttemptedAt: syncedAt,
+			status: "success",
+		},
+		posts: read.posts.slice(0, MAX_POSTS),
+	};
+}
+
 export const redditOptionsFeedResponse = createSnapshotFeed({
 	name: "Reddit options",
-	saved: savedPosts as RedditSnapshot,
-	refresh: async (token, _lastGood, attemptedAt) => {
-		const { posts, skipped } = await createRedditReader(token)(
-			AbortSignal.timeout(READ_TIMEOUT_MS),
-		);
-		if (skipped > 0) {
-			console.warn(`Reddit options feed left out ${skipped} unfinished rows`);
-		}
-		return {
-			version: 1 as const,
-			freshness: {
-				dataSyncedAt: attemptedAt,
-				sourceUpdatedAt: null,
-				lastAttemptedAt: attemptedAt,
-				status: "success",
-			},
-			posts: posts.slice(0, MAX_POSTS),
-		};
-	},
+	// The saved file keeps its earlier shape until the weekly sync rewrites it.
+	saved: savedPosts as unknown as RedditSnapshot,
+	refresh: async (token, _lastGood, attemptedAt) =>
+		redditSnapshot(
+			await createRedditReader(token)(AbortSignal.timeout(READ_TIMEOUT_MS)),
+			attemptedAt,
+		),
 });

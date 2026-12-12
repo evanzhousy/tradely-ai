@@ -19,6 +19,7 @@ import {
 	plainText,
 	rowSchema,
 } from "./notion.server";
+import { createRedditReader } from "./reddit-options.server";
 import {
 	type AuthorRow,
 	buildTraders,
@@ -36,8 +37,8 @@ import {
 } from "./tradely-posts.server";
 
 /**
- * The X posts in Tradely Posts from the last 21 days, and the traders who wrote them. A read takes
- * a schema check and about 13 paged requests.
+ * The X posts in Tradely Posts from the last 21 days, and the traders who wrote them on X and, over
+ * Reddit's 30 days, on Reddit. A read takes two schema checks and about 14 paged requests.
  */
 
 const READ_TIMEOUT_MS = 60_000;
@@ -281,8 +282,8 @@ const savedAvatars = new Map(
 );
 
 /**
- * The trader list from every author with a visible post. The weekly sync saves a copy of an avatar
- * only for authors of saved posts, so only they carry its source link.
+ * The trader list from every author with a visible post, on either platform. The weekly sync saves
+ * a copy of an avatar only for authors of saved X posts, so only they carry its source link.
  */
 function tradersFor(
 	authors: readonly AuthorRow[],
@@ -342,9 +343,17 @@ export const optionsTradersFeedResponse = createSnapshotFeed<LiveSnapshot>({
 	refresh: async (token, lastGood, attemptedAt) => {
 		const signal = AbortSignal.timeout(READ_TIMEOUT_MS);
 		const read = await createXReader(token)(signal);
+		// One after the other, so the two reads together stay under Notion's request rate.
+		const reddit = await createRedditReader(token)(signal);
 		const snapshot = buildLiveSnapshot(lastGood, read, attemptedAt);
 		return withEmbeds(
-			{ ...snapshot, profiles: tradersFor(read.authors, snapshot.posts) },
+			{
+				...snapshot,
+				profiles: tradersFor(
+					[...read.authors, ...reddit.authors],
+					snapshot.posts,
+				),
+			},
 			lastGood.embeds,
 		);
 	},
