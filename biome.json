@@ -29,7 +29,12 @@
 			"!**/.svelte-kit",
 			"!**/wrangler.jsonc",
 			"!**/.source",
-			"!**/convex/_generated"
+			"!**/convex/_generated",
+			"!apps/web/public/models/trading-hall/draco",
+			"!apps/web/public/models/trading-hall/night-v3/draco",
+			"!apps/web/public/models/trading-hall/modern-v4/manifest.json",
+			"!scripts/trading-hall/v4-imagegen-prompts.json",
+			"!scripts/trading-hall/v4-modern-imagegen-prompts.json"
 		]
 	},
 	"formatter": {
