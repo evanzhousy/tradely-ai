@@ -54,7 +54,7 @@ export const blogPosts: BlogPost[] = [
 			{
 				id: "add-it",
 				title: "How to add it",
-				body: "1. Open [Tradely in Claude’s connector directory](https://claude.ai/directory/connectors/tradely) and choose **Connect**. There is nothing to sign in to.\n2. In a chat, turn Tradely on from the tools menu.\n3. Ask about an options concept, for example: *Explain calls vs puts with the Tradely lesson.*\n\nYou can also add it by its address, `https://www.tradely.ai/mcp`: as a custom connector in Claude, in ChatGPT’s developer mode, or in Claude Code with one command. The [connector page](/connector) has each step.",
+				body: "1. Open [Tradely in Claude’s connector directory](https://claude.ai/directory/connectors/tradely) and choose **Connect**. There is nothing to sign in to.\n2. In a chat, check that Tradely is on: open the **+** menu in the message box and look under **Connectors**.\n3. Ask about an options concept, for example: *Explain calls vs puts with the Tradely lesson.*\n\nYou can also add it by its address, `https://www.tradely.ai/mcp`: as a custom connector in Claude, in ChatGPT’s developer mode, or in Claude Code with one command. The [connector page](/connector) has each step.",
 			},
 			{
 				id: "privacy",

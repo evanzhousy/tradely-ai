@@ -37,7 +37,7 @@ const pages: Record<Locale, ConnectorPage> = {
 				heading: "Add it to Claude",
 				paragraphs: [
 					"Tradely is in Claude's connector directory. Open its listing and choose Connect. There is nothing to sign in to.",
-					"Turn Tradely on for a chat from the tools menu, then ask about an options concept.",
+					"In a chat, open the + menu in the message box and check that Tradely is on under Connectors. Then ask about an options concept.",
 				],
 				link: {
 					href: CLAUDE_DIRECTORY_URL,
@@ -115,7 +115,7 @@ const pages: Record<Locale, ConnectorPage> = {
 				heading: "添加到 Claude",
 				paragraphs: [
 					"Tradely 已收录在 Claude 的连接器目录中。打开它的目录页并点击“Connect”（连接），无需登录。",
-					"在对话的工具菜单中打开 Tradely，然后提问期权概念即可。",
+					"在对话中，打开输入框的“+”菜单，在“Connectors”（连接器）下确认 Tradely 已开启，然后提问期权概念即可。",
 				],
 				link: {
 					href: CLAUDE_DIRECTORY_URL,
