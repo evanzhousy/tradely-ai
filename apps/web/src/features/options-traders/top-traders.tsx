@@ -42,11 +42,10 @@ export function TopTraders({ traders }: { traders: TraderProfile[] }) {
 									<PlatformIcon platform={trader.platform} size={11} />
 									{formatHandle(trader)}
 								</span>
-								{" · "}
-								{trader.focus.join(", ")}
+								{trader.focus?.length ? ` · ${trader.focus.join(", ")}` : null}
 							</span>
 						</span>
-						{trader.followers !== null ? (
+						{trader.followers != null ? (
 							<span className="shrink-0 font-mono text-sm tabular-nums">
 								{formatCompact(trader.followers)}
 								<span className="sr-only"> followers</span>

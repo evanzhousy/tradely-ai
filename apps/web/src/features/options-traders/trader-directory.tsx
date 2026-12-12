@@ -59,11 +59,19 @@ export function TraderDirectory({
 	});
 
 	const topics = useMemo(
-		() => [...new Set(profiles.flatMap((profile) => profile.focus))].sort(),
+		() =>
+			[...new Set(profiles.flatMap((profile) => profile.focus ?? []))].sort(),
 		[profiles],
 	);
 	const activities = useMemo(
-		() => [...new Set(profiles.map((profile) => profile.activity))].sort(),
+		() =>
+			[
+				...new Set(
+					profiles.flatMap((profile) =>
+						profile.activity ? [profile.activity] : [],
+					),
+				),
+			].sort(),
 		[profiles],
 	);
 	const languages = useMemo(

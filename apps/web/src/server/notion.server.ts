@@ -101,7 +101,12 @@ export function createNotionClient(
 			const retryAfter = Number(response.headers.get("retry-after"));
 			throw new SourceUnavailable(
 				"failed",
-				response.status === 429 ? "rate_limited" : "notion_unavailable",
+				response.status === 429
+					? "rate_limited"
+					: // Notion answers 404 for a database it hasn't shared with the integration, too.
+						response.status === 404
+						? "source_not_shared"
+						: "notion_unavailable",
 				Number.isFinite(retryAfter) ? retryAfter * 1000 : 0,
 			);
 		}
@@ -140,7 +145,7 @@ export function createNotionClient(
 		}
 	}
 
-	return { paginate };
+	return { get: (path: string) => api(path), paginate };
 }
 
 /** The `filter_properties` query string, so a read asks only for the fields it uses. */

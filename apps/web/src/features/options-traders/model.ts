@@ -1,6 +1,6 @@
 import type { Tweet } from "react-tweet/api";
 
-/** The public directory: reviewed profiles, the X posts saved for them, and how a reader narrows both. */
+/** The public directory: traders built from their posts, the X posts saved, and how a reader narrows both. */
 
 export type TraderPlatform = "x.com" | "youtube.com" | "reddit.com";
 
@@ -34,21 +34,46 @@ export const PLATFORMS: readonly {
 	},
 ];
 
+/** The three topics Tradely Posts files a post under. */
+export type PostTopic = "technicals" | "fundamentals" | "options_flow";
+export const POST_TOPICS: readonly PostTopic[] = [
+	"technicals",
+	"fundamentals",
+	"options_flow",
+];
+
+/**
+ * A trader is built from their visible posts: every author with one is listed. The fields after
+ * `topLikes` came from the retired roster; Tradely Posts has none of them today, so each is optional
+ * and a card hides it when it is missing.
+ */
 export type TraderProfile = {
 	platform: TraderPlatform;
 	handle: string;
 	name: string;
-	type: "individual" | "institutional";
-	description: string;
-	focus: string[];
-	cadence: string | null;
-	activity: string;
-	followers: number | null;
-	followersAsOf: string;
 	profileUrl: string;
+	/** A copy saved in this repository, never a link to the platform's own image. */
 	avatar: string | null;
+	/**
+	 * The newest avatar link Notion holds, sent by the feed only for authors of saved posts so the
+	 * weekly sync can save a copy. Never shown: the page loads no third-party images.
+	 */
+	avatarSource?: string;
 	languages: string[];
-	/** Present only on the ranked Top 30 on X. */
+	topics: PostTopic[];
+	/** Visible posts in the feed's window, not only the saved ones. */
+	postCount: number;
+	latestPostedAt: string;
+	/** The author's most-viewed post on X, and the most-liked (on Reddit, the top score). */
+	topViews: number | null;
+	topLikes: number | null;
+	type?: "individual" | "institutional";
+	description?: string;
+	focus?: string[];
+	cadence?: string | null;
+	activity?: string;
+	followers?: number | null;
+	followersAsOf?: string;
 	rank?: number;
 };
 
@@ -62,7 +87,7 @@ export type SavedPost = {
 	metricsCapturedAt: string | null;
 	text: string;
 	language: string;
-	authorLanguages: string[];
+	topic: PostTopic | null;
 	tickers: string[];
 	structure: string;
 	bias: string;
@@ -85,37 +110,48 @@ export type PostSnapshot = {
 	posts: SavedPost[];
 };
 
-/** The feed adds the trader list only when it came from Notion, so a copy of it is never a fallback. */
+/** The feed adds the trader list only when it read Notion, so a copy of it is never a fallback. */
 /** `embeds` is X's own data for the featured posts, keyed by post id, for the page's X embeds. */
 export type LiveSnapshot = PostSnapshot & {
 	profiles?: TraderProfile[];
 	embeds?: Record<string, Tweet>;
 };
 
-/**
- * Notion's list decides who is listed and how they are described and ranked, so an edit there shows
- * on the next load. Pictures, and any follower count read more recently, come from the saved list:
- * the weekly sync measures X followers but never writes them back to Notion.
- */
-export function withLiveRoster(
-	saved: readonly TraderProfile[],
-	live: readonly TraderProfile[] | undefined,
-): readonly TraderProfile[] {
-	if (!live) return saved;
-	const key = (profile: TraderProfile) =>
-		`${profile.platform}:${profile.handle.toLowerCase()}`;
-	const savedByKey = new Map(saved.map((profile) => [key(profile), profile]));
-	return live.map((profile) => {
-		const known = savedByKey.get(key(profile));
-		if (!known) return profile;
-		const newerCount = known.followersAsOf > profile.followersAsOf;
-		return {
-			...profile,
-			avatar: known.avatar,
-			followers: newerCount ? known.followers : profile.followers,
-			followersAsOf: newerCount ? known.followersAsOf : profile.followersAsOf,
-		};
-	});
+/** One prolific account can't fill the most-viewed list, and the saved list stays small. */
+export const MAX_POSTS_PER_AUTHOR = 3;
+export const MAX_SAVED_POSTS = 300;
+
+/** The posts the feed and the saved snapshot keep: most viewed first, a few per author. */
+export function topPostsByViews<
+	Post extends Pick<SavedPost, "id" | "handle" | "views">,
+>(posts: readonly Post[]): Post[] {
+	const perAuthor = new Map<string, number>();
+	return [...posts]
+		.sort(
+			(a, b) => (b.views ?? -1) - (a.views ?? -1) || a.id.localeCompare(b.id),
+		)
+		.filter((post) => {
+			const key = post.handle.toLowerCase();
+			const seen = perAuthor.get(key) ?? 0;
+			perAuthor.set(key, seen + 1);
+			return seen < MAX_POSTS_PER_AUTHOR;
+		})
+		.slice(0, MAX_SAVED_POSTS);
+}
+
+/** Platform first, then reach: views on X, score on Reddit; then post count, then handle. */
+export function compareTraders(a: TraderProfile, b: TraderProfile): number {
+	const platformOrder = (profile: TraderProfile) =>
+		PLATFORMS.findIndex((item) => item.id === profile.platform);
+	const reach = (profile: TraderProfile) =>
+		(profile.platform === "reddit.com" ? profile.topLikes : profile.topViews) ??
+		-1;
+	return (
+		platformOrder(a) - platformOrder(b) ||
+		reach(b) - reach(a) ||
+		b.postCount - a.postCount ||
+		a.handle.localeCompare(b.handle)
+	);
 }
 
 export type PostWithAuthor = SavedPost & { author: TraderProfile };
@@ -171,28 +207,7 @@ export function languageLabel(language: string): string {
 	);
 }
 
-/** Observed in saved posts, so a later read can add a language to a known author. */
-export function withObservedLanguages(
-	profiles: readonly TraderProfile[],
-	posts: readonly SavedPost[],
-): TraderProfile[] {
-	return profiles.map((profile) => {
-		if (profile.platform !== "x.com") return profile;
-		const handle = profile.handle.toLowerCase();
-		const observed = posts
-			.filter((post) => post.handle.toLowerCase() === handle)
-			.flatMap((post) => [
-				...post.authorLanguages,
-				...(post.language === "und" ? [] : [post.language]),
-			]);
-		return {
-			...profile,
-			languages: [...new Set([...profile.languages, ...observed])],
-		};
-	});
-}
-
-/** A reviewed profile is the only authority for who a post's author is. */
+/** A post shows only with its author's profile, which the same read built. */
 export function attachAuthors(
 	profiles: readonly TraderProfile[],
 	posts: readonly SavedPost[],
@@ -226,10 +241,16 @@ export function selectDirectory(
 		(profile) =>
 			(filters.view === "all" || profile.rank !== undefined) &&
 			(filters.platform === "all" || profile.platform === filters.platform) &&
-			(filters.topic === "all" || profile.focus.includes(filters.topic)) &&
+			(filters.topic === "all" ||
+				(profile.focus ?? []).includes(filters.topic)) &&
 			(filters.activity === "all" || profile.activity === filters.activity) &&
 			(!query ||
-				[profile.name, profile.handle, profile.description, ...profile.focus]
+				[
+					profile.name,
+					profile.handle,
+					profile.description ?? "",
+					...(profile.focus ?? []),
+				]
 					.join(" ")
 					.toLowerCase()
 					.includes(query)),

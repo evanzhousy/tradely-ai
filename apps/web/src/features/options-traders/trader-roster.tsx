@@ -72,7 +72,7 @@ function TraderCard({
 						{platform.label}
 					</span>
 				)}
-				{profile.followers !== null && platform.audience ? (
+				{profile.followers != null && platform.audience ? (
 					<span className="font-mono text-muted-foreground text-xs">
 						<span className="font-semibold text-foreground text-sm tabular-nums">
 							{formatCompact(profile.followers)}
@@ -114,9 +114,11 @@ function TraderCard({
 				</div>
 			</div>
 
-			<p className="text-muted-foreground text-sm leading-relaxed">
-				{profile.description}
-			</p>
+			{profile.description ? (
+				<p className="text-muted-foreground text-sm leading-relaxed">
+					{profile.description}
+				</p>
+			) : null}
 
 			<p className="text-muted-foreground text-xs">
 				{[
@@ -129,7 +131,7 @@ function TraderCard({
 					.join(" · ")}
 			</p>
 
-			{profile.focus.length > 0 ? (
+			{profile.focus?.length ? (
 				<p className="font-mono text-foreground/80 text-xs leading-relaxed">
 					<span className="sr-only">Focus: </span>
 					{profile.focus.join(" · ")}

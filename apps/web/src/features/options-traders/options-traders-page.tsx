@@ -15,8 +15,7 @@ import {
 	PLATFORMS,
 	type PostSnapshot,
 	profileAnchor,
-	withLiveRoster,
-	withObservedLanguages,
+	type TraderProfile,
 } from "./model";
 import { savedProfiles, savedSnapshot } from "./saved-data";
 import {
@@ -79,14 +78,8 @@ function Freshness({
 
 export function OptionsTradersPage() {
 	const snapshot = useLatestSnapshot<LiveSnapshot>(savedSnapshot, FEED_PATH);
-	const profiles = useMemo(
-		() =>
-			withObservedLanguages(
-				withLiveRoster(savedProfiles, snapshot.profiles),
-				snapshot.posts,
-			),
-		[snapshot.profiles, snapshot.posts],
-	);
+	// The feed builds the trader list from the same read as its posts, so the two always agree.
+	const profiles: readonly TraderProfile[] = snapshot.profiles ?? savedProfiles;
 	const posts = useMemo(
 		() => attachAuthors(profiles, snapshot.posts),
 		[profiles, snapshot.posts],
@@ -101,7 +94,9 @@ export function OptionsTradersPage() {
 	const topTraders = ranked.slice(0, FIRST_SCREEN_TRADERS);
 	const nextTrader = ranked[FIRST_SCREEN_TRADERS];
 	const followerRead = topTraders
-		.map((profile) => profile.followersAsOf)
+		.flatMap((profile) =>
+			profile.followersAsOf ? [profile.followersAsOf] : [],
+		)
 		.sort()
 		.at(-1);
 	const platformCounts = PLATFORMS.map((platform) => ({
