@@ -453,6 +453,15 @@ export function Player({
 					? element.querySelector<HTMLElement>("[data-focus=feedback]")
 					: element.querySelector<HTMLElement>(`[id="${headingId}"]`);
 		wanted?.focus({ preventScroll: true });
+		// The verdict can open out of view: on a phone it drops below the stage, and beside the
+		// stage it sits under the results. "nearest" scrolls only as far as it takes to show it,
+		// and not at all when it already shows. With reduced motion "auto" jumps (globals.css sets
+		// scroll-behavior: auto); "instant" would throw in a browser that doesn't know it.
+		if (target === "feedback")
+			wanted?.scrollIntoView({
+				block: "nearest",
+				behavior: reduced ? "auto" : "smooth",
+			});
 	});
 
 	const replay = () => {

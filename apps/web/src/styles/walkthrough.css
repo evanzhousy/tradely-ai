@@ -1056,6 +1056,16 @@
 .wt-stage {
 	scroll-margin-top: 4.75rem;
 }
+/* The film player scrolls the verdict into view: clear the sticky site header above it. */
+.wt-player [data-focus="feedback"] {
+	scroll-margin-block: 4.75rem 1rem;
+}
+/* With reduced motion every element gets a 0.01ms transition (globals.css), and `order`
+   transitions too: the side would keep the question's place above the stage for a frame,
+   and the verdict would be scrolled to where it was about to leave. */
+.wt-player .wt-side {
+	transition-property: none;
+}
 
 /* Stacked: predict before watching, and a short stage stays in view above the controls. */
 @container walkthrough (width < 52.5rem) {
