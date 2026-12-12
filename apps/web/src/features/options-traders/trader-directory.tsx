@@ -12,12 +12,7 @@ import type { OptionsListFilter } from "@/analytics/events";
 
 import { analyticsPlatformFilter } from "./analytics";
 import { PlatformIcon } from "./brand-icons";
-import {
-	ActionButton,
-	FilterSelect,
-	SearchField,
-	ViewSwitch,
-} from "./controls";
+import { ActionButton, FilterSelect, SearchField } from "./controls";
 import {
 	availableLanguages,
 	DEFAULT_FILTERS,
@@ -25,8 +20,12 @@ import {
 	FEATURED_VIEW_THRESHOLD,
 	formatCompact,
 	formatMetricsChecked,
+	INITIAL_POST_ROWS,
+	INITIAL_TRADERS,
 	type LiveSnapshot,
 	languageLabel,
+	MAX_POSTS_PER_AUTHOR,
+	MAX_SAVED_POSTS,
 	PLATFORMS,
 	type PostWithAuthor,
 	profileAnchor,
@@ -36,44 +35,34 @@ import {
 } from "./model";
 import { FeaturedPosts, PostsTable } from "./saved-posts";
 import { TraderRoster } from "./trader-roster";
+import { useUiText } from "./ui-text";
+
+/** The smallest multiple of `step` that shows the item at `index`. */
+const limitFor = (index: number, step: number) =>
+	Math.ceil((index + 1) / step) * step;
 
 /** One set of controls selects the profiles, the saved posts and every count on the page. */
 export function TraderDirectory({
 	profiles,
 	posts,
 	windowLabel,
-	followerRead,
 	embeds,
 }: {
 	profiles: readonly TraderProfile[];
 	posts: readonly PostWithAuthor[];
 	windowLabel: string;
-	followerRead?: string;
 	embeds?: LiveSnapshot["embeds"];
 }) {
 	const { capture } = useAnalytics();
+	const { t, lang } = useUiText();
 	const [filters, setFilters] = useState(DEFAULT_FILTERS);
+	const [traderLimit, setTraderLimit] = useState(INITIAL_TRADERS);
+	const [postLimit, setPostLimit] = useState(INITIAL_POST_ROWS);
 	const lastSearch = useRef("");
 	const hash = useLocation({
 		select: (location) => location.hash.toLowerCase(),
 	});
 
-	const topics = useMemo(
-		() =>
-			[...new Set(profiles.flatMap((profile) => profile.focus ?? []))].sort(),
-		[profiles],
-	);
-	const activities = useMemo(
-		() =>
-			[
-				...new Set(
-					profiles.flatMap((profile) =>
-						profile.activity ? [profile.activity] : [],
-					),
-				),
-			].sort(),
-		[profiles],
-	);
 	const languages = useMemo(
 		() => availableLanguages(profiles, posts),
 		[profiles, posts],
@@ -82,9 +71,14 @@ export function TraderDirectory({
 		() => selectDirectory(profiles, posts, filters),
 		[profiles, posts, filters],
 	);
-	const visible = useMemo(
-		() => new Set(selected.profiles.map(profileAnchor)),
-		[selected.profiles],
+	const shownProfiles = selected.profiles.slice(0, traderLimit);
+	const moreTraders = Math.min(
+		INITIAL_TRADERS,
+		selected.profiles.length - shownProfiles.length,
+	);
+	const morePosts = Math.min(
+		INITIAL_POST_ROWS,
+		selected.posts.length - postLimit,
 	);
 	const summaries = useMemo(
 		() => summarizePosts(selected.posts),
@@ -100,31 +94,40 @@ export function TraderDirectory({
 		(post) => post.views !== null && post.views >= FEATURED_VIEW_THRESHOLD,
 	);
 
-	// A link to a profile, platform or post reveals its target even after filtering hid it.
+	// A link to a profile, platform or post reveals its target even when filters or "Show more"
+	// left it out.
 	useEffect(() => {
 		if (!hash) return;
 		const platform = PLATFORMS.find((item) => item.anchor === hash);
 		const profile = profiles.find((item) => profileAnchor(item) === hash);
 		const post = posts.find((item) => `post-${item.id}` === hash);
-		if (post && document.getElementById(hash)) return;
-		if (!platform && !profile && !post) {
-			if (hash !== "directory" && hash !== "roster") return;
+		if (!platform && !profile && !post) return;
+		if (!platform && document.getElementById(hash)) return;
+		const next = { ...DEFAULT_FILTERS, platform: platform?.id ?? "all" };
+		const shown = selectDirectory(profiles, posts, next);
+		setFilters(next);
+		if (profile) {
+			const index = shown.profiles.findIndex(
+				(item) => profileAnchor(item) === hash,
+			);
+			setTraderLimit(
+				Math.max(INITIAL_TRADERS, limitFor(index, INITIAL_TRADERS)),
+			);
 		}
-		setFilters({
-			...DEFAULT_FILTERS,
-			view:
-				hash === "roster" || profile?.rank || post?.author.rank ? "top" : "all",
-			platform: platform?.id ?? "all",
-		});
+		if (post) {
+			const index = shown.posts.findIndex((item) => item.id === post.id);
+			setPostLimit(
+				Math.max(INITIAL_POST_ROWS, limitFor(index, INITIAL_POST_ROWS)),
+			);
+		}
 	}, [hash, profiles, posts]);
 
-	// Scroll after the filter change has committed, when a formerly hidden target has layout.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: filters decide what can be scrolled to.
+	// Scroll once the change has committed, when a target that was left out has layout.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: filters and limits decide what can be scrolled to.
 	useEffect(() => {
 		if (!hash) return;
-		const target = document.getElementById(hash);
-		if (target && !target.hidden) target.scrollIntoView();
-	}, [hash, filters]);
+		document.getElementById(hash)?.scrollIntoView();
+	}, [hash, filters, traderLimit, postLimit]);
 
 	// A search counts once the visitor pauses typing; its text never leaves the page.
 	const searched = filters.query.trim();
@@ -154,6 +157,8 @@ export function TraderDirectory({
 		value?: string,
 	) {
 		setFilters(next);
+		setTraderLimit(INITIAL_TRADERS);
+		setPostLimit(INITIAL_POST_ROWS);
 		if (filter !== "search") {
 			const matching = selectDirectory(profiles, posts, next);
 			capture("options_list_filtered", {
@@ -173,8 +178,7 @@ export function TraderDirectory({
 			);
 		}
 	}
-	const clearFilters = () =>
-		changeFilters({ ...DEFAULT_FILTERS, view: filters.view }, "clear");
+	const clearFilters = () => changeFilters(DEFAULT_FILTERS, "clear");
 
 	return (
 		<>
@@ -188,7 +192,8 @@ export function TraderDirectory({
 						Find traders to follow
 					</h2>
 					<p className="font-mono text-muted-foreground text-xs">
-						Top 30 on X · Full directory across {PLATFORMS.length} platforms
+						Traders on{" "}
+						{PLATFORMS.map((platform) => platform.label).join(" and ")}
 					</p>
 				</div>
 				<div
@@ -203,38 +208,14 @@ export function TraderDirectory({
 						/>
 					))}
 					<div data-trader-controls className="flex flex-col gap-5">
-						<ViewSwitch
-							label="Profile collection"
-							value={filters.view}
-							options={[
-								{ value: "top", label: "Top 30 on X" },
-								{ value: "all", label: `All ${profiles.length} profiles` },
-							]}
-							onChange={(view) =>
-								changeFilters(
-									{ ...DEFAULT_FILTERS, view, language: filters.language },
-									"view",
-									view,
-								)
-							}
-						/>
-						<div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+						<div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
 							<SearchField
 								label="Search profiles"
-								placeholder="Name, handle or topic"
+								placeholder="Name or handle"
 								value={filters.query}
 								className="col-span-2 lg:col-span-1"
 								onChange={(query) =>
-									changeFilters(
-										{
-											...filters,
-											query,
-											// Search, topic and activity reach the whole directory, as platform and
-											// language do: most matches sit outside the Top 30.
-											view: query ? "all" : filters.view,
-										},
-										"search",
-									)
+									changeFilters({ ...filters, query }, "search")
 								}
 							/>
 							<FilterSelect
@@ -248,17 +229,7 @@ export function TraderDirectory({
 									})),
 								]}
 								onChange={(language) =>
-									changeFilters(
-										{
-											...filters,
-											language,
-											// A specific language opens the directory: the U.S.-focused
-											// Top 30 would otherwise hide most of that audience.
-											view: language === "all" ? filters.view : "all",
-										},
-										"language",
-										language,
-									)
+									changeFilters({ ...filters, language }, "language", language)
 								}
 							/>
 							<FilterSelect
@@ -274,54 +245,9 @@ export function TraderDirectory({
 								]}
 								onChange={(platform) =>
 									changeFilters(
-										{
-											...filters,
-											platform,
-											view: platform === "all" ? filters.view : "all",
-										},
+										{ ...filters, platform },
 										"platform",
 										analyticsPlatformFilter(platform),
-									)
-								}
-							/>
-							<FilterSelect
-								label="Topic"
-								value={filters.topic}
-								options={[
-									{ value: "all", label: "All topics" },
-									...topics.map((topic) => ({ value: topic, label: topic })),
-								]}
-								onChange={(topic) =>
-									changeFilters(
-										{
-											...filters,
-											topic,
-											view: topic === "all" ? filters.view : "all",
-										},
-										"topic",
-										topic,
-									)
-								}
-							/>
-							<FilterSelect
-								label="Activity"
-								value={filters.activity}
-								options={[
-									{ value: "all", label: "Any activity" },
-									...activities.map((activity) => ({
-										value: activity,
-										label: activity,
-									})),
-								]}
-								onChange={(activity) =>
-									changeFilters(
-										{
-											...filters,
-											activity,
-											view: activity === "all" ? filters.view : "all",
-										},
-										"activity",
-										activity,
 									)
 								}
 							/>
@@ -336,10 +262,7 @@ export function TraderDirectory({
 								{selected.profiles.length}{" "}
 								{selected.profiles.length === 1 ? "profile" : "profiles"} ·{" "}
 								{selected.posts.length} saved{" "}
-								{selected.posts.length === 1 ? "post" : "posts"} ·{" "}
-								{filters.view === "top"
-									? "Top 30 on X, in rank order"
-									: "Full directory, grouped by platform"}
+								{selected.posts.length === 1 ? "post" : "posts"}
 							</p>
 							<ActionButton size="sm" onClick={clearFilters}>
 								Clear filters
@@ -352,38 +275,39 @@ export function TraderDirectory({
 						by the language of their own text.
 					</p>
 					<noscript>
-						<style>
-							{
-								"@layer base{[data-trader-profile][hidden]{display:flex!important}}[data-trader-controls]{display:none}"
-							}
-						</style>
+						<style>{"[data-trader-controls]{display:none}"}</style>
 						<p className="text-muted-foreground text-sm">
-							All profiles are shown. Enable JavaScript to search and filter.
+							The first {INITIAL_TRADERS} profiles are shown. Enable JavaScript
+							to search, filter and see the rest.
 						</p>
 					</noscript>
 					<TraderRoster
-						profiles={profiles}
-						visible={visible}
+						profiles={shownProfiles}
 						summaries={summaries}
-						followerRead={followerRead}
 						surface="options_traders"
 						placement="directory"
 					/>
+					{moreTraders > 0 ? (
+						<div data-trader-controls>
+							<ActionButton
+								lang={lang}
+								onClick={() =>
+									setTraderLimit((limit) => limit + INITIAL_TRADERS)
+								}
+							>
+								{t("optionsTraders.showMoreTraders", { count: moreTraders })}
+							</ActionButton>
+						</div>
+					) : null}
 					{selected.profiles.length === 0 ? (
 						<Empty>
 							<EmptyHeader>
 								<EmptyTitle>No matching profiles</EmptyTitle>
 								<EmptyDescription>
-									Try a different name or topic, or explore all profiles.
+									Try a different name or language, or clear the filters.
 								</EmptyDescription>
 							</EmptyHeader>
-							<ActionButton
-								onClick={() =>
-									changeFilters({ ...DEFAULT_FILTERS, view: "all" }, "clear")
-								}
-							>
-								Show all profiles
-							</ActionButton>
+							<ActionButton onClick={clearFilters}>Clear filters</ActionButton>
 						</Empty>
 					) : null}
 				</div>
@@ -414,7 +338,9 @@ export function TraderDirectory({
 							? `Metrics were checked ${formatMetricsChecked(selected.posts) ?? "at the per-post times below"}. `
 							: ""}
 						This recorded selection follows the profile and language filters; it
-						is not every post by these accounts.
+						is not every post by these accounts. Up to {MAX_SAVED_POSTS} of the
+						window's most-viewed posts are saved, at most {MAX_POSTS_PER_AUTHOR}{" "}
+						per trader, and replies are left out.
 					</p>
 					<p className="max-w-3xl text-muted-foreground text-sm leading-relaxed">
 						Posts are shown as written. Some promote the author's paid rooms,
@@ -438,7 +364,19 @@ export function TraderDirectory({
 							All {selected.posts.length} matching{" "}
 							{selected.posts.length === 1 ? "post" : "posts"}
 						</h3>
-						<PostsTable posts={selected.posts} />
+						<PostsTable posts={selected.posts.slice(0, postLimit)} />
+						{morePosts > 0 ? (
+							<div data-trader-controls>
+								<ActionButton
+									lang={lang}
+									onClick={() =>
+										setPostLimit((limit) => limit + INITIAL_POST_ROWS)
+									}
+								>
+									{t("optionsTraders.showMorePosts", { count: morePosts })}
+								</ActionButton>
+							</div>
+						) : null}
 					</div>
 				) : (
 					<Empty>

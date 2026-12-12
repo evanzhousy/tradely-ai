@@ -1,10 +1,10 @@
 import { z } from "zod";
 
-import savedPosts from "@/features/options-traders/data/reddit-posts.json";
 import type {
 	RedditPost,
 	RedditSnapshot,
 } from "@/features/options-traders/reddit-model";
+import { savedRedditSnapshot } from "@/features/options-traders/saved-reddit";
 import {
 	createNotionClient,
 	createSnapshotFeed,
@@ -221,8 +221,7 @@ export function redditSnapshot(
 
 export const redditOptionsFeedResponse = createSnapshotFeed({
 	name: "Reddit options",
-	// The saved file keeps its earlier shape until the weekly sync rewrites it.
-	saved: savedPosts as unknown as RedditSnapshot,
+	saved: savedRedditSnapshot,
 	refresh: async (token, _lastGood, attemptedAt) =>
 		redditSnapshot(
 			await createRedditReader(token)(AbortSignal.timeout(READ_TIMEOUT_MS)),

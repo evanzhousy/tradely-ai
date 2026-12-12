@@ -53,9 +53,9 @@ const staticPages: SeoPage[] = [
 	},
 	{
 		path: "/options-traders",
-		title: "Options Traders to Follow: X, YouTube & Reddit | Tradely",
+		title: "Options Traders to Follow: X & Reddit | Tradely",
 		description:
-			"Explore options traders on X, YouTube and Reddit. Start with a top 30 on X, search the full directory and compare their focus and saved posts.",
+			"Explore options traders on X and Reddit through their public posts of the last few weeks. Search the directory and compare their most-viewed posts.",
 		index: true,
 		sitemap: true,
 		image: "/brand/share/options-traders.png",
@@ -65,7 +65,7 @@ const staticPages: SeoPage[] = [
 		path: "/options-traders/reddit",
 		title: "Options Posts on Reddit Worth Checking | Tradely",
 		description:
-			"Public Reddit posts that name a strike, an open-interest change or a large print you can check against the tape, and the contributors we track.",
+			"Public Reddit posts that name a strike, an open-interest change or a large print you can check against the tape, and the people who wrote them.",
 		index: false,
 		sitemap: false,
 	},
@@ -366,7 +366,7 @@ export function llmsTxt(): string {
 	return [
 		"# Tradely",
 		"",
-		"> Tradely (www.tradely.ai) is a free resource hub for options traders: a visual course from a first stock quote to choosing, sizing and exiting a trade, interactive guides, and a directory of options traders to follow on X, YouTube and Reddit. It is educational and not financial advice.",
+		"> Tradely (www.tradely.ai) is a free resource hub for options traders: a visual course from a first stock quote to choosing, sizing and exiting a trade, interactive guides, and a directory of options traders to follow on X and Reddit. It is educational and not financial advice.",
 		"",
 		"## Start here",
 		...start.map((page) => llmsLink(page)),
@@ -375,7 +375,7 @@ export function llmsTxt(): string {
 		...directory.map((page) =>
 			llmsLink(
 				page,
-				" The Top 30 on X is ranked mainly by whether a trader's posts name something you can check against the tape, such as a strike and expiry, a large print or a level; it does not measure trading returns, and listing is not an endorsement. Follower counts and saved posts are re-read every week.",
+				" Traders are listed from their public posts of the last few weeks, most-viewed first; views measure attention, not trading returns, and listing is not an endorsement. Saved posts and their numbers are re-read every week.",
 			),
 		),
 		"",

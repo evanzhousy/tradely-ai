@@ -93,10 +93,7 @@ export function redditContributors(
 					name: latest.author,
 					profileUrl: `https://www.reddit.com/user/${latest.author}/`,
 					avatar: null,
-					// A post saved before Tradely Posts has no language.
-					languages: [
-						...new Set(authored.map((post) => post.language || "other")),
-					].sort(),
+					languages: [...new Set(authored.map((post) => post.language))].sort(),
 					topics: [
 						...new Set(
 							authored.flatMap((post) => (post.topic ? [post.topic] : [])),

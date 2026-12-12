@@ -41,18 +41,16 @@ export type BillingAction = "portal" | "course_pass_restore";
 export type VisualLessonPlaybackMode = "autoplay" | "manual";
 export type VisualLessonSurface = "film" | "walkthrough" | "playground";
 
-/** The public options-traders pages: the X and YouTube directory, and Reddit posts. */
+/** The public options-traders pages: the trader directory with saved X posts, and Reddit posts. */
 export type OptionsTradersSurface =
 	| "options_traders"
 	| "options_traders_reddit";
-export type OptionsTradersPlatform = "x" | "youtube" | "reddit";
+export type OptionsTradersPlatform = "x" | "reddit";
 export type OptionsListFilter =
-	| "view"
 	| "search"
 	| "language"
 	| "platform"
 	| "topic"
-	| "activity"
 	| "clear"
 	| "subreddit"
 	| "sort";

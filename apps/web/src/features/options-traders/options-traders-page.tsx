@@ -7,14 +7,13 @@ import { PageIntro } from "@/components/page-intro";
 import { PlatformIcon } from "./brand-icons";
 import {
 	attachAuthors,
-	formatDate,
 	formatDateRange,
 	formatMetricsChecked,
 	type LiveSnapshot,
 	latestPostAt,
+	mostViewedTraders,
 	PLATFORMS,
 	type PostSnapshot,
-	profileAnchor,
 	type TraderProfile,
 } from "./model";
 import { savedProfiles, savedSnapshot } from "./saved-data";
@@ -25,20 +24,17 @@ import {
 	recordedDate,
 	useLatestSnapshot,
 } from "./snapshot-ui";
-import { TopTraders } from "./top-traders";
+import { MostViewedTraders } from "./top-traders";
 import { TraderDirectory } from "./trader-directory";
 
-const FIRST_SCREEN_TRADERS = 5;
 const FEED_PATH = "/api/options-traders";
 
 function Freshness({
 	snapshot,
 	postsThrough,
-	followerRead,
 }: {
 	snapshot: PostSnapshot;
 	postsThrough: string | null;
-	followerRead: string | undefined;
 }) {
 	const { freshness } = snapshot;
 	const savedThrough = latestPostAt(savedSnapshot.posts);
@@ -68,10 +64,7 @@ function Freshness({
 			]}
 		>
 			These dates describe the saved posts across all languages.
-			{followerRead
-				? ` Follower counts were read ${formatDate(followerRead)}; a profile read on another day shows its own date.`
-				: " Each profile shows the date its follower count was read."}
-			{newer ? " Newer digest posts were added when this page loaded." : ""}
+			{newer ? " Newer posts were added when this page loaded." : ""}
 		</FreshnessPanel>
 	);
 }
@@ -84,21 +77,7 @@ export function OptionsTradersPage() {
 		() => attachAuthors(profiles, snapshot.posts),
 		[profiles, snapshot.posts],
 	);
-	const ranked = useMemo(
-		() =>
-			profiles
-				.filter((profile) => profile.rank !== undefined)
-				.sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0)),
-		[profiles],
-	);
-	const topTraders = ranked.slice(0, FIRST_SCREEN_TRADERS);
-	const nextTrader = ranked[FIRST_SCREEN_TRADERS];
-	const followerRead = topTraders
-		.flatMap((profile) =>
-			profile.followersAsOf ? [profile.followersAsOf] : [],
-		)
-		.sort()
-		.at(-1);
+	const mostViewed = useMemo(() => mostViewedTraders(profiles), [profiles]);
 	const platformCounts = PLATFORMS.map((platform) => ({
 		...platform,
 		count: profiles.filter((profile) => profile.platform === platform.id)
@@ -108,15 +87,15 @@ export function OptionsTradersPage() {
 	const method = [
 		{
 			title: "Who is included",
-			body: `The directory covers ${profiles.length} profiles across X, YouTube and Reddit that discuss unusual options, open interest, GEX, IV or dealer hedging. It includes quieter accounts and fund or desk voices, labeled by activity and type; accounts that have gone inactive are left out. The Top 30 selects active U.S. individuals on X whose feeds are mostly on topic. Vendor, brand and fund accounts are excluded from that ranking.`,
+			body: `The directory lists ${profiles.length} traders: everyone with a public post in our collection from the last three weeks on X or the last 30 days on Reddit. Replies are left out, and a hidden post doesn't count.`,
 		},
 		{
-			title: "How ranking works",
-			body: "The Top 30 order favors traders whose typical post names a contract, an open-interest change or a gamma wall that can be checked against the tape. Posting pace and reach come next, and follower count carries little weight. Only the Top 30 is ranked: the full directory lists it first, then the rest of X and YouTube by follower count, then Reddit users alphabetically. Inclusion and rank do not measure trading returns.",
+			title: "How the order works",
+			body: "Traders on X come first, ordered by the views on their most-viewed post in the window, then by how many posts they have, then by handle. Reddit users follow, ordered by the upvotes on their top post. Views and upvotes measure attention, not accuracy, and the order does not measure trading returns.",
 		},
 		{
 			title: "Where the data comes from",
-			body: "We keep this directory with TradingFlow, our practice partner, which collects a weekday digest of public X posts through an automated search of X. Only posts by listed accounts are shown. Each week we re-read follower counts and each post's views, likes and reposts from a public mirror of X, and each post keeps the date its numbers were read.",
+			body: "We keep this directory with TradingFlow, our practice partner, which collects a weekday digest of public X posts through an automated search of X. Each week we re-read each post's views, likes and reposts from a public mirror of X, and each post keeps the date its numbers were read.",
 		},
 	];
 
@@ -126,26 +105,19 @@ export function OptionsTradersPage() {
 			<PageIntro
 				eyebrow="Who to read"
 				title="Options traders to follow"
-				description={`The top five of ${ranked.length} U.S. traders on X, ranked mainly by whether their posts name something you can check against the tape.`}
-				aside={<TopTraders traders={topTraders} />}
+				description={`${profiles.length} traders on X and Reddit, from their public posts of the last few weeks. Most-viewed first.`}
+				aside={<MostViewedTraders traders={mostViewed} />}
 				className="options-traders-intro"
 			>
 				<div className="flex flex-wrap gap-3">
-					{nextTrader ? (
-						<a
-							href={`#${profileAnchor(nextTrader)}`}
-							className={buttonVariants()}
-						>
-							See ranks {FIRST_SCREEN_TRADERS + 1}–{ranked.length}
-							<ArrowDownIcon aria-hidden="true" size={16} />
-						</a>
-					) : null}
+					<a href="#directory" className={buttonVariants()}>
+						See all {profiles.length} traders
+						<ArrowDownIcon aria-hidden="true" size={16} />
+					</a>
 					<OpenOptionTrades surface="options_traders" variant="outline" />
 				</div>
 				<p className="max-w-[65ch] text-muted-foreground text-xs leading-relaxed">
-					Followers read{" "}
-					{followerRead ? formatDate(followerRead) : "on the dates shown below"}
-					. Rank does not measure trading returns; inclusion is not an
+					Views measure attention, not trading returns; inclusion is not an
 					endorsement or financial advice. Option Trades is part of TradingFlow,
 					a separate product that needs its own account and a free trial or paid
 					plan.
@@ -180,7 +152,6 @@ export function OptionsTradersPage() {
 				profiles={profiles}
 				posts={posts}
 				embeds={snapshot.embeds}
-				followerRead={followerRead}
 				windowLabel={formatDateRange(
 					snapshot.digestWindow.from,
 					snapshot.digestWindow.to,
@@ -198,7 +169,6 @@ export function OptionsTradersPage() {
 				<Freshness
 					snapshot={snapshot}
 					postsThrough={latestPostAt(snapshot.posts)}
-					followerRead={followerRead}
 				/>
 				<div className="grid gap-4 md:grid-cols-3">
 					{method.map((step) => (

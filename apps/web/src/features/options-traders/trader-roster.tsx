@@ -26,23 +26,26 @@ type RosterPlacement = {
 function TraderCard({
 	profile,
 	summary,
-	hidden,
-	followerRead,
 	surface,
 	placement,
 }: RosterPlacement & {
 	profile: TraderProfile;
 	summary?: PostSummary;
-	hidden: boolean;
-	followerRead?: string;
 }) {
 	const { capture } = useAnalytics();
 	const platform = platformOf(profile);
-	// A count read on another day than the page's says when, so an old number never passes for a new one.
-	const countDate =
-		profile.followersAsOf && profile.followersAsOf !== followerRead
-			? formatDate(profile.followersAsOf)
-			: null;
+	// A count says when it was read, so an old number never passes for a new one.
+	const countDate = profile.followersAsOf
+		? formatDate(profile.followersAsOf)
+		: null;
+	const reach =
+		profile.platform === "reddit.com"
+			? profile.topLikes === null
+				? null
+				: `top ${formatCompact(profile.topLikes)} upvotes`
+			: profile.topViews === null
+				? null
+				: `top ${formatCompact(profile.topViews)} views`;
 	// A quiet account's usual pace is history, not what a reader should expect now.
 	const cadence = profile.cadence
 		? `${profile.activity === "Active" ? "Posts" : "Used to post"} ${profile.cadence.toLowerCase()}`
@@ -51,14 +54,13 @@ function TraderCard({
 		<li
 			id={profileAnchor(profile)}
 			data-trader-profile
-			hidden={hidden}
-			className="trader-surface flex min-w-0 scroll-mt-24 flex-col gap-3 p-6 [&[hidden]]:hidden"
+			className="trader-surface flex min-w-0 scroll-mt-24 flex-col gap-3 p-6"
 		>
 			<div className="flex items-center justify-between gap-4">
 				{profile.rank ? (
 					<span
 						role="img"
-						aria-label={`Top 30 on X, rank ${profile.rank}`}
+						aria-label={`Rank ${profile.rank}`}
 						className={cn(
 							"flex size-9 shrink-0 items-center justify-center rounded-full bg-muted font-mono font-semibold text-sm tabular-nums",
 							profile.rank <= 3 && "trader-rank-podium",
@@ -122,7 +124,6 @@ function TraderCard({
 
 			<p className="text-muted-foreground text-xs">
 				{[
-					profile.rank ? "Top 30 on X" : null,
 					profile.activity,
 					...profile.languages.map(languageLabel),
 					profile.type === "institutional" ? "Fund / desk" : null,
@@ -147,11 +148,19 @@ function TraderCard({
 							href={`#post-${summary.topPostId}`}
 							className="trader-link font-medium"
 						>
-							{summary.count} tracked {summary.count === 1 ? "post" : "posts"} ·{" "}
+							{summary.count} saved {summary.count === 1 ? "post" : "posts"} ·{" "}
 							{summary.topViews === null
 								? "views not recorded"
 								: `top ${formatCompact(summary.topViews)} views`}
 						</a>
+					</>
+				) : profile.postCount > 0 ? (
+					<>
+						{cadence ? <span aria-hidden="true">·</span> : null}
+						<span>
+							{profile.postCount} {profile.postCount === 1 ? "post" : "posts"}{" "}
+							in this window{reach ? ` · ${reach}` : ""}
+						</span>
 					</>
 				) : null}
 			</p>
@@ -159,43 +168,31 @@ function TraderCard({
 	);
 }
 
-/**
- * Every profile stays in the HTML; filters only hide cards. Readers without JavaScript, and search
- * engines, still get the whole directory.
- */
+/** The cards to show, already filtered and cut to what the reader asked to see. */
 export function TraderRoster({
 	profiles,
-	visible,
 	summaries,
-	followerRead,
 	surface,
 	placement,
 }: RosterPlacement & {
 	profiles: readonly TraderProfile[];
-	visible: ReadonlySet<string>;
 	summaries: ReadonlyMap<string, PostSummary>;
-	followerRead?: string;
 }) {
 	return (
 		<ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-			{profiles.map((profile) => {
-				const anchor = profileAnchor(profile);
-				return (
-					<TraderCard
-						key={anchor}
-						profile={profile}
-						summary={
-							profile.platform === "x.com"
-								? summaries.get(profile.handle)
-								: undefined
-						}
-						hidden={!visible.has(anchor)}
-						followerRead={followerRead}
-						surface={surface}
-						placement={placement}
-					/>
-				);
-			})}
+			{profiles.map((profile) => (
+				<TraderCard
+					key={profileAnchor(profile)}
+					profile={profile}
+					summary={
+						profile.platform === "x.com"
+							? summaries.get(profile.handle)
+							: undefined
+					}
+					surface={surface}
+					placement={placement}
+				/>
+			))}
 		</ol>
 	);
 }

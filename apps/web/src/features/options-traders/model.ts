@@ -2,7 +2,7 @@ import type { Tweet } from "react-tweet/api";
 
 /** The public directory: traders built from their posts, the X posts saved, and how a reader narrows both. */
 
-export type TraderPlatform = "x.com" | "youtube.com" | "reddit.com";
+export type TraderPlatform = "x.com" | "reddit.com";
 
 export const PLATFORMS: readonly {
 	id: TraderPlatform;
@@ -16,13 +16,6 @@ export const PLATFORMS: readonly {
 		anchor: "x",
 		label: "X",
 		audience: "followers",
-		handlePrefix: "@",
-	},
-	{
-		id: "youtube.com",
-		anchor: "youtube",
-		label: "YouTube",
-		audience: "subscribers",
 		handlePrefix: "@",
 	},
 	{
@@ -120,6 +113,11 @@ export type LiveSnapshot = PostSnapshot & {
 /** One prolific account can't fill the most-viewed list, and the saved list stays small. */
 export const MAX_POSTS_PER_AUTHOR = 3;
 export const MAX_SAVED_POSTS = 300;
+/** What the directory and the posts table show before a reader asks for more. */
+export const INITIAL_TRADERS = 60;
+export const INITIAL_POST_ROWS = 100;
+/** The first screen's short list. */
+export const MOST_VIEWED_TRADERS = 5;
 
 /** The posts the feed and the saved snapshot keep: most viewed first, a few per author. */
 export function topPostsByViews<
@@ -154,23 +152,27 @@ export function compareTraders(a: TraderProfile, b: TraderProfile): number {
 	);
 }
 
+/** The X traders whose best post in the window drew the most views. */
+export function mostViewedTraders(
+	profiles: readonly TraderProfile[],
+): TraderProfile[] {
+	return profiles
+		.filter((profile) => profile.platform === "x.com" && profile.topViews)
+		.sort(compareTraders)
+		.slice(0, MOST_VIEWED_TRADERS);
+}
+
 export type PostWithAuthor = SavedPost & { author: TraderProfile };
 
 export type DirectoryFilters = {
-	view: "top" | "all";
 	query: string;
 	platform: string;
-	topic: string;
-	activity: string;
 	language: string;
 };
 
 export const DEFAULT_FILTERS: DirectoryFilters = {
-	view: "top",
 	query: "",
 	platform: "all",
-	topic: "all",
-	activity: "all",
 	language: "all",
 };
 
@@ -187,7 +189,7 @@ export function formatHandle(
 	return `${platformOf(profile).handlePrefix}${profile.handle}`;
 }
 
-/** Stable across platforms, so the same handle on X and YouTube keeps separate anchors. */
+/** Stable across platforms, so the same handle on X and Reddit keeps separate anchors. */
 export function profileAnchor(
 	profile: Pick<TraderProfile, "platform" | "handle">,
 ): string {
@@ -229,8 +231,8 @@ export function attachAuthors(
 }
 
 /**
- * One selection drives profiles, posts and counts. Platform, topic, activity and search choose
- * the authors; language then checks a profile's languages and a post's own text independently.
+ * One selection drives profiles, posts and counts. Platform and search choose the authors;
+ * language then checks a profile's languages and a post's own text independently.
  */
 export function selectDirectory(
 	profiles: readonly TraderProfile[],
@@ -240,11 +242,7 @@ export function selectDirectory(
 	const query = filters.query.trim().toLowerCase();
 	const scoped = profiles.filter(
 		(profile) =>
-			(filters.view === "all" || profile.rank !== undefined) &&
 			(filters.platform === "all" || profile.platform === filters.platform) &&
-			(filters.topic === "all" ||
-				(profile.focus ?? []).includes(filters.topic)) &&
-			(filters.activity === "all" || profile.activity === filters.activity) &&
 			(!query ||
 				[
 					profile.name,

@@ -1,17 +1,54 @@
 import posts from "./data/posts.json";
 import profiles from "./data/profiles.json";
-import { formatHandle, type PostSnapshot, type TraderProfile } from "./model";
+import {
+	formatHandle,
+	mostViewedTraders,
+	PLATFORMS,
+	type PostSnapshot,
+	type SavedPost,
+	type TraderProfile,
+} from "./model";
 
-/** Written by `scripts/sync-options-traders.ts`, which validates both against their source. */
-export const savedProfiles = profiles as unknown as TraderProfile[];
-export const savedSnapshot = posts as unknown as PostSnapshot;
+/**
+ * Written by `scripts/sync-options-traders.ts`, which validates both against their source. Files
+ * saved before Tradely Posts lack a trader's posts and a post's topic, and list YouTube channels;
+ * they are brought into today's shape here until the weekly sync rewrites them.
+ */
+type SavedFile<T> = Partial<T> & Record<string, unknown>;
 
-/** Only the Top 30 shows before a reader filters, so structured data lists only what is on screen. */
+export const savedProfiles: TraderProfile[] = (
+	profiles as unknown as SavedFile<TraderProfile>[]
+).flatMap((profile) =>
+	PLATFORMS.some((platform) => platform.id === profile.platform)
+		? [
+				{
+					...(profile as TraderProfile),
+					languages: profile.languages ?? [],
+					topics: profile.topics ?? [],
+					postCount: profile.postCount ?? 0,
+					latestPostedAt: profile.latestPostedAt ?? "",
+					topViews: profile.topViews ?? null,
+					topLikes: profile.topLikes ?? null,
+				},
+			]
+		: [],
+);
+
+const snapshot = posts as unknown as PostSnapshot & {
+	posts: SavedFile<SavedPost>[];
+};
+export const savedSnapshot: PostSnapshot = {
+	...snapshot,
+	posts: snapshot.posts.map((post) => ({
+		...(post as SavedPost),
+		language: post.language === "und" ? "other" : (post.language ?? "other"),
+		topic: post.topic ?? null,
+	})),
+};
+
+/** The first screen's short list, so structured data lists only what is on screen. */
 export const directoryListItems = () =>
-	savedProfiles
-		.filter((profile) => profile.rank !== undefined)
-		.sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
-		.map((profile) => ({
-			name: `${profile.name} (${formatHandle(profile)})`,
-			url: profile.profileUrl,
-		}));
+	mostViewedTraders(savedProfiles).map((profile) => ({
+		name: `${profile.name} (${formatHandle(profile)})`,
+		url: profile.profileUrl,
+	}));

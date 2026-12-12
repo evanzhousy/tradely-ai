@@ -197,18 +197,16 @@ export type AuthorRow = {
 /** A profile link is derived from its handle, so a typo shows up as a broken link, not a stranger's page. */
 const PROFILE_URLS: Record<TraderPlatform, (handle: string) => string> = {
 	"x.com": (handle) => `https://x.com/${handle}`,
-	"youtube.com": (handle) => `https://www.youtube.com/@${handle}`,
 	"reddit.com": (handle) => `https://www.reddit.com/user/${handle}/`,
 };
 const HANDLES: Record<TraderPlatform, RegExp> = {
 	"x.com": /^[a-zA-Z0-9_]{1,15}$/,
-	"youtube.com": /^[a-zA-Z0-9_.-]{3,30}$/,
 	"reddit.com": /^[a-zA-Z0-9_-]{3,20}$/,
 };
 
 const metric = z.number().int().nonnegative().nullable();
 const traderSchema = z.object({
-	platform: z.enum(["x.com", "youtube.com", "reddit.com"]),
+	platform: z.enum(["x.com", "reddit.com"]),
 	handle: z.string(),
 	name: z.string().trim().min(1).max(100),
 	profileUrl: z.url(),

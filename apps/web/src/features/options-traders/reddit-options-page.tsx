@@ -22,24 +22,22 @@ import { EnglishOnlyNote } from "@/components/english-only-note";
 import { PageIntro } from "@/components/page-intro";
 import { PlatformIcon } from "./brand-icons";
 import { FilterSelect } from "./controls";
-import savedPosts from "./data/reddit-posts.json";
 import {
 	formatDate,
 	formatMetric,
 	formatMetricsChecked,
 	formatRecordedTime,
 	latestPostAt,
-	profileAnchor,
 } from "./model";
 import {
 	DEFAULT_REDDIT_FILTERS,
 	type RedditFilters,
 	type RedditPost,
-	type RedditSnapshot,
 	redditContributors,
 	selectRedditPosts,
 	subredditCounts,
 } from "./reddit-model";
+import { savedRedditSnapshot } from "./saved-reddit";
 import {
 	FreshnessPanel,
 	isDelayed,
@@ -53,8 +51,6 @@ import { TraderRoster } from "./trader-roster";
 const FEED_PATH = "/api/reddit-options";
 
 const NO_SUMMARIES = new Map();
-/** The saved file keeps its earlier shape until the weekly sync rewrites it. */
-const SAVED = savedPosts as unknown as RedditSnapshot;
 
 /** Summaries are written in Tradely Posts, some in Chinese, on a page that is otherwise English. */
 const summaryLang = (summary: string) =>
@@ -306,14 +302,10 @@ const METHOD = [
 ];
 
 export function RedditOptionsPage() {
-	const snapshot = useLatestSnapshot(SAVED, FEED_PATH);
+	const snapshot = useLatestSnapshot(savedRedditSnapshot, FEED_PATH);
 	const { posts, freshness } = snapshot;
 	// Alphabetical on purpose: these are pseudonymous users, not a ranking of people.
 	const contributors = useMemo(() => redditContributors(posts), [posts]);
-	const contributorAnchors = useMemo(
-		() => new Set(contributors.map(profileAnchor)),
-		[contributors],
-	);
 	const { capture } = useAnalytics();
 	const [filters, setFilters] = useState(DEFAULT_REDDIT_FILTERS);
 	const subreddits = useMemo(() => subredditCounts(posts), [posts]);
@@ -343,11 +335,11 @@ export function RedditOptionsPage() {
 			<PageIntro
 				eyebrow="Who to read"
 				title="Options posts on Reddit"
-				description="Public Reddit posts that name something you can check against the tape, and the contributors we track. Sorted by upvotes, which measure attention, not accuracy."
+				description="Public Reddit posts that name something you can check against the tape, and the people who wrote them. Sorted by upvotes, which measure attention, not accuracy."
 			>
 				<div className="flex flex-wrap gap-3">
 					<AppLink to="/options-traders" className={buttonVariants()}>
-						See traders on X and YouTube
+						See traders on X
 					</AppLink>
 					<OpenOptionTrades
 						surface="options_traders_reddit"
@@ -442,7 +434,6 @@ export function RedditOptionsPage() {
 				</div>
 				<TraderRoster
 					profiles={contributors}
-					visible={contributorAnchors}
 					summaries={NO_SUMMARIES}
 					surface="options_traders_reddit"
 					placement="contributors"
