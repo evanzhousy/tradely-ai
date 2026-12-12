@@ -122,7 +122,7 @@ export function optionsTradersStructuredData(
 						{
 							"@type": "ListItem",
 							position: 2,
-							name: "Options traders",
+							name: "Traders to follow",
 							item: url,
 						},
 					],

@@ -87,15 +87,15 @@ export function OptionsTradersPage() {
 	const method = [
 		{
 			title: "Who is included",
-			body: `The directory lists ${profiles.length} traders: everyone with a public post in our collection from the last three weeks on X or the last 30 days on Reddit. Replies are left out, and a hidden post doesn't count.`,
+			body: "Every author with a visible post in the last 21 days. Replies, hidden rows and posts that don't match their X link are left out.",
 		},
 		{
-			title: "How the order works",
-			body: "Traders on X come first, ordered by the views on their most-viewed post in the window, then by how many posts they have, then by handle. Reddit users follow, ordered by the upvotes on their top post. Views and upvotes measure attention, not accuracy, and the order does not measure trading returns.",
+			title: "How posts are ordered",
+			body: "By views on X, at most three posts per author. Views measure attention, not trading returns; inclusion is not an endorsement.",
 		},
 		{
 			title: "Where the data comes from",
-			body: "We keep this directory with TradingFlow, our practice partner, which collects a weekday digest of public X posts through an automated search of X. Each week we re-read each post's views, likes and reposts from a public mirror of X, and each post keeps the date its numbers were read.",
+			body: "TradingFlow collects public X and Reddit posts by automated search; Tradely checks each against its own link.",
 		},
 	];
 
@@ -104,8 +104,8 @@ export function OptionsTradersPage() {
 			<EnglishOnlyNote />
 			<PageIntro
 				eyebrow="Who to read"
-				title="Options traders to follow"
-				description={`${profiles.length} traders on X and Reddit, from their public posts of the last few weeks. Most-viewed first.`}
+				title="Traders to follow"
+				description="Public X posts from the last 21 days on technicals, fundamentals and options flow, and the traders who wrote them. Sorted by views, which measure attention, not accuracy."
 				aside={<MostViewedTraders traders={mostViewed} />}
 				className="options-traders-intro"
 			>

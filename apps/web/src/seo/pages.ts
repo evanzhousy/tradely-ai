@@ -53,9 +53,9 @@ const staticPages: SeoPage[] = [
 	},
 	{
 		path: "/options-traders",
-		title: "Options Traders to Follow: X & Reddit | Tradely",
+		title: "Traders to Follow: X & Reddit | Tradely",
 		description:
-			"Explore options traders on X and Reddit through their public posts of the last few weeks. Search the directory and compare their most-viewed posts.",
+			"Public X and Reddit posts on technicals, fundamentals and options flow from the last few weeks, and the traders who wrote them.",
 		index: true,
 		sitemap: true,
 		image: "/brand/share/options-traders.png",
@@ -375,7 +375,7 @@ export function llmsTxt(): string {
 		...directory.map((page) =>
 			llmsLink(
 				page,
-				" Traders are listed from their public posts of the last few weeks, most-viewed first; views measure attention, not trading returns, and listing is not an endorsement. Saved posts and their numbers are re-read every week.",
+				" Recent public X posts on technicals, fundamentals and options flow, sorted by views; views measure attention, not trading returns, and listing is not an endorsement.",
 			),
 		),
 		"",
