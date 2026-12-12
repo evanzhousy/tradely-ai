@@ -61,20 +61,18 @@ export function PredictPanel({
 	const [choosing, setChoosing] = useState(false);
 	const entry = prediction.entry;
 	const typing = !!entry && !choosing;
+	// The button and Enter call this directly. A <form> submit would not fire inside the
+	// Claude/ChatGPT lesson view, whose sandboxed frame doesn't allow forms.
+	const check = () => {
+		const value = parseEntry(draft);
+		setInvalid(value === null);
+		if (value !== null) onChoose(`entry:${value}`);
+	};
 	return (
 		<div className="wt-panel" data-kind="predict">
 			<p className="wt-panel-title">{t(copy.predictFirst)}</p>
 			{typing && entry ? (
-				<form
-					className="wt-entry"
-					noValidate
-					onSubmit={(event) => {
-						event.preventDefault();
-						const value = parseEntry(draft);
-						setInvalid(value === null);
-						if (value !== null) onChoose(`entry:${value}`);
-					}}
-				>
+				<div className="wt-entry">
 					<Field data-invalid={invalid || undefined}>
 						<FieldLabel htmlFor={entryId}>{t(copy.yourAnswer)}</FieldLabel>
 						<div className="wt-entry-row">
@@ -89,9 +87,23 @@ export function PredictPanel({
 								value={draft}
 								aria-invalid={invalid || undefined}
 								aria-describedby={`${entryId}-help`}
+								enterKeyHint="go"
 								onChange={(event) => {
 									setDraft(event.target.value);
 									setInvalid(false);
+								}}
+								onKeyDown={(event) => {
+									// Safari ends an IME composition before the confirming Enter's keydown, so
+									// that Enter has isComposing false but keyCode 229.
+									if (
+										event.key !== "Enter" ||
+										event.nativeEvent.isComposing ||
+										event.keyCode === 229
+									) {
+										return;
+									}
+									event.preventDefault();
+									check();
 								}}
 							/>
 							{entry.unit ? (
@@ -106,10 +118,15 @@ export function PredictPanel({
 							{invalid ? t(copy.notNumber) : t(copy.entryHelp)}
 						</p>
 					</Field>
-					<Button type="submit" size="sm" className="self-start">
+					<Button
+						type="button"
+						size="sm"
+						className="self-start"
+						onClick={check}
+					>
 						{t(copy.check)}
 					</Button>
-				</form>
+				</div>
 			) : (
 				<div className="wt-choices">
 					{seededOrder(prediction.choices, seed).map((item) => (
