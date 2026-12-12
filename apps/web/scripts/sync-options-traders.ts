@@ -1,22 +1,22 @@
 /**
- * Rebuilds the saved options-trader snapshot from Tradely's own feed, which reads Notion: posts
- * from Options Ideas and the listed traders from Options Traders. X numbers are then re-read from
- * FxTwitter's public mirror of X, which needs no login. It also saves the Reddit page's published
- * posts from that page's own feed.
+ * Rebuilds the saved options-trader snapshot from Tradely's own feed, which reads the "Tradely Posts"
+ * database in Notion: the most-viewed X posts of the last 21 days, and a trader list built from every
+ * author with a visible post on X or Reddit. Each saved post's views, likes and reposts are then
+ * re-read from FxTwitter's public mirror of X, which needs no login. It also saves the Reddit page's
+ * published posts from that page's own feed.
  *
  *   pnpm --filter web options-traders:sync [--feed <url or JSON file>] [--reddit-feed <url or JSON file>]
  *
- * Nothing is written if the feed did not read both the posts and the trader list from Notion in
- * the last two hours, or if the mirror answers for fewer than half the traders or posts. A number
- * it cannot read keeps its last saved value (or Notion's, for a new trader), and the run
- * says how many those were. A post the mirror cannot read is dropped only when X's own embed
- * endpoint says it is gone. Last, it saves X's own data for the most-viewed posts, for the page's
- * embeds (see sync-x-embeds.ts). The output is committed: building or running Tradely never needs
- * Notion.
+ * Nothing is written if the feed's last Notion read failed or is more than two hours old, or if the
+ * mirror answers for fewer than half the posts. A number the mirror cannot read keeps the feed's
+ * value, and the run says how many those were. A post the mirror cannot read is dropped only when
+ * X's own embed endpoint says it is gone. A picture is saved only for the author of a saved X post,
+ * and only from X's image host; everyone else shows an initial. Last, it saves X's own data for the
+ * most-viewed posts, for the page's embeds (see sync-x-embeds.ts). The output is committed: building
+ * or running Tradely never needs Notion.
  */
 import { execFileSync } from "node:child_process";
 import {
-	existsSync,
 	mkdirSync,
 	readdirSync,
 	readFileSync,
@@ -27,28 +27,26 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 
+import {
+	compareTraders,
+	type TraderProfile,
+	topPostsByViews,
+} from "../src/features/options-traders/model";
 import { syncXEmbeds } from "./sync-x-embeds";
 
 const DEFAULT_FEED = "https://www.tradely.ai/api/options-traders";
 const REDDIT_FEED = "https://www.tradely.ai/api/reddit-options";
 const MIRROR = "https://api.fxtwitter.com";
 const AVATAR_HOST = "pbs.twimg.com";
-/** The same 21 calendar days and author cap the live feed uses. */
-const WINDOW_DAYS = 21;
-const MAX_POSTS_PER_AUTHOR = 3;
 const MAX_READ_AGE_MS = 2 * 60 * 60 * 1000;
 const MIRROR_SPACING_MS = 300;
 const MAX_AVATAR_BYTES = 200_000;
+const AVATAR_TIMEOUT_MS = 10_000;
 
 const webRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dataDirectory = join(webRoot, "src/features/options-traders/data");
 const avatarDirectory = join(webRoot, "public/options-traders/avatars");
 const AVATAR_PATH = "/options-traders/avatars";
-const AVATAR_KEYS = {
-	"x.com": "x",
-	"youtube.com": "youtube",
-	"reddit.com": "reddit",
-};
 
 const args = process.argv.slice(2);
 if (args.includes("--source")) {
@@ -62,21 +60,24 @@ const feedLocation =
 if (!feedLocation) throw new Error("Pass --feed <url or JSON file>");
 
 const timestamp = z.iso.datetime({ offset: true });
+const moment = z.union([timestamp, z.iso.date()]);
 const metric = z.number().int().nonnegative().nullable();
-const languageCode = z.string().regex(/^[a-z]{2,3}$/);
+/** A language code, or "other" for one Tradely Posts doesn't name and a post without one. */
+const languageCode = z.string().regex(/^(?:[a-z]{2,3}|other)$/);
+const topic = z.enum(["technicals", "fundamentals", "options_flow"]);
 
-/** Explicit field lists: a field the feed adds later stays out until someone adds it here. */
+/** Explicit field lists, the same as the feed's: a field it adds later stays out until someone adds it here. */
 const postSchema = z.object({
 	id: z.string().regex(/^\d{15,25}$/),
 	handle: z.string().regex(/^[a-zA-Z0-9_]{1,15}$/),
 	url: z.url(),
 	postedAt: timestamp,
 	digestDate: z.iso.date().nullable(),
-	capturedAt: timestamp.nullable(),
-	metricsCapturedAt: z.union([z.iso.date(), timestamp]).nullable(),
+	capturedAt: moment.nullable(),
+	metricsCapturedAt: moment.nullable(),
 	text: z.string().min(1).max(20_000),
 	language: languageCode,
-	authorLanguages: z.array(languageCode),
+	topic: topic.nullable(),
 	tickers: z.array(z.string().min(1).max(30)),
 	structure: z.string().max(100),
 	bias: z.string().max(50),
@@ -84,21 +85,32 @@ const postSchema = z.object({
 	likes: metric,
 	reposts: metric,
 });
+/**
+ * A trader as the feed lists them. Tradely Posts has no rank, follower count or description, so
+ * those stay optional: a card shows each only when a profile has it.
+ */
 const profileSchema = z.object({
-	platform: z.enum(["x.com", "youtube.com", "reddit.com"]),
-	handle: z.string().regex(/^[a-zA-Z0-9_.-]{1,30}$/),
+	platform: z.enum(["x.com", "reddit.com"]),
+	handle: z.string().regex(/^[a-zA-Z0-9_-]{1,20}$/),
 	name: z.string().min(1).max(100),
-	type: z.enum(["individual", "institutional"]),
-	description: z.string().min(1).max(400),
-	focus: z.array(z.string().min(1).max(40)),
-	cadence: z.string().nullable(),
-	activity: z.string().min(1),
-	followers: metric,
-	followersAsOf: z.union([z.iso.date(), z.literal("")]),
 	profileUrl: z.url(),
 	avatar: z.string().nullable(),
+	/** X's link to the picture, only for authors of saved X posts; never written out. */
+	avatarSource: z.url().optional(),
 	languages: z.array(languageCode),
-	rank: z.number().int().min(1).max(30).optional(),
+	topics: z.array(topic),
+	postCount: z.number().int().positive(),
+	latestPostedAt: timestamp,
+	topViews: metric,
+	topLikes: metric,
+	type: z.enum(["individual", "institutional"]).optional(),
+	description: z.string().min(1).max(400).optional(),
+	focus: z.array(z.string().min(1).max(40)).optional(),
+	cadence: z.string().nullable().optional(),
+	activity: z.string().min(1).optional(),
+	followers: metric.optional(),
+	followersAsOf: z.union([z.iso.date(), z.literal("")]).optional(),
+	rank: z.number().int().min(1).optional(),
 });
 const feedSchema = z.object({
 	version: z.literal(1),
@@ -132,12 +144,12 @@ async function readFeed() {
 	// A failed read returns the last good data, which may have no trader list at all.
 	if (raw.freshness.status !== "success") {
 		throw new Error(
-			`The feed's last Notion read ended "${raw.freshness.status}" (often the digest's freshness page is not complete); nothing written.`,
+			`The feed's last Notion read ended "${raw.freshness.status}"; the server log names the reason (for example source_schema_changed or source_not_shared). Nothing written.`,
 		);
 	}
 	if (!("profiles" in raw)) {
 		throw new Error(
-			"The feed fell back to the saved trader list, so Notion's list was not read; nothing written.",
+			"The feed fell back to the saved snapshot, so Notion was not read; nothing written.",
 		);
 	}
 	const feed = feedSchema.parse(raw);
@@ -173,7 +185,7 @@ async function mirror(path: string): Promise<Record<string, unknown> | null> {
 				return null;
 			}
 		} catch {
-			// Retried; a post or profile the mirror never answers keeps its last known numbers.
+			// Retried; a post the mirror never answers keeps the feed's numbers.
 		}
 	}
 	return null;
@@ -206,14 +218,30 @@ async function existsOnX(url: string): Promise<boolean | null> {
 	return null;
 }
 
+/** A copy of an author's picture from X's own image host, or null to show their initial. */
+async function fetchAvatar(
+	source: string,
+): Promise<{ bytes: Buffer; ext: "jpg" | "png" } | null> {
+	try {
+		const url = new URL(source);
+		if (url.protocol !== "https:" || url.hostname !== AVATAR_HOST) return null;
+		const response = await fetch(url, {
+			signal: AbortSignal.timeout(AVATAR_TIMEOUT_MS),
+		});
+		const type = response.headers.get("content-type") ?? "";
+		const ext =
+			type === "image/png" ? "png" : type === "image/jpeg" ? "jpg" : null;
+		if (!response.ok || !ext) return null;
+		const bytes = Buffer.from(await response.arrayBuffer());
+		return bytes.length <= MAX_AVATAR_BYTES ? { bytes, ext } : null;
+	} catch {
+		return null;
+	}
+}
+
 const feed = await readFeed();
 const today = new Date().toISOString().slice(0, 10);
-const to = feed.digestWindow.to;
-const from = new Date(
-	Date.parse(`${to}T00:00:00Z`) - (WINDOW_DAYS - 1) * 86_400_000,
-)
-	.toISOString()
-	.slice(0, 10);
+const { from, to } = feed.digestWindow;
 
 const listedOnX = new Set(
 	feed.profiles
@@ -259,114 +287,72 @@ for (const post of inWindow) {
 		metricsCapturedAt: today,
 	});
 }
-const perAuthor = new Map<string, number>();
-const posts = measured
-	.sort((a, b) => (b.views ?? -1) - (a.views ?? -1) || a.id.localeCompare(b.id))
-	.filter((post) => {
-		const key = post.handle.toLowerCase();
-		const seen = perAuthor.get(key) ?? 0;
-		perAuthor.set(key, seen + 1);
-		return seen < MAX_POSTS_PER_AUTHOR;
-	});
+// An outage on the mirror would quietly freeze every number, so it stops the run instead.
+if (postsMeasured < inWindow.length / 2) {
+	throw new Error(
+		`The X mirror answered for ${postsMeasured} of ${inWindow.length} posts; nothing written.`,
+	);
+}
+// The same rule as the live feed: at most three posts per author, then the most-viewed 300.
+const posts = topPostsByViews(measured);
+
+/** Each saved author's best re-read views, so a card never shows fewer than its own post. */
+const savedTopViews = new Map<string, number>();
+for (const post of posts) {
+	const key = post.handle.toLowerCase();
+	if (post.views !== null && post.views > (savedTopViews.get(key) ?? -1)) {
+		savedTopViews.set(key, post.views);
+	}
+}
 
 mkdirSync(dataDirectory, { recursive: true });
 const profilesPath = join(dataDirectory, "profiles.json");
 const postsPath = join(dataDirectory, "posts.json");
 
-/** Notion's follower column is never updated for X, so the last saved reading is the better fallback. */
-const lastSaved = new Map(
-	(existsSync(profilesPath)
-		? z
-				.array(profileSchema)
-				.parse(JSON.parse(readFileSync(profilesPath, "utf8")))
-		: []
-	).map((profile) => [
-		`${profile.platform}:${profile.handle.toLowerCase()}`,
-		profile,
-	]),
-);
-
 mkdirSync(avatarDirectory, { recursive: true });
 const avatarFiles = new Set(readdirSync(avatarDirectory));
-const avatarFor = (platform: keyof typeof AVATAR_KEYS, handle: string) => {
-	const stem = `${AVATAR_KEYS[platform]}-${handle.toLowerCase()}`;
+const savedAvatar = (handle: string) => {
+	const stem = `x-${handle.toLowerCase()}`;
 	return ["jpg", "png"]
 		.map((ext) => `${stem}.${ext}`)
 		.find((file) => avatarFiles.has(file));
 };
 
-let followersRead = 0;
-const unreadFollowers: string[] = [];
-/** Written only after the mirror checks below pass. */
+/** Written only after every check above has passed. */
 const newAvatars: { file: string; bytes: Buffer }[] = [];
-const profiles: z.infer<typeof profileSchema>[] = [];
-for (const profile of feed.profiles) {
-	let next = { ...profile, avatar: null as string | null };
-	if (profile.platform === "x.com") {
-		const user = field(
-			await mirror(encodeURIComponent(profile.handle)),
-			"user",
-		);
-		const sameAccount =
-			String(user?.screen_name ?? "").toLowerCase() ===
-			profile.handle.toLowerCase();
-		if (user && sameAccount && count(user.followers) !== null) {
-			followersRead += 1;
-			next = {
-				...next,
-				followers: count(user.followers),
-				followersAsOf: today,
-			};
+let avatarsUnread = 0;
+const profiles: TraderProfile[] = [];
+for (const { avatarSource, ...profile } of feed.profiles) {
+	const key = profile.handle.toLowerCase();
+	const onX = profile.platform === "x.com";
+	const hasSavedPost = onX && savedTopViews.has(key);
+	let file = hasSavedPost ? savedAvatar(profile.handle) : undefined;
+	if (hasSavedPost && !file && avatarSource) {
+		const avatar = await fetchAvatar(avatarSource);
+		if (avatar) {
+			file = `x-${key}.${avatar.ext}`;
+			newAvatars.push({ file, bytes: avatar.bytes });
+			avatarFiles.add(file);
 		} else {
-			unreadFollowers.push(profile.handle);
-			const saved = lastSaved.get(
-				`${profile.platform}:${profile.handle.toLowerCase()}`,
-			);
-			if (
-				saved?.followers != null &&
-				saved.followersAsOf > profile.followersAsOf
-			) {
-				next = {
-					...next,
-					followers: saved.followers,
-					followersAsOf: saved.followersAsOf,
-				};
-			}
-		}
-		const avatarUrl =
-			typeof user?.avatar_url === "string" ? user.avatar_url : "";
-		if (sameAccount && !avatarFor("x.com", profile.handle) && avatarUrl) {
-			const url = new URL(avatarUrl);
-			const response = url.hostname === AVATAR_HOST ? await fetch(url) : null;
-			const type = response?.headers.get("content-type") ?? "";
-			const bytes = response?.ok
-				? Buffer.from(await response.arrayBuffer())
-				: null;
-			const ext =
-				type === "image/png" ? "png" : type === "image/jpeg" ? "jpg" : null;
-			if (bytes && ext && bytes.length <= MAX_AVATAR_BYTES) {
-				const file = `x-${profile.handle.toLowerCase()}.${ext}`;
-				newAvatars.push({ file, bytes });
-				avatarFiles.add(file);
-			}
+			avatarsUnread += 1;
 		}
 	}
-	const file = avatarFor(profile.platform, profile.handle);
-	profiles.push({ ...next, avatar: file ? `${AVATAR_PATH}/${file}` : null });
+	const reread = onX ? savedTopViews.get(key) : undefined;
+	profiles.push({
+		...profile,
+		topViews:
+			reread !== undefined && reread > (profile.topViews ?? -1)
+				? reread
+				: profile.topViews,
+		avatar: file ? `${AVATAR_PATH}/${file}` : null,
+	});
 }
-
-// An outage on the mirror would quietly freeze every number, so it stops the run instead.
-const onX = feed.profiles.filter((profile) => profile.platform === "x.com");
-if (followersRead < onX.length / 2 || postsMeasured < inWindow.length / 2) {
-	throw new Error(
-		`The X mirror answered for ${followersRead} of ${onX.length} traders and ${postsMeasured} of ${inWindow.length} posts; nothing written.`,
-	);
-}
+profiles.sort(compareTraders);
 
 for (const { file, bytes } of newAvatars) {
 	writeFileSync(join(avatarDirectory, file), bytes);
 }
-// A trader taken off the list takes their picture with them.
+// Only authors of saved X posts keep a picture; every other file goes, YouTube and Reddit ones too.
 const published = new Set(
 	profiles.flatMap((profile) =>
 		profile.avatar ? [profile.avatar.split("/").pop()] : [],
@@ -391,8 +377,8 @@ writeFileSync(
 );
 /**
  * The Reddit page's saved copy, so readers without JavaScript and a failed live read still see the
- * approved posts. Only rows the owner published (`Hidden` unticked) reach the feed. A failure here
- * leaves the old file and does not stop the X refresh above.
+ * visible posts. Only rows left visible in Tradely Posts (`Hidden` unticked) reach the feed. A
+ * failure here leaves the old file and does not stop the X refresh above.
  */
 const redditPostSchema = z.object({
 	id: z.string().regex(/^[a-z0-9]{3,12}$/),
@@ -401,10 +387,12 @@ const redditPostSchema = z.object({
 	author: z.string().regex(/^[A-Za-z0-9_-]{3,20}$/),
 	title: z.string().min(1).max(300),
 	summary: z.string().min(1).max(500),
-	postedAt: z.union([z.iso.date(), timestamp]),
+	postedAt: moment,
 	score: metric,
 	comments: metric,
-	metricsCapturedAt: z.union([z.iso.date(), timestamp]).nullable(),
+	metricsCapturedAt: moment.nullable(),
+	language: languageCode,
+	topic: topic.nullable(),
 	tickers: z.array(z.string().min(1).max(30)),
 	structure: z.string().max(100),
 });
@@ -445,7 +433,7 @@ try {
 		);
 	}
 	writeFileSync(redditPostsPath, `${JSON.stringify(reddit, null, "\t")}\n`);
-	redditSummary = `Reddit: ${reddit.posts.length} published posts saved.`;
+	redditSummary = `Reddit: ${reddit.posts.length} visible posts saved.`;
 } catch (error) {
 	redditSummary = `Reddit: saved copy left unchanged (${error instanceof Error ? error.message : String(error)}).`;
 }
@@ -477,7 +465,9 @@ execFileSync(
 	},
 );
 
-const ranked = profiles.filter((profile) => profile.rank !== undefined).length;
+const onReddit = profiles.filter(
+	(profile) => profile.platform === "reddit.com",
+).length;
 console.log(
 	[
 		`Posts ${from} to ${to}: ${posts.length} saved, ${postsMeasured} re-measured on the mirror, ${inWindow.length - postsMeasured - droppedPosts.length - deletedPosts.length} kept their last numbers.`,
@@ -487,11 +477,8 @@ console.log(
 		deletedPosts.length
 			? `Left out (deleted on X, or the account is private or suspended): ${deletedPosts.join(", ")}.`
 			: "",
-		`Traders: ${profiles.length} listed (${ranked} ranked); followers re-read for ${followersRead} on X.`,
-		unreadFollowers.length
-			? `Followers not re-read (last saved or Notion value kept): ${unreadFollowers.join(", ")}.`
-			: "",
-		`Avatars: ${published.size} published, ${newAvatars.length} added, ${avatarsRemoved.length} removed${avatarsRemoved.length ? ` (${avatarsRemoved.join(", ")})` : ""}.`,
+		`Traders: ${profiles.length} listed, ${profiles.length - onReddit} on X and ${onReddit} on Reddit.`,
+		`Avatars: ${published.size} published, ${newAvatars.length} added, ${avatarsRemoved.length} removed${avatarsRemoved.length ? ` (${avatarsRemoved.length > 20 ? `${avatarsRemoved.slice(0, 20).join(", ")} and ${avatarsRemoved.length - 20} more` : avatarsRemoved.join(", ")})` : ""}${avatarsUnread ? `; ${avatarsUnread} could not be read from X and show an initial` : ""}.`,
 		redditSummary,
 		embedsSummary,
 	]
