@@ -9,6 +9,7 @@ runbook's handoff before execution.
 | Refresh source-based acceptance coverage and execute one Browser test case per round | [Browser E2E testing](e2e-testing/README.md) |
 | Analyze website traffic and learner/product behavior | [PostHog analysis](../../docs/runbook/posthog-analysis.md) |
 | Add or correct public product updates | [Update the changelog](../cursor/update-changelog.md) |
+| Run Tradely's agent team: producer, software engineer and QA sessions | [Agent team](team/README.md) |
 
 For first-visit reviews, begin with the new-user runbook and visible UI; publish
 the exploration map before interacting, and do not pre-read repository files,
