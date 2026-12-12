@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import savedEmbeds from "@/features/options-traders/data/x-embeds.json";
 import {
-	FEATURED_VIEW_THRESHOLD,
+	embeddedPosts,
 	type LiveSnapshot,
 	type PostSnapshot,
 	type SavedPost,
@@ -306,7 +306,7 @@ const saved = (
 ).tweets;
 
 /**
- * X's own data for each featured post, so posts the live feed added since the weekly sync show as
+ * X's own data for each embedded post, so posts the live feed added since the weekly sync show as
  * embeds too. Saved and earlier entries are reused; the rest come from X's syndication endpoint on
  * the server. A post X does not return in time keeps Tradely's card on the page.
  */
@@ -314,11 +314,8 @@ async function withEmbeds(
 	snapshot: LiveSnapshot,
 	previous: LiveSnapshot["embeds"],
 ): Promise<LiveSnapshot> {
-	const featured = snapshot.posts.filter(
-		(post) => post.views !== null && post.views >= FEATURED_VIEW_THRESHOLD,
-	);
 	const entries = await Promise.all(
-		featured.map(async (post) => {
+		embeddedPosts(snapshot.posts).map(async (post) => {
 			const known = previous?.[post.id] ?? saved[post.id];
 			if (known) return [post.id, known] as const;
 			try {

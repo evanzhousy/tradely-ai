@@ -5,7 +5,7 @@
  *
  *   pnpm --filter web options-traders:embeds
  *
- * Only posts at or above the featured view threshold are embedded; the table keeps its rows. A post
+ * Only the most-viewed posts are embedded, at most MAX_EMBEDS; the table keeps every row. A post
  * X no longer returns (deleted, private, suspended or not found) gets no entry, and the page keeps
  * its saved card for it. When the request itself fails, last week's entry is kept.
  */
@@ -14,7 +14,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { getTweet } from "react-tweet/api";
 
-import { FEATURED_VIEW_THRESHOLD } from "../src/features/options-traders/model";
+import { embeddedPosts } from "../src/features/options-traders/model";
 
 const SPACING_MS = 400;
 
@@ -29,9 +29,7 @@ type SavedPosts = { posts: { id: string; views: number | null }[] };
 
 export async function syncXEmbeds(): Promise<string> {
 	const { posts } = JSON.parse(readFileSync(postsPath, "utf8")) as SavedPosts;
-	const featured = posts.filter(
-		(post) => post.views !== null && post.views >= FEATURED_VIEW_THRESHOLD,
-	);
+	const featured = embeddedPosts(posts);
 	const previous: Record<string, unknown> = existsSync(embedsPath)
 		? (JSON.parse(readFileSync(embedsPath, "utf8")).tweets ?? {})
 		: {};

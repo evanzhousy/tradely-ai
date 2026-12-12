@@ -17,13 +17,14 @@ import {
 	availableLanguages,
 	DEFAULT_FILTERS,
 	type DirectoryFilters,
-	FEATURED_VIEW_THRESHOLD,
+	embeddedPosts,
 	formatCompact,
 	formatMetricsChecked,
 	INITIAL_POST_ROWS,
 	INITIAL_TRADERS,
 	type LiveSnapshot,
 	languageLabel,
+	MAX_EMBEDS,
 	MAX_POSTS_PER_AUTHOR,
 	MAX_SAVED_POSTS,
 	PLATFORMS,
@@ -102,9 +103,12 @@ export function TraderDirectory({
 		0,
 	);
 	const unmeasured = selected.posts.filter((post) => post.views === null);
-	const featured = selected.posts.filter(
-		(post) => post.views !== null && post.views >= FEATURED_VIEW_THRESHOLD,
-	);
+	// The embeds are the window's most-viewed posts; the filters narrow them, never add others.
+	const embedded = useMemo(() => embeddedPosts(posts), [posts]);
+	const featured = useMemo(() => {
+		const matching = new Set(selected.posts.map((post) => post.id));
+		return embedded.filter((post) => matching.has(post.id));
+	}, [embedded, selected.posts]);
 
 	// A link to a profile, platform or post reveals its target even when filters or "Show more"
 	// left it out.
@@ -372,15 +376,15 @@ export function TraderDirectory({
 					<p className="max-w-3xl text-muted-foreground text-sm leading-relaxed">
 						Posts are shown as written. Some promote the author's paid rooms,
 						newsletters or trade alerts; Tradely has not reviewed or endorsed
-						any of them. Posts over {formatCompact(FEATURED_VIEW_THRESHOLD)}{" "}
-						views appear as X embeds drawn from X's public post data; their
-						images, and any video you play, load from X.
+						any of them. The window's {MAX_EMBEDS} most-viewed posts also appear
+						as X embeds drawn from X's public post data; their images, and any
+						video you play, load from X.
 					</p>
 				</div>
 				{featured.length > 0 ? (
 					<div className="flex flex-col gap-4">
-						<h3 className="font-semibold text-xl">
-							Over {formatCompact(FEATURED_VIEW_THRESHOLD)} views
+						<h3 lang={lang} className="font-semibold text-xl">
+							{t("optionsTraders.embedsTitle")}
 						</h3>
 						<FeaturedPosts posts={featured} embeds={embeds} />
 					</div>

@@ -25,7 +25,7 @@
 			"tickers": ["MSTR", "TSLA"],
 			"structure": "Flow",
 			"bias": "Neutral",
-			"views": 318719,
+			"views": 318721,
 			"likes": 3394,
 			"reposts": 340
 		},
@@ -79,7 +79,7 @@
 			"tickers": ["MU"],
 			"structure": "Call",
 			"bias": "Bullish",
-			"views": 83952,
+			"views": 83953,
 			"likes": 421,
 			"reposts": 22
 		},
@@ -223,7 +223,7 @@
 			"tickers": ["SPY"],
 			"structure": "Spread",
 			"bias": "Neutral",
-			"views": 53553,
+			"views": 53570,
 			"likes": 240,
 			"reposts": 14
 		},
@@ -259,7 +259,7 @@
 			"tickers": ["NVDA"],
 			"structure": "Spread",
 			"bias": "Neutral",
-			"views": 45052,
+			"views": 45055,
 			"likes": 194,
 			"reposts": 27
 		},
@@ -295,7 +295,7 @@
 			"tickers": ["GOOGL"],
 			"structure": "",
 			"bias": "Bullish",
-			"views": 34684,
+			"views": 34707,
 			"likes": 255,
 			"reposts": 29
 		},
@@ -331,7 +331,7 @@
 			"tickers": ["SPY"],
 			"structure": "0DTE",
 			"bias": "Neutral",
-			"views": 32976,
+			"views": 32987,
 			"likes": 21,
 			"reposts": 0
 		},
@@ -349,7 +349,7 @@
 			"tickers": ["NBIS", "Other", "MSFT", "META"],
 			"structure": "",
 			"bias": "Bullish",
-			"views": 32488,
+			"views": 32493,
 			"likes": 180,
 			"reposts": 14
 		},
@@ -475,7 +475,7 @@
 			"tickers": ["Other", "VIX"],
 			"structure": "Flow",
 			"bias": "Mixed",
-			"views": 28447,
+			"views": 28448,
 			"likes": 181,
 			"reposts": 38
 		},
@@ -493,7 +493,7 @@
 			"tickers": ["NVDA", "VIX"],
 			"structure": "Spread",
 			"bias": "Neutral",
-			"views": 28267,
+			"views": 28268,
 			"likes": 114,
 			"reposts": 8
 		},
@@ -565,7 +565,7 @@
 			"tickers": ["ORCL"],
 			"structure": "",
 			"bias": "Bearish",
-			"views": 27211,
+			"views": 27254,
 			"likes": 459,
 			"reposts": 47
 		},
@@ -583,7 +583,7 @@
 			"tickers": ["VIX"],
 			"structure": "IV",
 			"bias": "Neutral",
-			"views": 26773,
+			"views": 26776,
 			"likes": 249,
 			"reposts": 21
 		},
@@ -655,7 +655,7 @@
 			"tickers": ["SPY"],
 			"structure": "Spread",
 			"bias": "Neutral",
-			"views": 22367,
+			"views": 22370,
 			"likes": 146,
 			"reposts": 9
 		},
@@ -709,7 +709,7 @@
 			"tickers": ["TSLA", "SPCX"],
 			"structure": "",
 			"bias": "Mixed",
-			"views": 20635,
+			"views": 20662,
 			"likes": 174,
 			"reposts": 7
 		},
@@ -727,7 +727,7 @@
 			"tickers": ["Other", "QQQ"],
 			"structure": "",
 			"bias": "Mixed",
-			"views": 20438,
+			"views": 20447,
 			"likes": 85,
 			"reposts": 11
 		},
@@ -763,7 +763,7 @@
 			"tickers": ["VIX"],
 			"structure": "Flow",
 			"bias": "Neutral",
-			"views": 19421,
+			"views": 19422,
 			"likes": 307,
 			"reposts": 10
 		},
@@ -817,7 +817,7 @@
 			"tickers": ["IWM"],
 			"structure": "Spread",
 			"bias": "Neutral",
-			"views": 18559,
+			"views": 18560,
 			"likes": 59,
 			"reposts": 1
 		},
@@ -835,7 +835,7 @@
 			"tickers": ["SPY"],
 			"structure": "Flow",
 			"bias": "Neutral",
-			"views": 16919,
+			"views": 16920,
 			"likes": 35,
 			"reposts": 3
 		},
@@ -871,7 +871,7 @@
 			"tickers": ["SPY"],
 			"structure": "Put",
 			"bias": "Neutral",
-			"views": 16612,
+			"views": 16619,
 			"likes": 131,
 			"reposts": 10
 		},
@@ -943,7 +943,7 @@
 			"tickers": ["Other"],
 			"structure": "Flow",
 			"bias": "Mixed",
-			"views": 15917,
+			"views": 15918,
 			"likes": 75,
 			"reposts": 1
 		},
@@ -979,7 +979,7 @@
 			"tickers": ["SPCX"],
 			"structure": "",
 			"bias": "Neutral",
-			"views": 15601,
+			"views": 15621,
 			"likes": 76,
 			"reposts": 16
 		},
@@ -997,7 +997,7 @@
 			"tickers": ["SPY"],
 			"structure": "Flow",
 			"bias": "Neutral",
-			"views": 14955,
+			"views": 14956,
 			"likes": 36,
 			"reposts": 3
 		},
@@ -1015,7 +1015,7 @@
 			"tickers": ["NVDA", "Other", "MSFT", "SPX"],
 			"structure": "Flow",
 			"bias": "Bullish",
-			"views": 14756,
+			"views": 14757,
 			"likes": 38,
 			"reposts": 3
 		},
@@ -1069,7 +1069,7 @@
 			"tickers": ["NVDA", "ORCL", "Other", "MU"],
 			"structure": "",
 			"bias": "Bearish",
-			"views": 13956,
+			"views": 13957,
 			"likes": 28,
 			"reposts": 3
 		},
@@ -1087,7 +1087,7 @@
 			"tickers": ["SPY", "SPX", "XSP"],
 			"structure": "0DTE",
 			"bias": "Neutral",
-			"views": 13946,
+			"views": 13948,
 			"likes": 61,
 			"reposts": 1
 		},
@@ -1159,7 +1159,7 @@
 			"tickers": ["NVDA"],
 			"structure": "Spread",
 			"bias": "Neutral",
-			"views": 13419,
+			"views": 13420,
 			"likes": 50,
 			"reposts": 0
 		},
@@ -1357,7 +1357,7 @@
 			"tickers": ["SPX", "SPY"],
 			"structure": "0DTE",
 			"bias": "Neutral",
-			"views": 11274,
+			"views": 11275,
 			"likes": 76,
 			"reposts": 8
 		},
@@ -1393,7 +1393,7 @@
 			"tickers": ["SPX"],
 			"structure": "Flow",
 			"bias": "Bearish",
-			"views": 11028,
+			"views": 11029,
 			"likes": 106,
 			"reposts": 10
 		},
@@ -1447,7 +1447,7 @@
 			"tickers": ["SPX", "SPY"],
 			"structure": "0DTE",
 			"bias": "Bullish",
-			"views": 10787,
+			"views": 10788,
 			"likes": 77,
 			"reposts": 6
 		},
@@ -1537,7 +1537,7 @@
 			"tickers": ["SPY"],
 			"structure": "Spread",
 			"bias": "Neutral",
-			"views": 9227,
+			"views": 9228,
 			"likes": 40,
 			"reposts": 5
 		},
@@ -1717,7 +1717,7 @@
 			"tickers": ["SPY"],
 			"structure": "Flow",
 			"bias": "Bullish",
-			"views": 8377,
+			"views": 8379,
 			"likes": 30,
 			"reposts": 2
 		},
@@ -1753,7 +1753,7 @@
 			"tickers": ["SPY"],
 			"structure": "Flow",
 			"bias": "Mixed",
-			"views": 8283,
+			"views": 8286,
 			"likes": 21,
 			"reposts": 2
 		},
@@ -1884,6 +1884,24 @@
 			"reposts": 5
 		},
 		{
+			"id": "2129708761208021389",
+			"handle": "realspxsniper",
+			"url": "https://x.com/realspxsniper/status/2129708761208021389",
+			"postedAt": "2026-12-06T22:45:00.000+00:00",
+			"digestDate": "2026-12-07",
+			"capturedAt": "2026-12-07T15:25:00.000+00:00",
+			"metricsCapturedAt": "2026-12-12",
+			"text": "SPX Weekly Volatility Landscape Dec. 7 - 11\n\nFutures open soon. Before they do, let’s see how the SPX options market is pricing this macro-heavy week. 👇\n\nFOMC Wednesday. CPI Thursday. Weekly IV is down to 18.9%.\n\nFriday close: 7297\nWeekly ATM IV: 18.9%, down from 21.4% last week\nFriday ATM straddle: 153 points, down from 174 last week\nWeekly 1-SD move: ±191 points\nWeekly 1-SD range: 7106–7488\n\nThe Fed decision, dot plot, and press conference hit Wednesday afternoon. CPI drops Thursday at 8:30 AM ET. Despite both events, the weekly straddle is pricing 21 fewer points than last week.\n\nIs 153 points enough for this calendar? That’s what I’m watching. If SPX breaks 7106 or 7488, I want to see whether it can hold beyond the level on a retest.\n\nFollow @RealSPXSniper for the daily 0DTE tactical plan and weekly volatility breakdown.\n#SPX #FOMC #CPI #OptionsTrading",
+			"language": "en",
+			"topic": "options_flow",
+			"tickers": ["SPX"],
+			"structure": "0DTE",
+			"bias": "Neutral",
+			"views": 7083,
+			"likes": 47,
+			"reposts": 2
+		},
+		{
 			"id": "2125139878488772694",
 			"handle": "smc_investor",
 			"url": "https://x.com/smc_investor/status/2125139878488772694",
@@ -1918,24 +1936,6 @@
 			"views": 7032,
 			"likes": 50,
 			"reposts": 6
-		},
-		{
-			"id": "2129708761208021389",
-			"handle": "realspxsniper",
-			"url": "https://x.com/realspxsniper/status/2129708761208021389",
-			"postedAt": "2026-12-06T22:45:00.000+00:00",
-			"digestDate": "2026-12-07",
-			"capturedAt": "2026-12-07T15:25:00.000+00:00",
-			"metricsCapturedAt": "2026-12-12",
-			"text": "SPX Weekly Volatility Landscape Dec. 7 - 11\n\nFutures open soon. Before they do, let’s see how the SPX options market is pricing this macro-heavy week. 👇\n\nFOMC Wednesday. CPI Thursday. Weekly IV is down to 18.9%.\n\nFriday close: 7297\nWeekly ATM IV: 18.9%, down from 21.4% last week\nFriday ATM straddle: 153 points, down from 174 last week\nWeekly 1-SD move: ±191 points\nWeekly 1-SD range: 7106–7488\n\nThe Fed decision, dot plot, and press conference hit Wednesday afternoon. CPI drops Thursday at 8:30 AM ET. Despite both events, the weekly straddle is pricing 21 fewer points than last week.\n\nIs 153 points enough for this calendar? That’s what I’m watching. If SPX breaks 7106 or 7488, I want to see whether it can hold beyond the level on a retest.\n\nFollow @RealSPXSniper for the daily 0DTE tactical plan and weekly volatility breakdown.\n#SPX #FOMC #CPI #OptionsTrading",
-			"language": "en",
-			"topic": "options_flow",
-			"tickers": ["SPX"],
-			"structure": "0DTE",
-			"bias": "Neutral",
-			"views": 7006,
-			"likes": 47,
-			"reposts": 2
 		},
 		{
 			"id": "2128220702075715672",
@@ -1987,7 +1987,7 @@
 			"tickers": ["SPX"],
 			"structure": "0DTE",
 			"bias": "Bearish",
-			"views": 6672,
+			"views": 6674,
 			"likes": 82,
 			"reposts": 8
 		},
@@ -2149,7 +2149,7 @@
 			"tickers": ["NVDA"],
 			"structure": "Put",
 			"bias": "Neutral",
-			"views": 6064,
+			"views": 6065,
 			"likes": 54,
 			"reposts": 2
 		},
@@ -2329,8 +2329,8 @@
 			"tickers": [],
 			"structure": "IV",
 			"bias": "Mixed",
-			"views": 5230,
-			"likes": 52,
+			"views": 5234,
+			"likes": 53,
 			"reposts": 2
 		},
 		{
@@ -2347,7 +2347,7 @@
 			"tickers": ["SPY", "SPX", "QQQ", "VIX"],
 			"structure": "IV",
 			"bias": "Mixed",
-			"views": 5138,
+			"views": 5153,
 			"likes": 45,
 			"reposts": 11
 		},
@@ -2520,7 +2520,7 @@
 			"tickers": ["SPX", "SPY", "VIX"],
 			"structure": "Other",
 			"bias": "Bearish",
-			"views": 4578,
+			"views": 4581,
 			"likes": 11,
 			"reposts": 0
 		},
@@ -2682,7 +2682,7 @@
 			"tickers": ["SPX"],
 			"structure": "Put",
 			"bias": "Neutral",
-			"views": 4069,
+			"views": 4070,
 			"likes": 11,
 			"reposts": 1
 		},
@@ -2862,7 +2862,7 @@
 			"tickers": ["AVGO", "NVDA", "META", "GOOGL"],
 			"structure": "",
 			"bias": "Mixed",
-			"views": 3759,
+			"views": 3760,
 			"likes": 13,
 			"reposts": 2
 		},
@@ -2880,7 +2880,7 @@
 			"tickers": ["SPCX", "TSLA"],
 			"structure": "",
 			"bias": "Neutral",
-			"views": 3743,
+			"views": 3744,
 			"likes": 32,
 			"reposts": 1
 		},
@@ -2993,24 +2993,6 @@
 			"reposts": 1
 		},
 		{
-			"id": "2125789162771214480",
-			"handle": "optionswithryan",
-			"url": "https://x.com/optionswithryan/status/2125789162771214480",
-			"postedAt": "2026-11-26T03:10:00.000+00:00",
-			"digestDate": "2026-11-26",
-			"capturedAt": "2026-11-26T15:29:00.000+00:00",
-			"metricsCapturedAt": "2026-12-12",
-			"text": "Where Is The Stock Market Bottom? VIX Hits 34 Again + 3 Stocks I Bought (Options With Ryan) QQQ https://t.co/kKj6FvZJzE",
-			"language": "en",
-			"topic": "options_flow",
-			"tickers": ["VIX", "QQQ"],
-			"structure": "IV",
-			"bias": "Neutral",
-			"views": 3499,
-			"likes": 34,
-			"reposts": 1
-		},
-		{
 			"id": "2128909851845947604",
 			"handle": "dubidubabap",
 			"url": "https://x.com/dubidubabap/status/2128909851845947604",
@@ -3034,9 +3016,27 @@
 			],
 			"structure": "Flow",
 			"bias": "Mixed",
-			"views": 3498,
+			"views": 3500,
 			"likes": 11,
 			"reposts": 2
+		},
+		{
+			"id": "2125789162771214480",
+			"handle": "optionswithryan",
+			"url": "https://x.com/optionswithryan/status/2125789162771214480",
+			"postedAt": "2026-11-26T03:10:00.000+00:00",
+			"digestDate": "2026-11-26",
+			"capturedAt": "2026-11-26T15:29:00.000+00:00",
+			"metricsCapturedAt": "2026-12-12",
+			"text": "Where Is The Stock Market Bottom? VIX Hits 34 Again + 3 Stocks I Bought (Options With Ryan) QQQ https://t.co/kKj6FvZJzE",
+			"language": "en",
+			"topic": "options_flow",
+			"tickers": ["VIX", "QQQ"],
+			"structure": "IV",
+			"bias": "Neutral",
+			"views": 3499,
+			"likes": 34,
+			"reposts": 1
 		},
 		{
 			"id": "2131042836699128200",
@@ -3052,7 +3052,7 @@
 			"tickers": ["MU"],
 			"structure": "Flow",
 			"bias": "Neutral",
-			"views": 3469,
+			"views": 3470,
 			"likes": 6,
 			"reposts": 0
 		},
@@ -3070,7 +3070,7 @@
 			"tickers": ["SPX"],
 			"structure": "Flow",
 			"bias": "Bullish",
-			"views": 3461,
+			"views": 3462,
 			"likes": 17,
 			"reposts": 2
 		},
@@ -3304,7 +3304,7 @@
 			"tickers": ["MSFT", "NVDA", "Other", "GOOGL", "AVGO"],
 			"structure": "",
 			"bias": "Mixed",
-			"views": 2950,
+			"views": 2951,
 			"likes": 23,
 			"reposts": 5
 		},
@@ -3358,7 +3358,7 @@
 			"tickers": ["SPX"],
 			"structure": "Flow",
 			"bias": "Neutral",
-			"views": 2928,
+			"views": 2929,
 			"likes": 34,
 			"reposts": 3
 		},
@@ -3520,7 +3520,7 @@
 			"tickers": ["NVDA", "Other"],
 			"structure": "IV",
 			"bias": "Bearish",
-			"views": 2751,
+			"views": 2752,
 			"likes": 25,
 			"reposts": 1
 		},
@@ -3538,7 +3538,7 @@
 			"tickers": ["NVDA", "AVGO", "Other", "TSM"],
 			"structure": "",
 			"bias": "Mixed",
-			"views": 2710,
+			"views": 2714,
 			"likes": 26,
 			"reposts": 1
 		},
@@ -3754,7 +3754,7 @@
 			"tickers": ["Other"],
 			"structure": "Flow",
 			"bias": "Bullish",
-			"views": 2413,
+			"views": 2414,
 			"likes": 23,
 			"reposts": 1
 		},
@@ -3772,7 +3772,7 @@
 			"tickers": ["SPX", "SPY", "QQQ"],
 			"structure": "Put",
 			"bias": "Neutral",
-			"views": 2391,
+			"views": 2392,
 			"likes": 8,
 			"reposts": 2
 		},
@@ -3826,7 +3826,7 @@
 			"tickers": ["VIX"],
 			"structure": "Flow",
 			"bias": "Mixed",
-			"views": 2358,
+			"views": 2360,
 			"likes": 37,
 			"reposts": 5
 		},
@@ -3844,7 +3844,7 @@
 			"tickers": ["SPX"],
 			"structure": "Other",
 			"bias": "Bullish",
-			"views": 2316,
+			"views": 2317,
 			"likes": 12,
 			"reposts": 1
 		},
@@ -3885,6 +3885,24 @@
 			"reposts": 5
 		},
 		{
+			"id": "2131199416149143733",
+			"handle": "bravocycles",
+			"url": "https://x.com/bravocycles/status/2131199416149143733",
+			"postedAt": "2026-12-11T01:28:00.000+00:00",
+			"digestDate": "2026-12-11",
+			"capturedAt": "2026-12-11T15:31:00.000+00:00",
+			"metricsCapturedAt": "2026-12-12",
+			"text": "CBOE Options Total Put/Call Ratio dropped from ~1.0 to 0.83 on a 3% down day with brutal breadth.\n\nIs dip-buying still alive and well?\n\nHow do you explain this?\n\nSPX SPY ES NDX QQQ NQ https://t.co/D7Y1yyn6ol",
+			"language": "en",
+			"topic": "options_flow",
+			"tickers": ["SPX", "SPY", "ES", "NDX", "QQQ", "NQ"],
+			"structure": "Other",
+			"bias": "Mixed",
+			"views": 2140,
+			"likes": 4,
+			"reposts": 1
+		},
+		{
 			"id": "2128128321401889212",
 			"handle": "limitlesss1",
 			"url": "https://x.com/limitlesss1/status/2128128321401889212",
@@ -3900,24 +3918,6 @@
 			"bias": "Neutral",
 			"views": 2138,
 			"likes": 12,
-			"reposts": 1
-		},
-		{
-			"id": "2131199416149143733",
-			"handle": "bravocycles",
-			"url": "https://x.com/bravocycles/status/2131199416149143733",
-			"postedAt": "2026-12-11T01:28:00.000+00:00",
-			"digestDate": "2026-12-11",
-			"capturedAt": "2026-12-11T15:31:00.000+00:00",
-			"metricsCapturedAt": "2026-12-12",
-			"text": "CBOE Options Total Put/Call Ratio dropped from ~1.0 to 0.83 on a 3% down day with brutal breadth.\n\nIs dip-buying still alive and well?\n\nHow do you explain this?\n\nSPX SPY ES NDX QQQ NQ https://t.co/D7Y1yyn6ol",
-			"language": "en",
-			"topic": "options_flow",
-			"tickers": ["SPX", "SPY", "ES", "NDX", "QQQ", "NQ"],
-			"structure": "Other",
-			"bias": "Mixed",
-			"views": 2138,
-			"likes": 4,
 			"reposts": 1
 		},
 		{
@@ -4312,7 +4312,7 @@
 			"tickers": ["AVGO", "NVDA"],
 			"structure": "IV",
 			"bias": "Neutral",
-			"views": 1802,
+			"views": 1803,
 			"likes": 16,
 			"reposts": 0
 		},
@@ -4659,6 +4659,24 @@
 			"reposts": 2
 		},
 		{
+			"id": "2125745199057920501",
+			"handle": "somosbullmarket",
+			"url": "https://x.com/somosbullmarket/status/2125745199057920501",
+			"postedAt": "2026-11-26T00:15:00.000+00:00",
+			"digestDate": "2026-11-26",
+			"capturedAt": "2026-11-26T15:29:00.000+00:00",
+			"metricsCapturedAt": "2026-12-12",
+			"text": "¿Cuánto miedo hay en Wall Street? El #VIX, el índice que mide la volatilidad esperada, llegó a saltar más de 24% este miércoles y pasó los 32 puntos.\n\nFue en un día con inflación por encima de lo esperado y fuerte caída de los chips.\n\n¿Susto pasajero o algo más?",
+			"language": "es",
+			"topic": "options_flow",
+			"tickers": ["VIX"],
+			"structure": "Flow",
+			"bias": "Bearish",
+			"views": 1479,
+			"likes": 1,
+			"reposts": 0
+		},
+		{
 			"id": "2124591119107297627",
 			"handle": "50ptmae",
 			"url": "https://x.com/50ptmae/status/2124591119107297627",
@@ -4857,24 +4875,6 @@
 			"reposts": 0
 		},
 		{
-			"id": "2125745199057920501",
-			"handle": "somosbullmarket",
-			"url": "https://x.com/somosbullmarket/status/2125745199057920501",
-			"postedAt": "2026-11-26T00:15:00.000+00:00",
-			"digestDate": "2026-11-26",
-			"capturedAt": "2026-11-26T15:29:00.000+00:00",
-			"metricsCapturedAt": "2026-11-26T15:26:00.000+00:00",
-			"text": "¿Cuánto miedo hay en Wall Street? El #VIX, el índice que mide la volatilidad esperada, llegó a saltar más de 24% este miércoles y pasó los 32 puntos.\n\nFue en un día con inflación por encima de lo esperado y fuerte caída de los chips.\n\n¿Susto pasajero o algo más?",
-			"language": "es",
-			"topic": "options_flow",
-			"tickers": ["VIX"],
-			"structure": "Flow",
-			"bias": "Bearish",
-			"views": 1266,
-			"likes": 1,
-			"reposts": 0
-		},
-		{
 			"id": "2125249330911273314",
 			"handle": "mslius_finance",
 			"url": "https://x.com/mslius_finance/status/2125249330911273314",
@@ -4960,7 +4960,7 @@
 			"tickers": ["SPY"],
 			"structure": "0DTE",
 			"bias": "Mixed",
-			"views": 1182,
+			"views": 1183,
 			"likes": 21,
 			"reposts": 5
 		},

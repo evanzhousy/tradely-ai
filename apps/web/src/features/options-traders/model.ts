@@ -111,7 +111,7 @@ export type PostSnapshot = {
 };
 
 /** The feed adds the trader list only when it read Notion, so a copy of it is never a fallback. */
-/** `embeds` is X's own data for the featured posts, keyed by post id, for the page's X embeds. */
+/** `embeds` is X's own data for the embedded posts, keyed by post id, for the page's X embeds. */
 export type LiveSnapshot = PostSnapshot & {
 	profiles?: TraderProfile[];
 	embeds?: Record<string, Tweet>;
@@ -185,8 +185,21 @@ export const DEFAULT_FILTERS: DirectoryFilters = {
 	language: "all",
 };
 
-/** Saved posts at or above this many measured views also appear as full cards. */
-export const FEATURED_VIEW_THRESHOLD = 10_000;
+/**
+ * How many saved posts also appear as X embeds. A fixed number, not a view count: each embed's
+ * images load from X, so the page asks X for the same few however busy the window was.
+ */
+export const MAX_EMBEDS = 12;
+
+/** The posts shown as X embeds: the {@link MAX_EMBEDS} most-viewed with a measured view count. */
+export function embeddedPosts<Post extends Pick<SavedPost, "id" | "views">>(
+	posts: readonly Post[],
+): Post[] {
+	return posts
+		.filter((post) => post.views !== null)
+		.sort((a, b) => (b.views ?? 0) - (a.views ?? 0) || a.id.localeCompare(b.id))
+		.slice(0, MAX_EMBEDS);
+}
 
 export function platformOf(profile: Pick<TraderProfile, "platform">) {
 	return PLATFORMS.find((item) => item.id === profile.platform) ?? PLATFORMS[0];
