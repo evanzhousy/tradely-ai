@@ -1,4 +1,10 @@
-import type { PostTopic, SnapshotFreshness, TraderProfile } from "./model";
+import {
+	matchesTopic,
+	type PostTopic,
+	type SnapshotFreshness,
+	type TopicFilter,
+	type TraderProfile,
+} from "./model";
 
 /**
  * A public Reddit post: its title and link, numbers with the date they were read, and our own summary.
@@ -29,21 +35,27 @@ export type RedditSnapshot = {
 };
 
 export type RedditFilters = {
+	topic: TopicFilter;
 	subreddit: string;
 	sort: "score" | "newest";
 };
 
 export const DEFAULT_REDDIT_FILTERS: RedditFilters = {
+	topic: "all",
 	subreddit: "all",
 	sort: "score",
 };
 
 export function selectRedditPosts(
 	posts: readonly RedditPost[],
-	{ subreddit, sort }: RedditFilters,
+	{ topic, subreddit, sort }: RedditFilters,
 ): RedditPost[] {
 	return posts
-		.filter((post) => subreddit === "all" || post.subreddit === subreddit)
+		.filter(
+			(post) =>
+				matchesTopic(post.topic, topic) &&
+				(subreddit === "all" || post.subreddit === subreddit),
+		)
 		.sort((a, b) =>
 			sort === "newest"
 				? Date.parse(b.postedAt) - Date.parse(a.postedAt)

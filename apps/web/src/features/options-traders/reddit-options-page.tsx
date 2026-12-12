@@ -46,6 +46,7 @@ import {
 	recordedDate,
 	useLatestSnapshot,
 } from "./snapshot-ui";
+import { TopicEmpty, TopicTabs, topicCounts } from "./topic-tabs";
 import { TraderRoster } from "./trader-roster";
 
 const FEED_PATH = "/api/reddit-options";
@@ -249,7 +250,10 @@ function PostControls({
 	subreddits,
 }: {
 	filters: RedditFilters;
-	setFilters: (filters: RedditFilters, filter: "subreddit" | "sort") => void;
+	setFilters: (
+		filters: RedditFilters,
+		filter: "topic" | "subreddit" | "sort",
+	) => void;
 	subreddits: readonly { name: string; count: number }[];
 }) {
 	return (
@@ -319,7 +323,17 @@ export function RedditOptionsPage() {
 		() => selectRedditPosts(posts, activeFilters),
 		[posts, activeFilters],
 	);
-	const changeFilters = (next: RedditFilters, filter: "subreddit" | "sort") => {
+	const counts = useMemo(
+		() =>
+			topicCounts(
+				(topic) => selectRedditPosts(posts, { ...activeFilters, topic }).length,
+			),
+		[posts, activeFilters],
+	);
+	const changeFilters = (
+		next: RedditFilters,
+		filter: "topic" | "subreddit" | "sort",
+	) => {
 		setFilters(next);
 		capture("options_list_filtered", {
 			surface: "options_traders_reddit",
@@ -363,6 +377,13 @@ export function RedditOptionsPage() {
 				</h2>
 				{posts.length > 0 ? (
 					<>
+						<TopicTabs
+							value={activeFilters.topic}
+							counts={counts}
+							onChange={(topic) =>
+								changeFilters({ ...activeFilters, topic }, "topic")
+							}
+						/>
 						<PostControls
 							filters={activeFilters}
 							setFilters={changeFilters}
@@ -374,7 +395,14 @@ export function RedditOptionsPage() {
 								? `Upvotes and comments were read ${metricsRead(selected)}. They change over time.`
 								: "No upvotes or comments have been read for these posts yet."}
 						</p>
-						<RedditPostsTable posts={selected} />
+						{selected.length === 0 && activeFilters.topic !== "all" ? (
+							<TopicEmpty
+								topic={activeFilters.topic}
+								className="trader-surface"
+							/>
+						) : (
+							<RedditPostsTable posts={selected} />
+						)}
 						<nav aria-label="Subreddits in this list">
 							<ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
 								{subreddits.map(({ name, count }) => (

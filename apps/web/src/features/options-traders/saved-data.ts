@@ -23,7 +23,9 @@ export const savedProfiles: TraderProfile[] = (
 		? [
 				{
 					...(profile as TraderProfile),
-					languages: profile.languages ?? [],
+					languages: (profile.languages ?? []).map((language) =>
+						language === "und" ? "other" : language,
+					),
 					topics: profile.topics ?? [],
 					postCount: profile.postCount ?? 0,
 					latestPostedAt: profile.latestPostedAt ?? "",

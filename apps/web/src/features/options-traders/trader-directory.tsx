@@ -34,6 +34,7 @@ import {
 	type TraderProfile,
 } from "./model";
 import { FeaturedPosts, PostsTable } from "./saved-posts";
+import { TopicEmpty, TopicTabs, topicCounts } from "./topic-tabs";
 import { TraderRoster } from "./trader-roster";
 import { useUiText } from "./ui-text";
 
@@ -69,6 +70,17 @@ export function TraderDirectory({
 	);
 	const selected = useMemo(
 		() => selectDirectory(profiles, posts, filters),
+		[profiles, posts, filters],
+	);
+	// The tabs sit over the trader list, so each counts traders; Reddit traders have no saved
+	// posts here, and a post count would read 0 above a list of them.
+	const counts = useMemo(
+		() =>
+			topicCounts(
+				(topic) =>
+					selectDirectory(profiles, posts, { ...filters, topic }).profiles
+						.length,
+			),
 		[profiles, posts, filters],
 	);
 	const shownProfiles = selected.profiles.slice(0, traderLimit);
@@ -208,6 +220,13 @@ export function TraderDirectory({
 						/>
 					))}
 					<div data-trader-controls className="flex flex-col gap-5">
+						<TopicTabs
+							value={filters.topic}
+							counts={counts}
+							onChange={(topic) =>
+								changeFilters({ ...filters, topic }, "topic", topic)
+							}
+						/>
 						<div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
 							<SearchField
 								label="Search profiles"
@@ -223,10 +242,15 @@ export function TraderDirectory({
 								value={filters.language}
 								options={[
 									{ value: "all", label: "All languages" },
-									...languages.map((language) => ({
-										value: language,
-										label: languageLabel(language),
-									})),
+									...languages.map((language) =>
+										language === "other"
+											? {
+													value: language,
+													label: t("optionsTraders.languageOther"),
+													lang,
+												}
+											: { value: language, label: languageLabel(language) },
+									),
 								]}
 								onChange={(language) =>
 									changeFilters({ ...filters, language }, "language", language)
@@ -270,9 +294,10 @@ export function TraderDirectory({
 						</div>
 					</div>
 					<p className="text-muted-foreground text-xs leading-relaxed">
-						Language labels come from observed posting content; a profile
-						without one has no recorded language yet. Saved posts are filtered
-						by the language of their own text.
+						A trader's topics and languages are those of their posts in this
+						window, as our collection files them; "Other or not recorded" covers
+						a language it doesn't name and a post without one. Saved posts are
+						filtered by their own topic and language.
 					</p>
 					<noscript>
 						<style>{"[data-trader-controls]{display:none}"}</style>
@@ -299,7 +324,9 @@ export function TraderDirectory({
 							</ActionButton>
 						</div>
 					) : null}
-					{selected.profiles.length === 0 ? (
+					{selected.profiles.length === 0 && filters.topic !== "all" ? (
+						<TopicEmpty topic={filters.topic} />
+					) : selected.profiles.length === 0 ? (
 						<Empty>
 							<EmptyHeader>
 								<EmptyTitle>No matching profiles</EmptyTitle>
@@ -378,6 +405,8 @@ export function TraderDirectory({
 							</div>
 						) : null}
 					</div>
+				) : filters.topic !== "all" ? (
+					<TopicEmpty topic={filters.topic} />
 				) : (
 					<Empty>
 						<EmptyHeader>

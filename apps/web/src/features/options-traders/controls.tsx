@@ -66,7 +66,7 @@ function FilterSelect({
 					)}
 				>
 					{selected?.icon}
-					<SelectValue className="truncate" />
+					<SelectValue lang={selected?.lang} className="truncate" />
 					<ChevronDownIcon
 						aria-hidden="true"
 						size={16}
@@ -104,20 +104,25 @@ function ViewSwitch<Value extends string>({
 	value,
 	options,
 	onChange,
+	lang,
 }: {
 	label: string;
 	value: Value;
-	options: readonly { value: Value; label: string }[];
+	options: readonly { value: Value; label: string; count?: number }[];
 	onChange: (value: Value) => void;
+	/** The labels' language when it differs from the page's. */
+	lang?: string;
 }) {
 	return (
 		<SegmentedControl
 			aria-label={label}
+			lang={lang}
 			value={value}
 			onValueChange={(next) => {
 				if (next !== null) onChange(next as Value);
 			}}
-			className="inline-flex w-fit items-center rounded-3xl border border-border"
+			// Two rows of two on a phone, where four labels with counts don't fit on one line.
+			className="grid w-full grid-cols-2 items-center rounded-3xl border border-border sm:inline-flex sm:w-fit"
 		>
 			{options.map((option) => (
 				<SegmentedControlItem
@@ -126,6 +131,11 @@ function ViewSwitch<Value extends string>({
 					className="focus-visible:status-focused inline-flex h-10 cursor-pointer items-center justify-center whitespace-nowrap rounded-3xl px-4 font-medium text-muted-foreground text-sm outline-none transition-colors duration-100 hover:bg-default data-checked:bg-primary data-checked:text-primary-foreground motion-reduce:transition-none md:h-9"
 				>
 					{option.label}
+					{option.count === undefined ? null : (
+						<span className="ms-1.5 font-mono text-xs tabular-nums opacity-80">
+							{option.count}
+						</span>
+					)}
 				</SegmentedControlItem>
 			))}
 		</SegmentedControl>

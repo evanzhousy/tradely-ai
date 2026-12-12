@@ -34,6 +34,13 @@ export const POST_TOPICS: readonly PostTopic[] = [
 	"fundamentals",
 	"options_flow",
 ];
+/** A topic tab: every post, or one topic's. */
+export type TopicFilter = "all" | PostTopic;
+export const TOPIC_FILTERS: readonly TopicFilter[] = ["all", ...POST_TOPICS];
+export const matchesTopic = (
+	topic: PostTopic | null | undefined,
+	filter: TopicFilter,
+) => filter === "all" || topic === filter;
 
 /**
  * A trader is built from their visible posts: every author with one is listed. The fields after
@@ -165,12 +172,14 @@ export function mostViewedTraders(
 export type PostWithAuthor = SavedPost & { author: TraderProfile };
 
 export type DirectoryFilters = {
+	topic: TopicFilter;
 	query: string;
 	platform: string;
 	language: string;
 };
 
 export const DEFAULT_FILTERS: DirectoryFilters = {
+	topic: "all",
 	query: "",
 	platform: "all",
 	language: "all",
@@ -199,8 +208,8 @@ export function profileAnchor(
 }
 
 export function languageLabel(language: string): string {
-	// Tradely Posts files a language it can't name as "other"; older snapshots used "und".
-	if (language === "other" || language === "und") return "Not recorded";
+	// Tradely Posts files a language it can't name, and a missing one, as "other".
+	if (language === "other") return "Other or not recorded";
 	if (language === "zh") return "Chinese (中文)";
 	if (language === "es") return "Spanish (Español)";
 	return (
@@ -231,8 +240,9 @@ export function attachAuthors(
 }
 
 /**
- * One selection drives profiles, posts and counts. Platform and search choose the authors;
- * language then checks a profile's languages and a post's own text independently.
+ * One selection drives profiles, posts and counts. Platform and search choose the authors; topic
+ * and language then check a profile's posts in the window and a saved post's own fields
+ * independently.
  */
 export function selectDirectory(
 	profiles: readonly TraderProfile[],
@@ -258,20 +268,21 @@ export function selectDirectory(
 	return {
 		profiles: scoped.filter(
 			(profile) =>
-				filters.language === "all" ||
-				(filters.language === "und"
-					? profile.languages.length === 0
-					: profile.languages.includes(filters.language)),
+				(filters.topic === "all" || profile.topics.includes(filters.topic)) &&
+				(filters.language === "all" ||
+					profile.languages.includes(filters.language) ||
+					(filters.language === "other" && profile.languages.length === 0)),
 		),
 		posts: posts.filter(
 			(post) =>
 				authors.has(profileAnchor(post.author)) &&
+				matchesTopic(post.topic, filters.topic) &&
 				(filters.language === "all" || post.language === filters.language),
 		),
 	};
 }
 
-/** Only languages a reader can actually find: English first, then codes, then "Not recorded". */
+/** Only languages a reader can actually find: English first, then codes, then "other". */
 export function availableLanguages(
 	profiles: readonly TraderProfile[],
 	posts: readonly SavedPost[],
@@ -280,14 +291,13 @@ export function availableLanguages(
 		...profiles.flatMap((profile) => profile.languages),
 		...posts.map((post) => post.language),
 	]);
-	known.delete("und");
-	const hasUnknown =
-		profiles.some((profile) => profile.languages.length === 0) ||
-		posts.some((post) => post.language === "und");
+	const hasOther =
+		known.delete("other") ||
+		profiles.some((profile) => profile.languages.length === 0);
 	return [
 		...(known.has("en") ? ["en"] : []),
 		...[...known].filter((code) => code !== "en").sort(),
-		...(hasUnknown ? ["und"] : []),
+		...(hasOther ? ["other"] : []),
 	];
 }
 

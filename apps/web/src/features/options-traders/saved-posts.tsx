@@ -24,7 +24,7 @@ import { TraderAvatar } from "./trader-avatar";
 import { savedXEmbed, XPostEmbed } from "./x-embed";
 
 const textLanguage = (language: string) =>
-	language === "other" || language === "und" ? undefined : language;
+	language === "other" ? undefined : language;
 
 /** "Other" is the source's placeholder, not a ticker or a structure a reader can look up. */
 const postTags = (post: PostWithAuthor) => [
