@@ -839,7 +839,7 @@ export function Player({
 				? t(wc.pause)
 				: held
 					? t(copy.nextShot)
-					: t(wc.play);
+					: t(copy.play);
 		const durations = shots.map((_, i) => {
 			if (!tl) return 1;
 			const { start, end } = bounds(tl, i);

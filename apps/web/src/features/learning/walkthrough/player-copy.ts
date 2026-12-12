@@ -8,6 +8,8 @@ export const playerCopy = {
 	shot: ["Shot", "镜头"],
 	speed: ["Speed", "速度"],
 	stepMode: ["Pause after each shot", "每个镜头后暂停"],
+	// The film's own Play. The walkthrough's "play" is its autoplay toggle, so it says 自动播放.
+	play: ["Play", "播放"],
 	nextShot: ["Next shot", "下一个镜头"],
 	spaceKey: ["Space plays and pauses", "空格键：播放或暂停"],
 	arrowKeys: ["← → move between shots", "← →：切换镜头"],
