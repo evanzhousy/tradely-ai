@@ -183,6 +183,8 @@ export function createSkipLog(feed: string) {
 
 /** One visible, checked post, as far as its author's listing needs it. */
 export type AuthorRow = {
+	/** The post this row describes, so numbers re-read for that post later reach its author too. */
+	postId: string;
 	platform: TraderPlatform;
 	handle: string;
 	name: string;

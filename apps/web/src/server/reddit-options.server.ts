@@ -179,6 +179,7 @@ export function createRedditReader(
 			posts.set(post.id, post);
 			if (capturedAt) ingested.push(capturedAt);
 			authors.push({
+				postId: post.id,
 				platform: "reddit.com",
 				handle: post.author,
 				name: plainText(p.Author).trim() || post.author,

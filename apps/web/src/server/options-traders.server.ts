@@ -207,6 +207,7 @@ export function createXReader(
 			if (capturedAt) ingested.push(capturedAt);
 			const avatar = p["Avatar URL"]?.url ?? "";
 			authors.push({
+				postId: id,
 				platform: "x.com",
 				handle,
 				name: plainText(p.Author),
@@ -236,12 +237,10 @@ export function createXReader(
 /**
  * Notion is the record for which posts show and what they say. The weekly sync re-reads X's numbers
  * later than the collector does, so a saved post's numbers stay while they were read on a later day.
+ * Each author row takes its post's numbers too, so a trader's top views, the most-viewed aside and
+ * the order of the cards all read the number the trader's own posts show.
  */
-export function buildLiveSnapshot(
-	saved: PostSnapshot,
-	read: XRead,
-	syncedAt: string,
-): PostSnapshot {
+export function withSavedNumbers(saved: PostSnapshot, read: XRead): XRead {
 	const savedById = new Map(saved.posts.map((post) => [post.id, post]));
 	const posts = read.posts.map((post) => {
 		const known = savedById.get(post.id);
@@ -260,6 +259,15 @@ export function buildLiveSnapshot(
 			metricsCapturedAt: known.metricsCapturedAt,
 		};
 	});
+	const byId = new Map(posts.map((post) => [post.id, post]));
+	const authors = read.authors.map((row) => {
+		const post = byId.get(row.postId);
+		return post ? { ...row, views: post.views, likes: post.likes } : row;
+	});
+	return { ...read, posts, authors };
+}
+
+export function buildLiveSnapshot(read: XRead, syncedAt: string): PostSnapshot {
 	return {
 		version: 1,
 		digestWindow: {
@@ -272,7 +280,7 @@ export function buildLiveSnapshot(
 			lastAttemptedAt: syncedAt,
 			status: "success",
 		},
-		posts: topPostsByViews(posts),
+		posts: topPostsByViews(read.posts),
 	};
 }
 
@@ -339,10 +347,10 @@ export const optionsTradersFeedResponse = createSnapshotFeed<LiveSnapshot>({
 	saved: savedSnapshot,
 	refresh: async (token, lastGood, attemptedAt) => {
 		const signal = AbortSignal.timeout(READ_TIMEOUT_MS);
-		const read = await createXReader(token)(signal);
+		const read = withSavedNumbers(lastGood, await createXReader(token)(signal));
 		// One after the other, so the two reads together stay under Notion's request rate.
 		const reddit = await createRedditReader(token)(signal);
-		const snapshot = buildLiveSnapshot(lastGood, read, attemptedAt);
+		const snapshot = buildLiveSnapshot(read, attemptedAt);
 		return withEmbeds(
 			{
 				...snapshot,
