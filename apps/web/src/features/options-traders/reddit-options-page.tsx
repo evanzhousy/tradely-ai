@@ -20,6 +20,7 @@ import { useAnalytics } from "@/analytics/context";
 import { AppLink } from "@/components/app-link";
 import { EnglishOnlyNote } from "@/components/english-only-note";
 import { PageIntro } from "@/components/page-intro";
+import { useI18n } from "@/i18n/provider";
 import { PlatformIcon } from "./brand-icons";
 import { FilterSelect } from "./controls";
 import {
@@ -53,7 +54,10 @@ const FEED_PATH = "/api/reddit-options";
 
 const NO_SUMMARIES = new Map();
 
-/** Summaries are written in Tradely Posts, some in Chinese, on a page that is otherwise English. */
+/**
+ * Summaries are written in Tradely Posts in Chinese, so only the Chinese page shows them; the
+ * English page lists each post without one.
+ */
 const summaryLang = (summary: string) =>
 	/[\u3400-\u9fff]/.test(summary) ? "zh-Hans" : undefined;
 
@@ -97,6 +101,7 @@ function ExternalText({
 
 function RedditPostsTable({ posts }: { posts: readonly RedditPost[] }) {
 	const { capture } = useAnalytics();
+	const showSummaries = useI18n().locale === "zh";
 	const openSubreddit = (subreddit: string) => () =>
 		capture("options_subreddit_opened", {
 			surface: "options_traders_reddit",
@@ -156,12 +161,14 @@ function RedditPostsTable({ posts }: { posts: readonly RedditPost[] }) {
 									{post.title}
 									<span className="sr-only"> (opens on Reddit)</span>
 								</a>
-								<p
-									lang={summaryLang(post.summary)}
-									className="mt-1.5 text-muted-foreground text-sm leading-snug"
-								>
-									{post.summary}
-								</p>
+								{showSummaries ? (
+									<p
+										lang={summaryLang(post.summary)}
+										className="mt-1.5 text-muted-foreground text-sm leading-snug"
+									>
+										{post.summary}
+									</p>
+								) : null}
 								{/* Phones lose the Where column, and the smallest the Comments column too. */}
 								<p className="mt-1.5 text-muted-foreground text-xs md:hidden">
 									<ExternalText
