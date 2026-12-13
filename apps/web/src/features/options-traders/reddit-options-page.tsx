@@ -300,7 +300,7 @@ function PostControls({
 const METHOD = [
 	{
 		title: "What gets listed",
-		body: "Public posts about U.S.-listed options that name something you can check against the tape: a strike and expiry, an open-interest change, a gamma wall or a large print. Profit screenshots and general questions are left out.",
+		body: "Public posts on technicals, fundamentals or options flow that make a claim you can check: a price level, a number from a filing, or a strike and expiry. Profit screenshots and general questions are left out.",
 	},
 	{
 		title: "How the order works",
@@ -308,7 +308,7 @@ const METHOD = [
 	},
 	{
 		title: "Where the data comes from",
-		body: "Each week a third-party Reddit data service suggests candidate posts and reads their upvotes and comments. We read every candidate and list only the ones we approve, keeping them in our own database. We link to the original post and write the summary ourselves rather than copying the post. Tradely is not affiliated with or endorsed by Reddit.",
+		body: "TradingFlow collects public X and Reddit posts by automated search; Tradely checks each against its own link. We link to the original post, and the Chinese page adds a short summary rather than copying it. Tradely is not affiliated with or endorsed by Reddit.",
 	},
 ];
 
