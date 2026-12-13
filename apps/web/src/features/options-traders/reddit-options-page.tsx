@@ -113,7 +113,7 @@ function RedditPostsTable({ posts }: { posts: readonly RedditPost[] }) {
 	return (
 		<Table>
 			<TableCaption className="sr-only">
-				Public Reddit posts about U.S.-listed options
+				Recent Reddit posts on technicals, fundamentals and options flow
 			</TableCaption>
 			<TableHeader>
 				<TableRow>
@@ -348,8 +348,8 @@ export function RedditOptionsPage() {
 			<EnglishOnlyNote />
 			<PageIntro
 				eyebrow="Who to read"
-				title="Options posts on Reddit"
-				description="Public Reddit posts that name something you can check against the tape, and the people who wrote them. Sorted by upvotes, which measure attention, not accuracy."
+				title="Trading posts on Reddit"
+				description="Recent Reddit posts on technicals, fundamentals and options flow, each checked against its own link. Sorted by upvotes, which measure attention, not accuracy."
 			>
 				<div className="flex flex-wrap gap-3">
 					<AppLink to="/options-traders" className={buttonVariants()}>

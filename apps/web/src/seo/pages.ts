@@ -63,9 +63,9 @@ const staticPages: SeoPage[] = [
 	{
 		// Stays out of search until it has posts and Reddit's data terms have been read.
 		path: "/options-traders/reddit",
-		title: "Options Posts on Reddit Worth Checking | Tradely",
+		title: "Reddit Trading Posts Worth Checking | Tradely",
 		description:
-			"Public Reddit posts that name a strike, an open-interest change or a large print you can check against the tape, and the people who wrote them.",
+			"Recent Reddit posts on technicals, fundamentals and options flow, each checked against its own link.",
 		index: false,
 		sitemap: false,
 	},
