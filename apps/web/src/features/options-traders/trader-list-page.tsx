@@ -148,12 +148,25 @@ function ListedTraders({ list }: { list: TraderList }) {
 
 			<section
 				id="traders"
-				aria-label={t("optionsTraders.traderList")}
+				aria-labelledby="traders-title"
 				className="flex scroll-mt-24 flex-col gap-5"
 			>
+				{/* The list's heading, between the page's h1 and each trader's h3; the rule line and
+				    the filters already say what the list is, so it is for screen readers only. */}
+				<h2 id="traders-title" lang={lang} className="sr-only">
+					{t("optionsTraders.traderList")}
+				</h2>
 				{total === 0 ? (
 					<>
-						{rule}
+						{/* The card below states the rule, so only the stale-data notice stays above it. */}
+						{staleSince ? (
+							<p
+								lang={lang}
+								className="text-muted-foreground text-xs leading-relaxed"
+							>
+								<NoNewPosts since={staleSince} />
+							</p>
+						) : null}
 						<Empty lang={lang} className="trader-surface">
 							<EmptyHeader>
 								<EmptyTitle>{t("optionsTraders.noListedTitle")}</EmptyTitle>
