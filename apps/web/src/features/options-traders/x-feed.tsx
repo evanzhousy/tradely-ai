@@ -10,6 +10,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 
 import { useAnalytics } from "@/analytics/context";
 import type { OptionsListFilter } from "@/analytics/events";
+import type { Locale } from "@/i18n/messages";
 import { useI18n } from "@/i18n/provider";
 import { ActionButton, ChipSelect, FilterSelect } from "./controls";
 import {
@@ -18,6 +19,7 @@ import {
 	type FeedPost,
 	type FeedTrader,
 	feedFacets,
+	readerLanguages,
 	selectFeed,
 	type TopTrader,
 	type TradeKind,
@@ -121,6 +123,12 @@ export function useFeed(page: XPage) {
 }
 
 type Feed = ReturnType<typeof useFeed>;
+
+/** Whether a language is the reader's whole default, which the first option already offers. */
+function isOnlyDefault(language: string, locale: Locale): boolean {
+	const languages = readerLanguages(locale);
+	return languages.length === 1 && languages[0] === language;
+}
 
 /** Ticker and kind-of-trade chips, the post language and the order, over the feed and its rail. */
 export function FeedFilterBar({ feed }: { feed: Feed }) {
@@ -264,14 +272,17 @@ export function FeedFilterBar({ feed }: { feed: Feed }) {
 							}),
 							lang,
 						},
-						...facets.languages.values.map(({ value, count }) => ({
-							value,
-							label: t("optionsTraders.languageOption", {
-								language: languageName(value),
-								count,
-							}),
-							lang: locale === "zh" ? "zh-Hans" : undefined,
-						})),
+						// A one-language default (English) is already the first option, so it isn't listed twice.
+						...facets.languages.values
+							.filter(({ value }) => !isOnlyDefault(value, locale))
+							.map(({ value, count }) => ({
+								value,
+								label: t("optionsTraders.languageOption", {
+									language: languageName(value),
+									count,
+								}),
+								lang: locale === "zh" ? "zh-Hans" : undefined,
+							})),
 					]}
 					onChange={(language) =>
 						onChange({ ...filters, language }, "language", language)
