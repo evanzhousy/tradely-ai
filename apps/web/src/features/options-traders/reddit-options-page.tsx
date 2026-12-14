@@ -273,7 +273,7 @@ export function RedditOptionsPage({
 
 			<section
 				id="posts"
-				aria-label="Posts and subreddits"
+				aria-label={t("optionsTraders.postsAndSubreddits")}
 				className="flex scroll-mt-24 flex-col gap-5"
 			>
 				{posts.length > 0 ? (

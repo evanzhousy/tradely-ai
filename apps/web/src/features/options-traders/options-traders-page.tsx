@@ -163,6 +163,7 @@ export function OptionsTradersPage({ data }: { data: XPageData }) {
 }
 
 function TradersPage({ page }: { page: XPage }) {
+	const { t } = useUiText();
 	const feed = useFeed(page);
 	const traders = useMemo(() => tradersByHandle(page.traders), [page.traders]);
 	const top = useMemo(
@@ -220,7 +221,7 @@ function TradersPage({ page }: { page: XPage }) {
 
 			<section
 				id="posts"
-				aria-label="Posts and traders"
+				aria-label={t("optionsTraders.postsAndTraders")}
 				className="flex scroll-mt-24 flex-col gap-5"
 			>
 				<FeedFilterBar feed={feed} />

@@ -241,6 +241,8 @@ const messages = {
 		"optionsTraders.postBy": "post by @{handle}, {date}",
 		"optionsTraders.filedUnder": "Filed under:",
 		"optionsTraders.postList": "Posts",
+		"optionsTraders.postsAndTraders": "Posts and traders",
+		"optionsTraders.postsAndSubreddits": "Posts and subreddits",
 		"optionsTraders.tickerPostsUnit": "posts",
 		"optionsTraders.opensXProfile": "(opens X profile)",
 		"optionsTraders.noscriptPosts":
@@ -677,6 +679,8 @@ const messages = {
 		"optionsTraders.postBy": "@{handle} 的帖子，{date}",
 		"optionsTraders.filedUnder": "归类为：",
 		"optionsTraders.postList": "帖子",
+		"optionsTraders.postsAndTraders": "帖子和交易者",
+		"optionsTraders.postsAndSubreddits": "帖子和版块",
 		"optionsTraders.tickerPostsUnit": "条帖子",
 		"optionsTraders.opensXProfile": "（打开 X 主页）",
 		"optionsTraders.noscriptPosts":
