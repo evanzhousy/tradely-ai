@@ -6,10 +6,6 @@ import { Button } from "@ui-sdk/react/button";
 import { Field, FieldLabel } from "@ui-sdk/react/field";
 import { Input } from "@ui-sdk/react/input";
 import {
-	SegmentedControl,
-	SegmentedControlItem,
-} from "@ui-sdk/react/segmented-control";
-import {
 	Select,
 	SelectContent,
 	SelectItem,
@@ -196,51 +192,6 @@ function ChipSelect({
 	);
 }
 
-// The checked item carries its own fill rather than a measured indicator, so the server-rendered
-// page already shows which view is on.
-function ViewSwitch<Value extends string>({
-	label,
-	value,
-	options,
-	onChange,
-	lang,
-}: {
-	label: string;
-	value: Value;
-	options: readonly { value: Value; label: string; count?: number }[];
-	onChange: (value: Value) => void;
-	/** The labels' language when it differs from the page's. */
-	lang?: string;
-}) {
-	return (
-		<SegmentedControl
-			aria-label={label}
-			lang={lang}
-			value={value}
-			onValueChange={(next) => {
-				if (next !== null) onChange(next as Value);
-			}}
-			// Two rows of two on a phone, where four labels with counts don't fit on one line.
-			className="grid w-full grid-cols-2 items-center rounded-3xl border border-border sm:inline-flex sm:w-fit"
-		>
-			{options.map((option) => (
-				<SegmentedControlItem
-					key={option.value}
-					value={option.value}
-					className="focus-visible:status-focused inline-flex h-10 cursor-pointer items-center justify-center whitespace-nowrap rounded-3xl px-4 font-medium text-muted-foreground text-sm outline-none transition-colors duration-100 hover:bg-default data-checked:bg-primary data-checked:text-primary-foreground motion-reduce:transition-none md:h-9"
-				>
-					{option.label}
-					{option.count === undefined ? null : (
-						<span className="ms-1.5 font-mono text-xs tabular-nums opacity-80">
-							{option.count}
-						</span>
-					)}
-				</SegmentedControlItem>
-			))}
-		</SegmentedControl>
-	);
-}
-
 function SearchField({
 	label,
 	value,
@@ -304,5 +255,4 @@ export {
 	fieldLabel,
 	fieldSurface,
 	SearchField,
-	ViewSwitch,
 };

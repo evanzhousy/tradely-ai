@@ -3,7 +3,6 @@ import {
 	type PostTopic,
 	type SnapshotFreshness,
 	type TopicFilter,
-	type TraderProfile,
 } from "./model";
 
 /**
@@ -77,49 +76,4 @@ export function subredditCounts(
 	return [...counts]
 		.map(([name, count]) => ({ name, count }))
 		.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-}
-
-/**
- * The people who wrote these posts, one card each, in alphabetical order: they are pseudonymous
- * users, not a ranking. Reddit gives no avatar or follower count, so a card shows neither.
- */
-export function redditContributors(
-	posts: readonly RedditPost[],
-): TraderProfile[] {
-	const byAuthor = new Map<string, RedditPost[]>();
-	for (const post of posts) {
-		const key = post.author.toLowerCase();
-		byAuthor.set(key, [...(byAuthor.get(key) ?? []), post]);
-	}
-	return [...byAuthor.values()]
-		.flatMap((authored) => {
-			const newest = [...authored].sort(
-				(a, b) => Date.parse(b.postedAt) - Date.parse(a.postedAt),
-			);
-			const latest = newest[0];
-			if (!latest) return [];
-			const scores = authored.flatMap((post) =>
-				post.score === null ? [] : [post.score],
-			);
-			return [
-				{
-					platform: "reddit.com" as const,
-					handle: latest.author,
-					name: latest.author,
-					profileUrl: `https://www.reddit.com/user/${latest.author}/`,
-					avatar: null,
-					languages: [...new Set(authored.map((post) => post.language))].sort(),
-					topics: [
-						...new Set(
-							authored.flatMap((post) => (post.topic ? [post.topic] : [])),
-						),
-					],
-					postCount: authored.length,
-					latestPostedAt: latest.postedAt,
-					topViews: null,
-					topLikes: scores.length > 0 ? Math.max(...scores) : null,
-				},
-			];
-		})
-		.sort((a, b) => a.handle.localeCompare(b.handle));
 }

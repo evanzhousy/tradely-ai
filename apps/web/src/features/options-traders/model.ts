@@ -212,15 +212,6 @@ export function formatHandle(
 	return `${platformOf(profile).handlePrefix}${profile.handle}`;
 }
 
-/** Stable across platforms, so the same handle on X and Reddit keeps separate anchors. */
-export function profileAnchor(
-	profile: Pick<TraderProfile, "platform" | "handle">,
-): string {
-	const prefix =
-		profile.platform === "x.com" ? "" : `${platformOf(profile).anchor}-`;
-	return `trader-${prefix}${profile.handle.toLowerCase()}`;
-}
-
 export function languageLabel(language: string): string {
 	// Tradely Posts files a language it can't name, and a missing one, as "other".
 	if (language === "other") return "Other or not recorded";
@@ -232,12 +223,6 @@ export function languageLabel(language: string): string {
 		) ?? language
 	);
 }
-
-export type PostSummary = {
-	count: number;
-	topViews: number | null;
-	topPostId: string;
-};
 
 const compactNumber = new Intl.NumberFormat("en-US", {
 	notation: "compact",

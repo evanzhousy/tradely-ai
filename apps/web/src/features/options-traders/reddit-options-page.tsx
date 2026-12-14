@@ -6,37 +6,21 @@ import {
 	EmptyHeader,
 	EmptyTitle,
 } from "@tradely/ui/components/empty";
-import {
-	Table,
-	TableBody,
-	TableCaption,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "@tradely/ui/components/table";
-import { cn } from "@tradely/ui/lib/utils";
 import { useEffect, useMemo, useState } from "react";
 import { useAnalytics } from "@/analytics/context";
 import { AppLink } from "@/components/app-link";
 import { EnglishOnlyNote } from "@/components/english-only-note";
 import { PageIntro } from "@/components/page-intro";
 import { useI18n } from "@/i18n/provider";
-import { PlatformIcon } from "./brand-icons";
-import { FilterSelect } from "./controls";
-import {
-	formatDate,
-	formatMetric,
-	formatMetricsChecked,
-	formatRecordedTime,
-	type PageData,
-} from "./model";
+import { ActionButton, FilterSelect } from "./controls";
+import { Chip, ChipRow, formatRange } from "./feed-ui";
+import { formatMetricsChecked, type PageData, TOPIC_FILTERS } from "./model";
+import { RedditPostCard, SubredditPanel } from "./reddit-feed";
 import {
 	DEFAULT_REDDIT_FILTERS,
 	type RedditFilters,
 	type RedditPost,
 	type RedditSnapshot,
-	redditContributors,
 	selectRedditPosts,
 	subredditCounts,
 } from "./reddit-model";
@@ -50,250 +34,109 @@ import {
 	recordedDate,
 	SourceUnavailableNotice,
 } from "./snapshot-ui";
-import { TopicEmpty, TopicTabs, topicCounts } from "./topic-tabs";
-import { TraderRoster } from "./trader-roster";
+import { TOPIC_LABELS, TopicEmpty, topicCounts } from "./topic-tabs";
+import { useUiText } from "./ui-text";
 
-const NO_SUMMARIES = new Map();
+/** Posts the list shows before a reader asks for more, and how many more each time. */
+const STEP = 20;
 
-/**
- * Summaries are written in Tradely Posts in Chinese, so only the Chinese page shows them; the
- * English page lists each post without one.
- */
-const summaryLang = (summary: string) =>
-	/[\u3400-\u9fff]/.test(summary) ? "zh-Hans" : undefined;
-
-const subredditUrl = (name: string) => `https://www.reddit.com/r/${name}/`;
-const userUrl = (name: string) => `https://www.reddit.com/user/${name}/`;
-
-/** A post may have no numbers yet, so the dates cover only the posts that were read. */
-const metricsRead = (posts: readonly RedditPost[]) =>
-	formatMetricsChecked(posts.filter((post) => post.metricsCapturedAt));
-
-/** "Other" is the database's placeholder, not a ticker or a structure a reader can look up. */
-const postTags = (post: RedditPost) => [
-	...post.tickers.filter((ticker) => ticker !== "Other"),
-	...(post.structure && post.structure !== "Other" ? [post.structure] : []),
-];
-
-function ExternalText({
-	href,
-	onClick,
-	className,
-	children,
-}: {
-	href: string;
-	onClick: () => void;
-	className?: string;
-	children: React.ReactNode;
-}) {
-	return (
-		<a
-			href={href}
-			target="_blank"
-			rel="noopener noreferrer"
-			className={cn("trader-link [overflow-wrap:anywhere]", className)}
-			onClick={onClick}
-		>
-			{children}
-			<span className="sr-only"> (opens on Reddit)</span>
-		</a>
+/** The first and last time these posts' numbers were read, or null when none was. */
+function readRange(posts: readonly RedditPost[]) {
+	const readings = posts.flatMap((post) =>
+		post.metricsCapturedAt ? [Date.parse(post.metricsCapturedAt)] : [],
 	);
+	if (readings.length === 0) return null;
+	return {
+		from: new Date(Math.min(...readings)).toISOString(),
+		to: new Date(Math.max(...readings)).toISOString(),
+	};
 }
 
-function RedditPostsTable({ posts }: { posts: readonly RedditPost[] }) {
-	const { capture } = useAnalytics();
-	const showSummaries = useI18n().locale === "zh";
-	const openSubreddit = (subreddit: string) => () =>
-		capture("options_subreddit_opened", {
-			surface: "options_traders_reddit",
-			placement: "post",
-			subreddit,
-		});
-	const openAuthor = (author: string) => () =>
-		capture("options_profile_opened", {
-			surface: "options_traders_reddit",
-			placement: "post_author",
-			platform: "reddit",
-			handle: author,
-		});
-	return (
-		<Table>
-			<TableCaption className="sr-only">
-				Recent Reddit posts on technicals, fundamentals and options flow
-			</TableCaption>
-			<TableHeader>
-				<TableRow>
-					<TableHead>Post</TableHead>
-					<TableHead className="hidden md:table-cell">Where</TableHead>
-					<TableHead className="hidden md:table-cell">Posted</TableHead>
-					<TableHead className="w-20 text-right">Upvotes</TableHead>
-					<TableHead className="hidden w-24 text-right sm:table-cell">
-						Comments
-					</TableHead>
-				</TableRow>
-			</TableHeader>
-			<TableBody>
-				{posts.map((post, index) => {
-					const tags = postTags(post);
-					return (
-						<TableRow
-							key={post.id}
-							id={`post-${post.id}`}
-							className="scroll-mt-24 align-top"
-						>
-							<TableCell className="min-w-0 max-w-[30rem] whitespace-normal">
-								<a
-									href={post.url}
-									target="_blank"
-									rel="noopener noreferrer"
-									dir="auto"
-									className="trader-post-link line-clamp-3 font-medium leading-snug [overflow-wrap:anywhere]"
-									onClick={() =>
-										capture("options_post_opened", {
-											surface: "options_traders_reddit",
-											placement: "posts_table",
-											platform: "reddit",
-											post_id: post.id,
-											position: index + 1,
-											subreddit: post.subreddit,
-										})
-									}
-								>
-									{post.title}
-									<span className="sr-only"> (opens on Reddit)</span>
-								</a>
-								{showSummaries && post.summary ? (
-									<p
-										lang={summaryLang(post.summary)}
-										className="mt-1.5 text-muted-foreground text-sm leading-snug"
-									>
-										{post.summary}
-									</p>
-								) : null}
-								{/* Phones lose the Where column, and the smallest the Comments column too. */}
-								<p className="mt-1.5 text-muted-foreground text-xs md:hidden">
-									<ExternalText
-										href={subredditUrl(post.subreddit)}
-										onClick={openSubreddit(post.subreddit)}
-									>
-										<PlatformIcon
-											platform="reddit.com"
-											size={12}
-											className="me-1 inline align-[-0.125em]"
-										/>
-										r/{post.subreddit}
-									</ExternalText>{" "}
-									·{" "}
-									<ExternalText
-										href={userUrl(post.author)}
-										onClick={openAuthor(post.author)}
-									>
-										u/{post.author}
-									</ExternalText>{" "}
-									· {formatDate(post.postedAt)}
-									<span className="sm:hidden">
-										{" "}
-										· {formatMetric(post.comments)}{" "}
-										{post.comments === 1 ? "comment" : "comments"}
-									</span>
-								</p>
-								{post.metricsCapturedAt ? (
-									<p className="mt-1 text-muted-foreground text-xs">
-										Upvotes and comments read:{" "}
-										{formatRecordedTime(post.metricsCapturedAt)}
-									</p>
-								) : null}
-								{tags.length > 0 ? (
-									<p className="mt-1.5 font-mono text-muted-foreground text-xs">
-										<span className="sr-only">Tickers and structure: </span>
-										{tags.join(" · ")}
-									</p>
-								) : null}
-							</TableCell>
-							<TableCell className="hidden whitespace-normal text-sm md:table-cell">
-								<span className="block">
-									<ExternalText
-										href={subredditUrl(post.subreddit)}
-										onClick={openSubreddit(post.subreddit)}
-										className="inline-flex min-h-6 items-center"
-									>
-										<PlatformIcon
-											platform="reddit.com"
-											size={12}
-											className="me-1 inline align-[-0.125em]"
-										/>
-										r/{post.subreddit}
-									</ExternalText>
-								</span>
-								<span className="block font-mono text-xs">
-									<ExternalText
-										href={userUrl(post.author)}
-										onClick={openAuthor(post.author)}
-										className="inline-flex min-h-6 items-center"
-									>
-										u/{post.author}
-									</ExternalText>
-								</span>
-							</TableCell>
-							<TableCell className="hidden whitespace-nowrap text-sm md:table-cell">
-								{formatDate(post.postedAt)}
-							</TableCell>
-							<TableCell className="whitespace-normal text-right font-semibold text-sm tabular-nums">
-								{formatMetric(post.score)}
-							</TableCell>
-							<TableCell className="hidden whitespace-normal text-right text-sm tabular-nums sm:table-cell">
-								{formatMetric(post.comments)}
-							</TableCell>
-						</TableRow>
-					);
-				})}
-			</TableBody>
-		</Table>
-	);
-}
+type FilterName = "topic" | "subreddit" | "sort";
 
-function PostControls({
+/** Topic chips, the subreddit and the order, then what the selection holds and when it was read. */
+function RedditFilterBar({
 	filters,
-	setFilters,
+	onChange,
+	counts,
 	subreddits,
+	selected,
+	total,
 }: {
 	filters: RedditFilters;
-	setFilters: (
-		filters: RedditFilters,
-		filter: "topic" | "subreddit" | "sort",
-	) => void;
+	onChange: (next: RedditFilters, filter: FilterName) => void;
+	counts: Record<(typeof TOPIC_FILTERS)[number], number>;
 	subreddits: readonly { name: string; count: number }[];
+	selected: readonly RedditPost[];
+	total: number;
 }) {
+	const { t, lang } = useUiText();
+	const { locale } = useI18n();
+	const range = readRange(selected);
 	return (
-		<div data-trader-controls className="grid gap-4 sm:grid-cols-2 lg:w-2/3">
-			<FilterSelect
-				label="Subreddit"
-				value={filters.subreddit}
-				options={[
-					{ value: "all", label: "All subreddits" },
-					...subreddits.map(({ name, count }) => ({
-						value: name,
-						label: `r/${name} (${count})`,
-					})),
-				]}
-				onChange={(subreddit) =>
-					setFilters({ ...filters, subreddit }, "subreddit")
-				}
-			/>
-			<FilterSelect
-				label="Sort by"
-				value={filters.sort}
-				options={[
-					{ value: "score", label: "Most upvoted" },
-					{ value: "newest", label: "Newest" },
-				]}
-				onChange={(sort) =>
-					setFilters(
-						{ ...filters, sort: sort === "newest" ? "newest" : "score" },
-						"sort",
-					)
-				}
-			/>
+		<div data-trader-controls className="feed-filters">
+			<ChipRow label={t("optionsTraders.topics")}>
+				{TOPIC_FILTERS.map((topic) => (
+					<Chip
+						key={topic}
+						pressed={filters.topic === topic}
+						count={counts[topic]}
+						onClick={() => onChange({ ...filters, topic }, "topic")}
+					>
+						{t(TOPIC_LABELS[topic])}
+					</Chip>
+				))}
+			</ChipRow>
+			<div className="feed-selects">
+				<FilterSelect
+					inline
+					label={t("optionsTraders.subreddit")}
+					lang={lang}
+					value={filters.subreddit}
+					options={[
+						{
+							value: "all",
+							label: t("optionsTraders.allSubreddits", { count: total }),
+							lang,
+						},
+						...subreddits.map(({ name, count }) => ({
+							value: name,
+							label: `r/${name} (${count})`,
+						})),
+					]}
+					onChange={(subreddit) =>
+						onChange({ ...filters, subreddit }, "subreddit")
+					}
+				/>
+				<FilterSelect
+					inline
+					label={t("optionsTraders.sort")}
+					lang={lang}
+					value={filters.sort}
+					options={[
+						{ value: "score", label: t("optionsTraders.sortUpvotes"), lang },
+						{ value: "newest", label: t("optionsTraders.sortNewest"), lang },
+					]}
+					onChange={(sort) =>
+						onChange(
+							{ ...filters, sort: sort === "newest" ? "newest" : "score" },
+							"sort",
+						)
+					}
+				/>
+			</div>
+			<p lang={lang} className="text-muted-foreground text-xs leading-relaxed">
+				{selected.length === 1
+					? t("optionsTraders.postCountOne")
+					: t("optionsTraders.postCount", { count: selected.length })}
+				{lang ? "" : " "}
+				{range
+					? t("optionsTraders.redditMetrics", {
+							range: formatRange(range.from, range.to, locale),
+						})
+					: t("optionsTraders.redditMetricsUnread")}
+				{locale === "zh" ? t("optionsTraders.summaryNote") : null}
+			</p>
 		</div>
 	);
 }
@@ -333,10 +176,10 @@ export function RedditOptionsPage({
 	const staleSince = snapshot
 		? noNewPostsSince(snapshot.freshness, postsThrough)
 		: null;
-	// Alphabetical on purpose: these are pseudonymous users, not a ranking of people.
-	const contributors = useMemo(() => redditContributors(posts), [posts]);
 	const { capture } = useAnalytics();
+	const { t, lang } = useUiText();
 	const [filters, setFilters] = useState(DEFAULT_REDDIT_FILTERS);
+	const [limit, setLimit] = useState(STEP);
 	const subreddits = useMemo(() => subredditCounts(posts), [posts]);
 	// A subreddit can leave the list when a later read has no posts from it.
 	const activeFilters = subreddits.some(
@@ -355,11 +198,9 @@ export function RedditOptionsPage({
 			),
 		[posts, activeFilters],
 	);
-	const changeFilters = (
-		next: RedditFilters,
-		filter: "topic" | "subreddit" | "sort",
-	) => {
+	const changeFilters = (next: RedditFilters, filter: FilterName) => {
 		setFilters(next);
+		setLimit(STEP);
 		capture("options_list_filtered", {
 			surface: "options_traders_reddit",
 			filter,
@@ -367,6 +208,8 @@ export function RedditOptionsPage({
 			matching_posts: selectRedditPosts(posts, next).length,
 		});
 	};
+	const shown = selected.slice(0, limit);
+	const more = Math.min(STEP, selected.length - shown.length);
 
 	return (
 		<main lang="en" className="page-shell options-traders-page">
@@ -375,8 +218,9 @@ export function RedditOptionsPage({
 				eyebrow="Who to read"
 				title="Trading posts on Reddit"
 				description="Recent Reddit posts on technicals, fundamentals and options flow, each checked against its own link. Sorted by upvotes, which measure attention, not accuracy."
+				className="options-traders-intro"
 			>
-				<div className="flex flex-wrap gap-3">
+				<div className="flex flex-wrap gap-2 sm:gap-3">
 					<AppLink to="/options-traders" className={buttonVariants()}>
 						See traders on X
 					</AppLink>
@@ -385,7 +229,7 @@ export function RedditOptionsPage({
 						variant="outline"
 					/>
 				</div>
-				<p className="max-w-[65ch] text-muted-foreground text-xs leading-relaxed">
+				<p className="text-muted-foreground text-xs leading-relaxed">
 					Listing is not an endorsement or financial advice. Option Trades is
 					part of TradingFlow, a separate product that needs its own account and
 					a free trial or paid plan.
@@ -396,68 +240,61 @@ export function RedditOptionsPage({
 
 			<section
 				id="posts"
-				aria-labelledby="posts-title"
-				className="trader-section"
+				aria-label="Posts and subreddits"
+				className="flex scroll-mt-24 flex-col gap-5"
 			>
-				<h2 id="posts-title" className="trader-section-title">
-					Posts worth checking
-				</h2>
 				{posts.length > 0 ? (
 					<>
-						<TopicTabs
-							value={activeFilters.topic}
-							counts={counts}
-							onChange={(topic) =>
-								changeFilters({ ...activeFilters, topic }, "topic")
-							}
-						/>
-						<PostControls
+						<RedditFilterBar
 							filters={activeFilters}
-							setFilters={changeFilters}
+							onChange={changeFilters}
+							counts={counts}
 							subreddits={subreddits}
+							selected={selected}
+							total={posts.length}
 						/>
-						<p className="max-w-3xl text-muted-foreground text-sm leading-relaxed">
-							{selected.length} {selected.length === 1 ? "post" : "posts"}.{" "}
-							{metricsRead(selected)
-								? `Upvotes and comments were read ${metricsRead(selected)}. They change over time.`
-								: "No upvotes or comments have been read for these posts yet."}
-						</p>
-						{selected.length === 0 && activeFilters.topic !== "all" ? (
-							<TopicEmpty
-								topic={activeFilters.topic}
-								className="trader-surface"
-							/>
-						) : (
-							<RedditPostsTable posts={selected} />
-						)}
-						<nav aria-label="Subreddits in this list">
-							<ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-								{subreddits.map(({ name, count }) => (
-									<li key={name}>
-										<ExternalText
-											href={subredditUrl(name)}
-											onClick={() =>
-												capture("options_subreddit_opened", {
-													surface: "options_traders_reddit",
-													placement: "subreddit_list",
-													subreddit: name,
-												})
-											}
+						<div className="feed-layout">
+							<div className="flex min-w-0 flex-col gap-4">
+								{selected.length === 0 ? (
+									<TopicEmpty
+										topic={activeFilters.topic}
+										className="trader-surface"
+									/>
+								) : (
+									<ol
+										aria-label="Posts"
+										className="flex min-w-0 flex-col gap-4"
+									>
+										{shown.map((post, index) => (
+											<li
+												key={post.id}
+												id={`post-${post.id}`}
+												className="min-w-0 scroll-mt-24"
+											>
+												<RedditPostCard
+													post={post}
+													position={index + 1}
+													showSummary={wantsSummaries}
+												/>
+											</li>
+										))}
+									</ol>
+								)}
+								{more > 0 ? (
+									<div data-trader-controls>
+										<ActionButton
+											lang={lang}
+											onClick={() => setLimit((current) => current + STEP)}
 										>
-											<PlatformIcon
-												platform="reddit.com"
-												size={12}
-												className="me-1 inline align-[-0.125em]"
-											/>
-											r/{name}
-										</ExternalText>{" "}
-										<span className="text-muted-foreground">
-											{count} {count === 1 ? "post" : "posts"}
-										</span>
-									</li>
-								))}
-							</ul>
-						</nav>
+											{t("optionsTraders.showMorePosts", { count: more })}
+										</ActionButton>
+									</div>
+								) : null}
+							</div>
+							<aside className="flex min-w-0 flex-col gap-4">
+								<SubredditPanel subreddits={subreddits} />
+							</aside>
+						</div>
 					</>
 				) : data.state === "ready" ? (
 					<Empty className="trader-surface">
@@ -472,32 +309,6 @@ export function RedditOptionsPage({
 					<SourceUnavailableNotice state={data.state} />
 				)}
 			</section>
-
-			{posts.length > 0 ? (
-				<section
-					id="contributors"
-					aria-labelledby="contributors-title"
-					className="trader-section"
-				>
-					<div className="flex flex-col gap-2">
-						<h2 id="contributors-title" className="trader-section-title">
-							Who wrote these posts
-						</h2>
-						<p className="max-w-3xl text-muted-foreground text-sm leading-relaxed">
-							The {contributors.length}{" "}
-							{contributors.length === 1 ? "user" : "users"} behind the posts
-							above, in alphabetical order. This is not a ranking, and inclusion
-							is not an endorsement. Reddit karma is not tracked.
-						</p>
-					</div>
-					<TraderRoster
-						profiles={contributors}
-						summaries={NO_SUMMARIES}
-						surface="options_traders_reddit"
-						placement="contributors"
-					/>
-				</section>
-			) : null}
 
 			<section
 				id="method"
@@ -518,7 +329,10 @@ export function RedditOptionsPage({
 							{
 								label: "Metrics read",
 								dateTime: null,
-								text: metricsRead(posts) ?? "Not recorded",
+								text:
+									formatMetricsChecked(
+										posts.filter((post) => post.metricsCapturedAt),
+									) ?? "Not recorded",
 							},
 						]}
 					>

@@ -7,42 +7,15 @@ import {
 
 import type { MessageKey } from "@/i18n/messages";
 
-import { ViewSwitch } from "./controls";
 import { TOPIC_FILTERS, type TopicFilter } from "./model";
 import { useUiText } from "./ui-text";
 
-const TOPIC_LABELS: Record<TopicFilter, MessageKey> = {
+export const TOPIC_LABELS: Record<TopicFilter, MessageKey> = {
 	all: "optionsTraders.topicAll",
 	technicals: "optionsTraders.topicTechnicals",
 	fundamentals: "optionsTraders.topicFundamentals",
 	options_flow: "optionsTraders.topicOptionsFlow",
 };
-
-/** All four tabs always show, each with its post count, so an empty topic says so rather than vanishing. */
-export function TopicTabs({
-	value,
-	counts,
-	onChange,
-}: {
-	value: TopicFilter;
-	counts: Record<TopicFilter, number>;
-	onChange: (topic: TopicFilter) => void;
-}) {
-	const { t, lang } = useUiText();
-	return (
-		<ViewSwitch
-			label={t("optionsTraders.topics")}
-			lang={lang}
-			value={value}
-			options={TOPIC_FILTERS.map((topic) => ({
-				value: topic,
-				label: t(TOPIC_LABELS[topic]),
-				count: counts[topic],
-			}))}
-			onChange={onChange}
-		/>
-	);
-}
 
 /** Counts per tab, from a selection that applies every other filter. */
 export function topicCounts(count: (topic: TopicFilter) => number) {
