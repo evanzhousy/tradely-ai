@@ -364,18 +364,26 @@ async function read(token: string) {
 	await toCache(memory);
 }
 
-/** One read at a time on this instance, and none while another instance holds the reading mark. */
+/**
+ * One read at a time on this instance, and none while another instance holds the reading mark. An
+ * instance removes only a mark it set itself, so one that found another's mark leaves it in place.
+ */
 function startRead(token: string, force: boolean): Promise<void> {
 	if (reading) return reading;
 	reading = (async () => {
+		const mark = crypto.randomUUID();
+		let marked = false;
 		try {
 			if (!force && (await cache.get(READING_KEY).catch(() => null))) return;
 			await cache
-				.set(READING_KEY, Date.now(), { ttl: READING_TTL_SECONDS })
+				.set(READING_KEY, mark, { ttl: READING_TTL_SECONDS })
 				.catch(() => undefined);
+			marked = true;
 			await read(token);
 		} finally {
-			await cache.delete(READING_KEY).catch(() => undefined);
+			if (marked && (await cache.get(READING_KEY).catch(() => null)) === mark) {
+				await cache.delete(READING_KEY).catch(() => undefined);
+			}
 			reading = undefined;
 		}
 	})();
