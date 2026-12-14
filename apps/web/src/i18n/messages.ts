@@ -209,7 +209,7 @@ const messages = {
 		"optionsTraders.metricsChecked": "Metrics checked {range}.",
 		"optionsTraders.metricsUnread":
 			"No views, likes or reposts have been read yet.",
-		"optionsTraders.windowOnX": "This window on X",
+		"optionsTraders.windowOnX": "Last 21 days on X",
 		"optionsTraders.windowSummary":
 			"{posts} posts from {traders} traders · {range}",
 		"optionsTraders.tradersToFollow": "Traders to follow",
@@ -647,7 +647,7 @@ const messages = {
 			"代码和交易类型由我们的收集程序归类，可能有误。",
 		"optionsTraders.metricsChecked": "浏览、点赞和转发数读取于{range}。",
 		"optionsTraders.metricsUnread": "还没有读取浏览、点赞和转发数。",
-		"optionsTraders.windowOnX": "本期 X 帖子",
+		"optionsTraders.windowOnX": "X 上最近 21 天",
 		"optionsTraders.windowSummary":
 			"{traders} 位交易者的 {posts} 条帖子 · {range}",
 		"optionsTraders.tradersToFollow": "值得关注的交易者",
