@@ -32,15 +32,15 @@ import { createRedditReader, redditSnapshot } from "./reddit-options.server";
  * the last good snapshot in this instance's memory and in Vercel's Runtime Cache, which outlives
  * cold starts and deploys. Nothing is committed to the repository and no job copies it.
  *
- * A snapshot under 15 minutes old is served as it is. Older, it is served and a read runs after the
- * response; older than 6 hours, or with none at all, a request waits up to 15 seconds for the read,
- * which goes on for the next visitor if it takes longer. A read either passes every check or
- * changes only the status, so a page shows the last good data with an honest note, or, before any
- * read has passed, an honest "unavailable".
+ * A snapshot under 15 minutes old is served as it is. Older, however old, it is still served at once
+ * and a read runs after the response, so a visitor never waits while there is any good data. Only
+ * with none at all (a cold instance and an empty Runtime Cache) does a request wait, up to 15
+ * seconds, for the read, which goes on for the next visitor if it takes longer. A read either passes
+ * every check or changes only the status, so a page shows the last good data with an honest note,
+ * or, before any read has passed, an honest "unavailable".
  */
 
 const FRESH_MS = 15 * 60_000;
-const WAIT_AFTER_MS = 6 * 3_600_000;
 const WAIT_MS = 15_000;
 const READ_TIMEOUT_MS = 60_000;
 /** After a failed read, unless Notion asks for longer. */
@@ -394,8 +394,9 @@ export async function directoryUpdated(): Promise<string | null> {
 }
 
 /**
- * The store as a page should show it. `wait` lets a page request wait for a read when the data is
- * missing or older than 6 hours; the avatar route never waits, so an image can't start a read.
+ * The store as a page should show it. `wait` lets a page request start a read when the data is older
+ * than 15 minutes, and wait for it only when there is no data at all; the avatar route never waits,
+ * so an image can't start a read.
  */
 export async function loadStore({
 	wait,
@@ -412,7 +413,7 @@ export async function loadStore({
 	const age = Date.now() - time(record.data?.readAt);
 	const retryLater = Date.now() < time(record.attempt?.retryAt);
 	if (wait && age >= FRESH_MS && !retryLater) {
-		const blocking = age >= WAIT_AFTER_MS;
+		const blocking = !record.data;
 		const pending = startRead(token, blocking);
 		if (blocking) {
 			const finished = await Promise.race([
