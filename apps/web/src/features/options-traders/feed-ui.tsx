@@ -15,9 +15,15 @@ export function formatDay(value: string, locale: Locale): string {
 	return `${date.getUTCFullYear()}年${date.getUTCMonth() + 1}月${date.getUTCDate()}日`;
 }
 
-/** A UTC time in the reader's language: "Dec 14, 2026, 3:05 PM UTC", or 2026年12月14日 15:05 UTC. */
+/**
+ * A UTC time in the reader's language: "Dec 14, 2026, 3:05 PM UTC", or 2026年12月14日 15:05 UTC. A
+ * date-only value ("2026-12-11") stays a day, as formatRecordedTime keeps it.
+ */
 export function formatMoment(value: string, locale: Locale): string {
 	if (locale !== "zh") return formatRecordedTime(value);
+	if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+		return formatDay(`${value}T00:00:00Z`, locale);
+	}
 	const date = new Date(value);
 	const pad = (part: number) => String(part).padStart(2, "0");
 	return `${formatDay(value, locale)} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())} UTC`;

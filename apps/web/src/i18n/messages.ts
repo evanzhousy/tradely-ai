@@ -211,6 +211,7 @@ const messages = {
 		"optionsTraders.refreshDelayed": "Refresh delayed.",
 		"optionsTraders.showingLastRead": "Showing the last data read.",
 		"optionsTraders.lastAttempt": "Last attempt: {time}.",
+		"optionsTraders.notRecorded": "Not recorded",
 		"optionsTraders.metricsUnread":
 			"No views, likes or reposts have been read yet.",
 		"optionsTraders.windowOnX": "Last 21 days on X",
@@ -656,6 +657,7 @@ const messages = {
 		"optionsTraders.refreshDelayed": "刷新延迟。",
 		"optionsTraders.showingLastRead": "显示的是上次读取的数据。",
 		"optionsTraders.lastAttempt": "上次尝试：{time}。",
+		"optionsTraders.notRecorded": "未记录",
 		"optionsTraders.metricsUnread": "还没有读取浏览、点赞和转发数。",
 		"optionsTraders.windowOnX": "X 上最近 21 天",
 		"optionsTraders.windowSummary":

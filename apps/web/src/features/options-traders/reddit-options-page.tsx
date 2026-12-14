@@ -14,7 +14,7 @@ import { PageIntro } from "@/components/page-intro";
 import { useI18n } from "@/i18n/provider";
 import { ActionButton, FilterSelect } from "./controls";
 import { Chip, ChipRow, formatRange, NoScriptNote } from "./feed-ui";
-import { formatMetricsChecked, type PageData, TOPIC_FILTERS } from "./model";
+import { type PageData, TOPIC_FILTERS } from "./model";
 import { RedditPostCard, SubredditPanel } from "./reddit-feed";
 import {
 	DEFAULT_REDDIT_FILTERS,
@@ -31,7 +31,6 @@ import {
 	noNewPostsSince,
 	OpenOptionTrades,
 	RemovalContact,
-	recordedDate,
 	SourceUnavailableNotice,
 } from "./snapshot-ui";
 import { TOPIC_LABELS, TopicEmpty, topicCounts } from "./topic-tabs";
@@ -357,17 +356,11 @@ export function RedditOptionsPage({
 						freshness={snapshot.freshness}
 						dates={[
 							...(snapshot.freshness.dataSyncedAt
-								? [recordedDate("Last read", snapshot.freshness.dataSyncedAt)]
+								? [{ label: "Last read", at: snapshot.freshness.dataSyncedAt }]
 								: []),
-							recordedDate("Posts through", postsThrough),
-							{
-								label: "Metrics read",
-								dateTime: null,
-								text:
-									formatMetricsChecked(
-										posts.filter((post) => post.metricsCapturedAt),
-									) ?? "Not recorded",
-							},
+							{ label: "Posts through", at: postsThrough },
+							// The days the listed posts' metrics were read; posts without a reading are left out.
+							{ label: "Metrics read", range: readRange(posts) },
 						]}
 					>
 						These dates describe every listed post, whichever filters are on.

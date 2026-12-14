@@ -18,7 +18,6 @@ import {
 	FreshnessPanel,
 	OpenOptionTrades,
 	RemovalContact,
-	recordedDate,
 	SourceUnavailableNotice,
 } from "./snapshot-ui";
 import { TraderRail } from "./trader-rail";
@@ -38,22 +37,12 @@ function Freshness({ page }: { page: XPage }) {
 			freshness={freshness}
 			dates={[
 				...(freshness.dataSyncedAt
-					? [recordedDate("Last read", freshness.dataSyncedAt)]
+					? [{ label: "Last read", at: freshness.dataSyncedAt }]
 					: []),
-				recordedDate("Posts through", page.postsThrough),
-				{
-					label: "Metrics checked",
-					dateTime: null,
-					text: page.metricsChecked
-						? formatRange(
-								page.metricsChecked.from,
-								page.metricsChecked.to,
-								"en",
-							)
-						: "Not recorded",
-				},
+				{ label: "Posts through", at: page.postsThrough },
+				{ label: "Metrics checked", range: page.metricsChecked },
 				...(freshness.sourceUpdatedAt
-					? [recordedDate("Source updated", freshness.sourceUpdatedAt)]
+					? [{ label: "Source updated", at: freshness.sourceUpdatedAt }]
 					: []),
 			]}
 		>

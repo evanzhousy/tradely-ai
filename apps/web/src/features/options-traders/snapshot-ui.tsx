@@ -10,8 +10,8 @@ import type { ReactNode } from "react";
 
 import { useAnalytics } from "@/analytics/context";
 import { useI18n } from "@/i18n/provider";
-import { formatDay, formatMoment } from "./feed-ui";
-import { formatRecordedTime, type SnapshotFreshness } from "./model";
+import { formatDay, formatMoment, formatRange } from "./feed-ui";
+import type { SnapshotFreshness } from "./model";
 import { useUiText } from "./ui-text";
 
 /** After this long without a newer post, a page says the source has stopped adding them. */
@@ -76,16 +76,13 @@ export function SourceUnavailableNotice({
 	);
 }
 
-type FreshnessDate = { label: string; dateTime: string | null; text: string };
-
-export const recordedDate = (
-	label: string,
-	dateTime: string | null,
-): FreshnessDate => ({
-	label,
-	dateTime,
-	text: formatRecordedTime(dateTime),
-});
+/**
+ * One date in the freshness panel, formatted in the page's language when it renders: a moment, or a
+ * range of days; null when none was recorded.
+ */
+export type FreshnessDate =
+	| { label: string; at: string | null }
+	| { label: string; range: { from: string; to: string } | null };
 
 export const isDelayed = ({ status }: SnapshotFreshness) =>
 	status === "failed" || status === "partial";
@@ -109,11 +106,23 @@ export function FreshnessPanel({
 				aria-label="Data freshness"
 				className="flex flex-wrap gap-x-10 gap-y-4"
 			>
-				{dates.map(({ label, dateTime, text }) => (
-					<div key={label} className="min-w-0">
-						<dt className="font-mono text-muted-foreground text-xs">{label}</dt>
-						<dd className="mt-1 font-medium text-sm">
-							{dateTime ? <time dateTime={dateTime}>{text}</time> : text}
+				{dates.map((date) => (
+					<div key={date.label} className="min-w-0">
+						<dt className="font-mono text-muted-foreground text-xs">
+							{date.label}
+						</dt>
+						<dd lang={lang} className="mt-1 font-medium text-sm">
+							{"range" in date ? (
+								date.range ? (
+									formatRange(date.range.from, date.range.to, locale)
+								) : (
+									t("optionsTraders.notRecorded")
+								)
+							) : date.at ? (
+								<time dateTime={date.at}>{formatMoment(date.at, locale)}</time>
+							) : (
+								t("optionsTraders.notRecorded")
+							)}
 						</dd>
 					</div>
 				))}
