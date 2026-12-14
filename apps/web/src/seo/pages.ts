@@ -375,14 +375,20 @@ export function llmsTxt(): string {
 		pages.filter((page) => test(page.path));
 	const start = section((path) => path === "/" || path.startsWith("/courses/"));
 	const directory = section((path) => path === "/options-traders");
+	const traderList = section((path) => path === "/options-traders/traders");
 	const guidePages = section((path) => path.startsWith("/guides"));
 	const lessons = section((path) => path.startsWith("/learn/"));
 	const blog = section((path) => path.startsWith("/blog"));
 	const other = pages.filter(
 		(page) =>
-			![...start, ...directory, ...guidePages, ...lessons, ...blog].includes(
-				page,
-			),
+			![
+				...start,
+				...directory,
+				...traderList,
+				...guidePages,
+				...lessons,
+				...blog,
+			].includes(page),
 	);
 	return [
 		"# Tradely",
@@ -397,6 +403,12 @@ export function llmsTxt(): string {
 			llmsLink(
 				page,
 				" Recent public X posts on technicals, fundamentals and options flow, sorted by views; views measure attention, not trading returns, and listing is not an endorsement.",
+			),
+		),
+		...traderList.map((page) =>
+			llmsLink(
+				page,
+				" Counted from the same posts; listing is not an endorsement.",
 			),
 		),
 		"",
