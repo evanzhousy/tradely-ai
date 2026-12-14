@@ -87,7 +87,7 @@ export function XPostCard({
 						href={traderUrl(author)}
 						target="_blank"
 						rel="noopener noreferrer"
-						className="trader-link block truncate font-semibold leading-tight"
+						className="trader-link relative block truncate font-semibold leading-tight"
 						onClick={() =>
 							capture("options_profile_opened", {
 								surface: "options_traders",

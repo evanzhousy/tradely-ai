@@ -1354,4 +1354,9 @@
 		align-items: center;
 		min-height: 24px;
 	}
+	/* A name cut to one line stays a block: as inline-flex it ignores its card's width and runs past it. */
+	.trader-link.truncate {
+		display: block;
+		line-height: 24px;
+	}
 }
