@@ -36,7 +36,7 @@ Paths below are relative to `apps/web/src`.
 | Event | Trigger and interpretation | Implementation |
 | --- | --- | --- |
 | `analytics_consent_updated` | Explicit grant, once per provider in the current consent window; only `status=granted`. | `analytics/provider.tsx` |
-| `page_viewed` | Current page after consent, then each pathname change. Query-only or language-only changes do not duplicate the visit. Auth entry uses `route_name=auth_sign_in`. | `analytics/route-analytics.tsx` |
+| `page_viewed` | Current page after consent, then each pathname change. Query-only or language-only changes do not duplicate the visit. Auth entry uses `route_name=auth_sign_in`. The options-traders pages use `options_traders` (X posts, `/options-traders`), `options_traders_reddit` (`/options-traders/reddit`) and `options_traders_list` (the trader page, `/options-traders/traders`); their content is English, so their `locale` is always `en`, as for guides. | `analytics/route-analytics.tsx` |
 | `locale_changed` | Language selection changes; previous/new locale only. | `components/locale-switcher.tsx` |
 | `auth_sign_in_opened` | Click sign-in from a registered entry surface; records intent only. | `components/auth-controls.tsx` and other sign-in links |
 | `auth_sign_in_completed` | A Tradely-started email-OTP or Google sign-in reaches an identified Neon session. Failed/stale pending markers are cleared and expire. | `analytics/auth-sign-in.ts`, `analytics/auth-identity.tsx`, `routes/auth.sign-in.tsx` |

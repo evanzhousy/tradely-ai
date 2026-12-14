@@ -68,6 +68,7 @@ export type AnalyticsRouteName =
 	| "guide"
 	| "options_traders"
 	| "options_traders_reddit"
+	| "options_traders_list"
 	| "home"
 	| "course"
 	| "lesson"
@@ -596,6 +597,7 @@ export function analyticsRouteName(pathname: string): AnalyticsRouteName {
 	if (pathname === "/") return "home";
 	if (pathname === "/options-traders") return "options_traders";
 	if (pathname === "/options-traders/reddit") return "options_traders_reddit";
+	if (pathname === "/options-traders/traders") return "options_traders_list";
 	if (pathname === "/courses/tradingflow-foundations") return "course";
 	if (pathname.startsWith("/learn/")) return "lesson";
 	if (pathname === "/pricing") return "pricing";
