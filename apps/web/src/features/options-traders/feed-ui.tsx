@@ -3,8 +3,9 @@ import type { ReactNode } from "react";
 
 import { AppLink } from "@/components/app-link";
 import type { Locale, MessageKey } from "@/i18n/messages";
+import { useI18n } from "@/i18n/provider";
 import type { TradeKind } from "./feed-model";
-import { formatDate, formatDateRange } from "./model";
+import { formatDate, formatDateRange, formatRecordedTime } from "./model";
 import { useUiText } from "./ui-text";
 
 /** A UTC day in the reader's language: "Dec 11, 2026", or 2026年12月11日, built as formatRange is. */
@@ -12,6 +13,20 @@ export function formatDay(value: string, locale: Locale): string {
 	if (locale !== "zh") return formatDate(value);
 	const date = new Date(value);
 	return `${date.getUTCFullYear()}年${date.getUTCMonth() + 1}月${date.getUTCDate()}日`;
+}
+
+/** A UTC time in the reader's language: "Dec 14, 2026, 3:05 PM UTC", or 2026年12月14日 15:05 UTC. */
+export function formatMoment(value: string, locale: Locale): string {
+	if (locale !== "zh") return formatRecordedTime(value);
+	const date = new Date(value);
+	const pad = (part: number) => String(part).padStart(2, "0");
+	return `${formatDay(value, locale)} ${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())} UTC`;
+}
+
+/** A post's day in the reader's language, for the dates on cards and embeds. */
+export function useFormatDay() {
+	const { locale } = useI18n();
+	return (value: string) => formatDay(value, locale);
 }
 
 /**

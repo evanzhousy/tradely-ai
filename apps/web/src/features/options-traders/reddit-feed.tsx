@@ -3,8 +3,8 @@ import type { ReactNode } from "react";
 
 import { useAnalytics } from "@/analytics/context";
 import { PlatformIcon } from "./brand-icons";
-import { FeedPanel } from "./feed-ui";
-import { formatDate, formatMetric } from "./model";
+import { FeedPanel, useFormatDay } from "./feed-ui";
+import { formatMetric } from "./model";
 import type { RedditPost } from "./reddit-model";
 import { TOPIC_LABELS } from "./topic-tabs";
 import { useUiText } from "./ui-text";
@@ -71,6 +71,7 @@ export function RedditPostCard({
 }) {
 	const { capture } = useAnalytics();
 	const { t, lang } = useUiText();
+	const formatDay = useFormatDay();
 	const tags = postTags(post);
 	const openPost = () =>
 		capture("options_post_opened", {
@@ -112,7 +113,9 @@ export function RedditPostCard({
 						u/{post.author}
 					</RedditLink>
 					{" · "}
-					<time dateTime={post.postedAt}>{formatDate(post.postedAt)}</time>
+					<time lang={lang} dateTime={post.postedAt}>
+						{formatDay(post.postedAt)}
+					</time>
 				</p>
 				{post.topic ? (
 					<span lang={lang} className="feed-tag shrink-0">

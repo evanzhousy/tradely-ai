@@ -8,8 +8,8 @@ import {
 	postUrl,
 	traderUrl,
 } from "./feed-model";
-import { KIND_TEXT } from "./feed-ui";
-import { formatDate, formatMetric } from "./model";
+import { KIND_TEXT, useFormatDay } from "./feed-ui";
+import { formatMetric } from "./model";
 import { TraderAvatar } from "./trader-avatar";
 import { useUiText } from "./ui-text";
 
@@ -78,6 +78,7 @@ export function XPostCard({
 }) {
 	const { capture } = useAnalytics();
 	const { t, lang } = useUiText();
+	const formatDay = useFormatDay();
 	return (
 		<article className="trader-surface feed-card">
 			<div className="flex min-w-0 items-center gap-3">
@@ -105,7 +106,9 @@ export function XPostCard({
 					</a>
 					<p className="truncate font-mono text-muted-foreground text-xs">
 						@{author.handle} ·{" "}
-						<time dateTime={post.postedAt}>{formatDate(post.postedAt)}</time>
+						<time lang={lang} dateTime={post.postedAt}>
+							{formatDay(post.postedAt)}
+						</time>
 					</p>
 				</div>
 			</div>
@@ -143,7 +146,7 @@ export function XPostCard({
 						(
 						{t("optionsTraders.postBy", {
 							handle: author.handle,
-							date: formatDate(post.postedAt),
+							date: formatDay(post.postedAt),
 						})}
 						)
 					</span>

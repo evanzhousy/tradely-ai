@@ -208,6 +208,9 @@ const messages = {
 			"Tickers and kinds of trade are filed by our collection and can be wrong.",
 		"optionsTraders.metricsChecked": "Metrics checked {range}.",
 		"optionsTraders.noNewPostsSince": "No new posts since {date}.",
+		"optionsTraders.refreshDelayed": "Refresh delayed.",
+		"optionsTraders.showingLastRead": "Showing the last data read.",
+		"optionsTraders.lastAttempt": "Last attempt: {time}.",
 		"optionsTraders.metricsUnread":
 			"No views, likes or reposts have been read yet.",
 		"optionsTraders.windowOnX": "Last 21 days on X",
@@ -650,6 +653,9 @@ const messages = {
 			"代码和交易类型由我们的收集程序归类，可能有误。",
 		"optionsTraders.metricsChecked": "浏览、点赞和转发数读取于{range}。",
 		"optionsTraders.noNewPostsSince": "{date}之后没有新帖子。",
+		"optionsTraders.refreshDelayed": "刷新延迟。",
+		"optionsTraders.showingLastRead": "显示的是上次读取的数据。",
+		"optionsTraders.lastAttempt": "上次尝试：{time}。",
 		"optionsTraders.metricsUnread": "还没有读取浏览、点赞和转发数。",
 		"optionsTraders.windowOnX": "X 上最近 21 天",
 		"optionsTraders.windowSummary":

@@ -15,7 +15,8 @@ import type { Tweet } from "react-tweet/api";
 import { useAnalytics } from "@/analytics/context";
 
 import type { EmbedTweet, FeedPost, FeedTrader } from "./feed-model";
-import { formatDate } from "./model";
+import { useFormatDay } from "./feed-ui";
+import { useUiText } from "./ui-text";
 import { PostMetrics } from "./x-post-card";
 
 // The post comes from X's own data, read on Tradely's server, so the browser never asks X or a
@@ -118,7 +119,8 @@ export function XPostEmbed({
 // react-tweet's own date line formats in the reader's time zone, which the server can't match on
 // hydration; this one uses Tradely's UTC date, keeping X's info link.
 function PostedOn({ tweet }: { tweet: ReturnType<typeof enrichTweet> }) {
-	const date = formatDate(tweet.created_at);
+	const { lang } = useUiText();
+	const date = useFormatDay()(tweet.created_at);
 	return (
 		<div className="text-(length:--tweet-info-font-size) mt-0.5 flex items-center overflow-hidden text-ellipsis whitespace-nowrap text-(--tweet-font-color-secondary) leading-(--tweet-info-line-height)">
 			<a
@@ -126,6 +128,7 @@ function PostedOn({ tweet }: { tweet: ReturnType<typeof enrichTweet> }) {
 				target="_blank"
 				rel="noopener noreferrer"
 				aria-label={date}
+				lang={lang}
 				className="text-inherit no-underline hover:underline"
 			>
 				<time dateTime={new Date(tweet.created_at).toISOString()}>{date}</time>

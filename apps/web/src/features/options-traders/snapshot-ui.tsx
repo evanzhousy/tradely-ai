@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 
 import { useAnalytics } from "@/analytics/context";
 import { useI18n } from "@/i18n/provider";
-import { formatDay } from "./feed-ui";
+import { formatDay, formatMoment } from "./feed-ui";
 import { formatRecordedTime, type SnapshotFreshness } from "./model";
 import { useUiText } from "./ui-text";
 
@@ -99,6 +99,10 @@ export function FreshnessPanel({
 	dates: readonly FreshnessDate[];
 	children: ReactNode;
 }) {
+	const { t, lang } = useUiText();
+	const { locale } = useI18n();
+	// Chinese sentences follow one another without a space.
+	const space = lang ? "" : " ";
 	return (
 		<div className="flex flex-col gap-2">
 			<dl
@@ -115,18 +119,15 @@ export function FreshnessPanel({
 				))}
 			</dl>
 			{isDelayed(freshness) ? (
-				<p role="status" className="text-sm">
-					<strong>Refresh delayed.</strong> Showing the last data read.
-					{freshness.lastAttemptedAt ? (
-						<>
-							{" "}
-							Last attempt:{" "}
-							<time dateTime={freshness.lastAttemptedAt}>
-								{formatRecordedTime(freshness.lastAttemptedAt)}
-							</time>
-							.
-						</>
-					) : null}
+				<p role="status" lang={lang} className="text-sm">
+					<strong>{t("optionsTraders.refreshDelayed")}</strong>
+					{space}
+					{t("optionsTraders.showingLastRead")}
+					{freshness.lastAttemptedAt
+						? `${space}${t("optionsTraders.lastAttempt", {
+								time: formatMoment(freshness.lastAttemptedAt, locale),
+							})}`
+						: null}
 				</p>
 			) : null}
 			<p className="text-muted-foreground text-xs leading-relaxed">
