@@ -4,20 +4,19 @@ import { type ComponentProps, type MouseEvent, useMemo } from "react";
 import {
 	enrichTweet,
 	QuotedTweet,
-	TweetActions,
 	TweetBody,
 	TweetContainer,
 	TweetHeader,
 	TweetInReplyTo,
 	TweetMedia,
-	TweetReplies,
 } from "react-tweet";
 import type { Tweet } from "react-tweet/api";
 
 import { useAnalytics } from "@/analytics/context";
 
-import type { FeedPost, FeedTrader } from "./feed-model";
+import type { EmbedTweet, FeedPost, FeedTrader } from "./feed-model";
 import { formatDate } from "./model";
+import { PostMetrics } from "./x-post-card";
 
 // The post comes from X's own data, read on Tradely's server, so the browser never asks X or a
 // third party for it: only its images load from X's image servers.
@@ -30,11 +29,12 @@ export function XPostEmbed({
 }: {
 	post: FeedPost;
 	author: FeedTrader;
-	tweet: Tweet;
+	tweet: EmbedTweet;
 	position: number;
 }) {
 	const { capture } = useAnalytics();
-	const enriched = useMemo(() => enrichTweet(tweet), [tweet]);
+	// enrichTweet only adds links and entities; it reads none of the counts this data leaves out.
+	const enriched = useMemo(() => enrichTweet(tweet as Tweet), [tweet]);
 	// The author's picture comes through Tradely's avatar route, or is a blank circle when there is
 	// none, so the author's own picture never loads from X. Quoted authors keep X's.
 	const components = useMemo(
@@ -106,8 +106,10 @@ export function XPostEmbed({
 					<QuotedTweet tweet={enriched.quoted_tweet} components={components} />
 				) : null}
 				<PostedOn tweet={enriched} />
-				<TweetActions tweet={enriched} />
-				<TweetReplies tweet={enriched} />
+				{/* In place of X's likes and replies: the collector's numbers, with when it read them. */}
+				<div className="mt-1 pt-2 [border-top:var(--tweet-border)]">
+					<PostMetrics post={post} />
+				</div>
 			</TweetContainer>
 		</div>
 	);

@@ -238,6 +238,7 @@ const messages = {
 		"optionsTraders.openOnX": "Open on X",
 		"optionsTraders.postBy": "post by @{handle}, {date}",
 		"optionsTraders.filedUnder": "Filed under:",
+		"optionsTraders.checkedOn": "checked {date}",
 		"optionsTraders.redditPostMetrics":
 			"{upvotes} upvotes · {comments} comments",
 		"optionsTraders.openOnReddit": "Open on Reddit",
@@ -667,6 +668,7 @@ const messages = {
 		"optionsTraders.openOnX": "在 X 上打开",
 		"optionsTraders.postBy": "@{handle} 的帖子，{date}",
 		"optionsTraders.filedUnder": "归类为：",
+		"optionsTraders.checkedOn": "读取于{date}",
 		"optionsTraders.redditPostMetrics": "{upvotes} 个赞同 · {comments} 条评论",
 		"optionsTraders.openOnReddit": "在 Reddit 上打开",
 		"optionsTraders.opensOnReddit": "（在 Reddit 上打开）",

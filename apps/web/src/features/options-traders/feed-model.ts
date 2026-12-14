@@ -1,4 +1,4 @@
-import type { Tweet } from "react-tweet/api";
+import type { QuotedTweet, Tweet } from "react-tweet/api";
 
 import type { Locale } from "@/i18n/messages";
 import type {
@@ -42,7 +42,52 @@ export type FeedPost = {
 	views: number | null;
 	likes: number | null;
 	reposts: number | null;
+	/** When the collector read those numbers. */
+	metricsAt: string | null;
 };
+
+/**
+ * X's data for an embed without X's own counts, so the only numbers on the page are the
+ * collector's, each with the date it read them. No react-tweet part Tradely draws reads these.
+ */
+export type EmbedTweet = Omit<
+	Tweet,
+	| "favorite_count"
+	| "conversation_count"
+	| "news_action_type"
+	| "parent"
+	| "quoted_tweet"
+> & {
+	quoted_tweet?: Omit<
+		QuotedTweet,
+		"reply_count" | "retweet_count" | "favorite_count"
+	>;
+};
+
+/** X also sends an edited post's counts from before the edit, outside react-tweet's types. */
+type WithEditCounts<T> = T & { previous_counts?: unknown };
+
+export function withoutCounts(tweet: Tweet): EmbedTweet {
+	const {
+		favorite_count: _likes,
+		conversation_count: _replies,
+		news_action_type: _action,
+		previous_counts: _edited,
+		// The post a reply answers: no part shown reads it, and it carries that post's counts.
+		parent: _parent,
+		quoted_tweet,
+		...rest
+	} = tweet as WithEditCounts<Tweet>;
+	if (!quoted_tweet) return rest;
+	const {
+		reply_count: _quotedReplies,
+		retweet_count: _quotedReposts,
+		favorite_count: _quotedLikes,
+		previous_counts: _quotedEdited,
+		...quoted
+	} = quoted_tweet as WithEditCounts<QuotedTweet>;
+	return { ...rest, quoted_tweet: quoted };
+}
 
 /** Every X author with a visible post in the window, for the search and each card's byline. */
 export type FeedTrader = {
@@ -64,8 +109,8 @@ export type XPage = {
 	/** Most viewed first. */
 	posts: FeedPost[];
 	traders: FeedTrader[];
-	/** X's own data for the most-viewed posts, keyed by post id. */
-	embeds: Record<string, Tweet>;
+	/** X's own data for the most-viewed posts, keyed by post id, without X's counts. */
+	embeds: Record<string, EmbedTweet>;
 };
 
 /**
@@ -128,6 +173,7 @@ export function toXPage(snapshot: LiveSnapshot): XPage {
 			views: post.views,
 			likes: post.likes,
 			reposts: post.reposts,
+			metricsAt: post.metricsCapturedAt,
 		}))
 		.sort(byViews);
 	const readings = snapshot.posts.flatMap((post) =>
@@ -147,7 +193,12 @@ export function toXPage(snapshot: LiveSnapshot): XPage {
 				: null,
 		posts,
 		traders,
-		embeds: snapshot.embeds ?? {},
+		embeds: Object.fromEntries(
+			Object.entries(snapshot.embeds ?? {}).map(([id, tweet]) => [
+				id,
+				withoutCounts(tweet),
+			]),
+		),
 	};
 }
 
