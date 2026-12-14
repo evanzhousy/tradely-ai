@@ -1451,8 +1451,11 @@
 	}
 }
 @media (pointer: coarse) {
-	/* The reused post card's links and the text links reach 44px without moving the lines around them. */
-	.trader-list-page .trader-link {
+	/* The post cards' links and the kind meaning's lesson link reach 44px without moving the lines
+	   around them. The disclaimer's links sit on lines next to each other, so they keep 24px there:
+	   grown, one would cover the other. */
+	.trader-list-page .trader-card .trader-link,
+	.trader-list-page .feed-filters .trader-link {
 		min-height: 44px;
 		padding-block: 12px;
 		margin-block: -12px;
