@@ -21,7 +21,7 @@ import {
 	type PostWithAuthor,
 } from "./model";
 import { TraderAvatar } from "./trader-avatar";
-import { savedXEmbed, XPostEmbed } from "./x-embed";
+import { XPostEmbed } from "./x-embed";
 
 const textLanguage = (language: string) =>
 	language === "other" ? undefined : language;
@@ -33,9 +33,9 @@ const postTags = (post: PostWithAuthor) => [
 ];
 
 /**
- * Each post as an X-style embed drawn from data the weekly sync saved, or as Tradely's saved card
- * when there is none, as for a post the live feed added since. X's own embed is not used: it would
- * add X's script and cookies to this page.
+ * Each post as an X-style embed drawn from X's data, read on Tradely's server for the most-viewed
+ * posts, or as Tradely's own card when there is none. X's own embed is not used: it would add X's
+ * script and cookies to this page.
  */
 export function FeaturedPosts({
 	posts,
@@ -48,7 +48,7 @@ export function FeaturedPosts({
 	return (
 		<ul className="grid items-start gap-4 md:grid-cols-2">
 			{posts.map((post, index) => {
-				const tweet = embeds?.[post.id] ?? savedXEmbed(post.id);
+				const tweet = embeds?.[post.id];
 				if (tweet) {
 					return (
 						<li key={post.id} className="min-w-0">

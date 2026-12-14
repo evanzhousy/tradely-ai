@@ -383,6 +383,17 @@ export type StoreState =
 	| { kind: "ready"; data: StoreData; attempt: Attempt | null };
 
 /**
+ * The day Tradely Posts last changed, for the sitemap: when the collector last wrote a row in the
+ * stored read. Never starts a read.
+ */
+export async function directoryUpdated(): Promise<string | null> {
+	const state = await loadStore({ wait: false });
+	if (state.kind !== "ready") return null;
+	const { freshness, digestWindow } = state.data.x;
+	return (freshness.sourceUpdatedAt ?? digestWindow.to).slice(0, 10);
+}
+
+/**
  * The store as a page should show it. `wait` lets a page request wait for a read when the data is
  * missing or older than 6 hours; the avatar route never waits, so an image can't start a read.
  */

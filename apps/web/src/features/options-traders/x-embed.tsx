@@ -16,17 +16,10 @@ import type { Tweet } from "react-tweet/api";
 
 import { useAnalytics } from "@/analytics/context";
 
-import savedEmbeds from "./data/x-embeds.json";
 import { formatDate, type PostWithAuthor } from "./model";
 
-// Saved by the weekly sync from X's own data, so the browser never asks X or a third party for
-// the post: only its images load from X's image servers.
-const embeds = (savedEmbeds as unknown as { tweets: Record<string, Tweet> })
-	.tweets;
-
-export function savedXEmbed(id: string): Tweet | undefined {
-	return embeds[id];
-}
+// The post comes from X's own data, read on Tradely's server, so the browser never asks X or a
+// third party for it: only its images load from X's image servers.
 
 export function XPostEmbed({
 	post,

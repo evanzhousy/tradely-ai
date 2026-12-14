@@ -5,14 +5,14 @@ export const Route = createFileRoute("/sitemap.xml")({
 	server: {
 		handlers: {
 			GET: async () => {
-				// Loaded here, on the server only: the directory's date is its last weekly sync.
-				const { freshness } = await import(
-					"@/features/options-traders/data/posts.json"
+				// Loaded here, on the server only: the directory's date is the last time Tradely Posts
+				// changed, from the stored read; with nothing stored the page keeps its own date.
+				const { directoryUpdated } = await import(
+					"@/server/options-traders-store.server"
 				);
+				const updated = await directoryUpdated();
 				return new Response(
-					sitemapXml({
-						"/options-traders": freshness.dataSyncedAt.slice(0, 10),
-					}),
+					sitemapXml(updated ? { "/options-traders": updated } : {}),
 					{ headers: { "Content-Type": "application/xml; charset=utf-8" } },
 				);
 			},
