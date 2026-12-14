@@ -1,7 +1,6 @@
 import { ArrowUpRightIcon } from "lucide-react";
 
 import { useAnalytics } from "@/analytics/context";
-import { useI18n } from "@/i18n/provider";
 import { PlatformIcon } from "./brand-icons";
 import {
 	type FeedPost,
@@ -9,7 +8,7 @@ import {
 	postUrl,
 	traderUrl,
 } from "./feed-model";
-import { formatRange, KIND_TEXT } from "./feed-ui";
+import { KIND_TEXT } from "./feed-ui";
 import { formatDate, formatMetric } from "./model";
 import { TraderAvatar } from "./trader-avatar";
 import { useUiText } from "./ui-text";
@@ -21,10 +20,12 @@ const textLanguage = (language: string) =>
 const count = (value: number | null) =>
 	value === null ? "–" : formatMetric(value);
 
-/** The collector's numbers for a post, the only counts the page shows, with the day it read them. */
+/**
+ * The collector's numbers for a post, the only counts the page shows; the filter bar's one line
+ * says when they were read.
+ */
 export function PostMetrics({ post }: { post: FeedPost }) {
 	const { t, lang } = useUiText();
-	const { locale } = useI18n();
 	return (
 		<p
 			lang={lang}
@@ -35,11 +36,6 @@ export function PostMetrics({ post }: { post: FeedPost }) {
 				likes: count(post.likes),
 				reposts: count(post.reposts),
 			})}
-			{post.metricsAt
-				? ` · ${t("optionsTraders.checkedOn", {
-						date: formatRange(post.metricsAt, post.metricsAt, locale),
-					})}`
-				: null}
 		</p>
 	);
 }
@@ -102,7 +98,10 @@ export function XPostCard({
 						}
 					>
 						{author.name}
-						<span className="sr-only"> (opens X profile)</span>
+						<span lang={lang} className="sr-only">
+							{" "}
+							{t("optionsTraders.opensXProfile")}
+						</span>
 					</a>
 					<p className="truncate font-mono text-muted-foreground text-xs">
 						@{author.handle} ·{" "}

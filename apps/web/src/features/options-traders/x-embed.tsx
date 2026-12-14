@@ -106,7 +106,7 @@ export function XPostEmbed({
 					<QuotedTweet tweet={enriched.quoted_tweet} components={components} />
 				) : null}
 				<PostedOn tweet={enriched} />
-				{/* In place of X's likes and replies: the collector's numbers, with when it read them. */}
+				{/* In place of X's likes and replies: the collector's numbers, as on every card. */}
 				<div className="mt-1 pt-2 [border-top:var(--tweet-border)]">
 					<PostMetrics post={post} />
 				</div>

@@ -83,7 +83,10 @@ function TraderRow({
 				{t("optionsTraders.follow")}
 				<ArrowUpRightIcon aria-hidden="true" size={14} />
 			</span>
-			<span className="sr-only"> (opens X profile)</span>
+			<span lang={lang} className="sr-only">
+				{" "}
+				{t("optionsTraders.opensXProfile")}
+			</span>
 		</a>
 	);
 }

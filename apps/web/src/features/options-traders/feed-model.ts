@@ -42,8 +42,6 @@ export type FeedPost = {
 	views: number | null;
 	likes: number | null;
 	reposts: number | null;
-	/** When the collector read those numbers. */
-	metricsAt: string | null;
 };
 
 /**
@@ -128,13 +126,15 @@ export const traderUrl = (trader: Pick<FeedTrader, "handle">) =>
 export const PREVIEW_LENGTH = 500;
 /** X shows a post's media, not the t.co links that stand for it at the end of the text. */
 const TRAILING_LINKS = /(?:\s*https:\/\/t\.co\/\w+)+\s*$/u;
-const graphemes = new Intl.Segmenter("en", { granularity: "grapheme" });
+// Made on first use: only the server cuts previews, and a browser without Segmenter still loads.
+let graphemes: Intl.Segmenter | undefined;
 
 export function previewText(text: string): string {
 	const trimmed = text.replace(TRAILING_LINKS, "") || text;
 	if (trimmed.length <= PREVIEW_LENGTH) return trimmed;
 	let preview = "";
 	let count = 0;
+	graphemes ??= new Intl.Segmenter("en", { granularity: "grapheme" });
 	for (const { segment } of graphemes.segment(trimmed)) {
 		if (count === PREVIEW_LENGTH) return `${preview.trimEnd()}…`;
 		preview += segment;
@@ -173,7 +173,6 @@ export function toXPage(snapshot: LiveSnapshot): XPage {
 			views: post.views,
 			likes: post.likes,
 			reposts: post.reposts,
-			metricsAt: post.metricsCapturedAt,
 		}))
 		.sort(byViews);
 	const readings = snapshot.posts.flatMap((post) =>

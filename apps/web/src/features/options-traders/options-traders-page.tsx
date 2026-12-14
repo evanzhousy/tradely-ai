@@ -131,7 +131,7 @@ function TickerPanel({
 							{count}
 							<span lang={lang} className="sr-only">
 								{" "}
-								posts
+								{t("optionsTraders.tickerPostsUnit")}
 							</span>
 						</span>
 					</li>

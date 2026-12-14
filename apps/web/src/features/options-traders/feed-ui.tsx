@@ -195,3 +195,23 @@ export function KindMeaning({
 		</span>
 	);
 }
+
+/**
+ * Without JavaScript the chips, selects and Show more do nothing, so they are hidden and the
+ * reader is told how many posts they see. The bar's own sentence about the posts stays.
+ */
+export function NoScriptNote({ count }: { count: number }) {
+	const { t, lang } = useUiText();
+	return (
+		<noscript>
+			<style>
+				{
+					".feed-filters > :is(fieldset, .feed-selects), [data-trader-controls]:not(.feed-filters) { display: none }"
+				}
+			</style>
+			<p lang={lang} className="text-muted-foreground text-sm">
+				{t("optionsTraders.noscriptPosts", { count })}
+			</p>
+		</noscript>
+	);
+}

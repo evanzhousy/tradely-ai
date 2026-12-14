@@ -23,7 +23,14 @@ import {
 	type TradeKind,
 	type XPage,
 } from "./feed-model";
-import { Chip, ChipRow, formatRange, KIND_TEXT, KindMeaning } from "./feed-ui";
+import {
+	Chip,
+	ChipRow,
+	formatRange,
+	KIND_TEXT,
+	KindMeaning,
+	NoScriptNote,
+} from "./feed-ui";
 import { languageLabel } from "./model";
 import { TraderStrip } from "./trader-rail";
 import { useUiText } from "./ui-text";
@@ -280,13 +287,7 @@ export function FeedFilterBar({ feed }: { feed: Feed }) {
 					}
 				/>
 			</div>
-			<noscript>
-				<style>{"[data-trader-controls]{display:none}"}</style>
-				<p className="text-muted-foreground text-sm">
-					The {FEED_STEP} most-viewed posts are shown. Enable JavaScript to
-					filter them and see the rest.
-				</p>
-			</noscript>
+			<NoScriptNote count={FEED_STEP} />
 			<p lang={lang} className="text-muted-foreground text-xs leading-relaxed">
 				{t("optionsTraders.filedHint")}
 				{/* Chinese sentences follow one another without a space. */}
@@ -346,7 +347,10 @@ export function XFeed({
 	return (
 		<div className="flex min-w-0 flex-col gap-4">
 			{shown.length > 0 ? (
-				<ol aria-label="Posts" className="flex min-w-0 flex-col gap-4">
+				<ol
+					aria-label={t("optionsTraders.postList")}
+					className="flex min-w-0 flex-col gap-4"
+				>
 					{shown.map((post, index) => (
 						<Fragment key={post.id}>
 							<FeedItem

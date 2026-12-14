@@ -13,7 +13,7 @@ import { EnglishOnlyNote } from "@/components/english-only-note";
 import { PageIntro } from "@/components/page-intro";
 import { useI18n } from "@/i18n/provider";
 import { ActionButton, FilterSelect } from "./controls";
-import { Chip, ChipRow, formatRange } from "./feed-ui";
+import { Chip, ChipRow, formatRange, NoScriptNote } from "./feed-ui";
 import { formatMetricsChecked, type PageData, TOPIC_FILTERS } from "./model";
 import { RedditPostCard, SubredditPanel } from "./reddit-feed";
 import {
@@ -125,6 +125,7 @@ function RedditFilterBar({
 					}
 				/>
 			</div>
+			<NoScriptNote count={STEP} />
 			<p lang={lang} className="text-muted-foreground text-xs leading-relaxed">
 				{selected.length === 1
 					? t("optionsTraders.postCountOne")
@@ -262,7 +263,7 @@ export function RedditOptionsPage({
 									/>
 								) : (
 									<ol
-										aria-label="Posts"
+										aria-label={t("optionsTraders.postList")}
 										className="flex min-w-0 flex-col gap-4"
 									>
 										{shown.map((post, index) => (

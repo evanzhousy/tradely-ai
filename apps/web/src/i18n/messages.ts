@@ -238,7 +238,11 @@ const messages = {
 		"optionsTraders.openOnX": "Open on X",
 		"optionsTraders.postBy": "post by @{handle}, {date}",
 		"optionsTraders.filedUnder": "Filed under:",
-		"optionsTraders.checkedOn": "checked {date}",
+		"optionsTraders.postList": "Posts",
+		"optionsTraders.tickerPostsUnit": "posts",
+		"optionsTraders.opensXProfile": "(opens X profile)",
+		"optionsTraders.noscriptPosts":
+			"The first {count} posts are shown. Enable JavaScript to filter them and see the rest.",
 		"optionsTraders.redditPostMetrics":
 			"{upvotes} upvotes · {comments} comments",
 		"optionsTraders.openOnReddit": "Open on Reddit",
@@ -668,7 +672,11 @@ const messages = {
 		"optionsTraders.openOnX": "在 X 上打开",
 		"optionsTraders.postBy": "@{handle} 的帖子，{date}",
 		"optionsTraders.filedUnder": "归类为：",
-		"optionsTraders.checkedOn": "读取于{date}",
+		"optionsTraders.postList": "帖子",
+		"optionsTraders.tickerPostsUnit": "条帖子",
+		"optionsTraders.opensXProfile": "（打开 X 主页）",
+		"optionsTraders.noscriptPosts":
+			"这里显示前 {count} 条帖子。启用 JavaScript 后可以筛选并查看其余帖子。",
 		"optionsTraders.redditPostMetrics": "{upvotes} 个赞同 · {comments} 条评论",
 		"optionsTraders.openOnReddit": "在 Reddit 上打开",
 		"optionsTraders.opensOnReddit": "（在 Reddit 上打开）",
