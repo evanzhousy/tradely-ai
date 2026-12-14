@@ -73,6 +73,7 @@ function RedditFilterBar({
 	subreddits,
 	selected,
 	total,
+	staleSince,
 }: {
 	filters: RedditFilters;
 	onChange: (next: RedditFilters, filter: FilterName) => void;
@@ -80,6 +81,8 @@ function RedditFilterBar({
 	subreddits: readonly { name: string; count: number }[];
 	selected: readonly RedditPost[];
 	total: number;
+	/** The newest post's time when the list is old, shown as the note's first line. */
+	staleSince: string | null;
 }) {
 	const { t, lang } = useUiText();
 	const { locale } = useI18n();
@@ -138,6 +141,7 @@ function RedditFilterBar({
 			</div>
 			<NoScriptNote count={STEP} />
 			<p lang={lang} className="text-muted-foreground text-xs leading-relaxed">
+				{staleSince ? <NoNewPosts since={staleSince} /> : null}
 				{selected.length === 1
 					? t("optionsTraders.postCountOne")
 					: t("optionsTraders.postCount", { count: selected.length })}
@@ -263,8 +267,6 @@ export function RedditOptionsPage({
 				</p>
 			</PageIntro>
 
-			{staleSince ? <NoNewPosts since={staleSince} /> : null}
-
 			<section
 				id="posts"
 				aria-label="Posts and subreddits"
@@ -279,6 +281,7 @@ export function RedditOptionsPage({
 							subreddits={topicSubreddits}
 							selected={selected}
 							total={inTopic.length}
+							staleSince={staleSince}
 						/>
 						<div className="feed-layout">
 							<div className="flex min-w-0 flex-col gap-4">

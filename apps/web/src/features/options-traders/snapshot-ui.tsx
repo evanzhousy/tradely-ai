@@ -9,7 +9,10 @@ import { ExternalLinkIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { useAnalytics } from "@/analytics/context";
+import { useI18n } from "@/i18n/provider";
+import { formatDay } from "./feed-ui";
 import { formatRecordedTime, type SnapshotFreshness } from "./model";
+import { useUiText } from "./ui-text";
 
 /** After this long without a newer post, a page says the source has stopped adding them. */
 const STALE_AFTER_MS = 3 * 86_400_000;
@@ -29,16 +32,23 @@ export function noNewPostsSince(
 		: null;
 }
 
-/** Shown under a page's introduction, so a reader knows the list is old before reading it. */
+/**
+ * One short line at the head of the filter bar's note, just above the posts, so a reader knows the
+ * list is old before reading it and the first post still starts on a phone's first screen.
+ */
 export function NoNewPosts({ since }: { since: string }) {
+	const { t, lang } = useUiText();
+	const { locale } = useI18n();
 	return (
-		<p role="status" className="trader-surface px-5 py-4 text-sm">
-			<strong>
-				No new posts since{" "}
-				<time dateTime={since}>{formatRecordedTime(since)}</time>.
-			</strong>{" "}
-			Tradely Posts has none newer, so this list shows the last posts it holds.
-		</p>
+		<span
+			role="status"
+			lang={lang}
+			className="block font-medium text-foreground"
+		>
+			{t("optionsTraders.noNewPostsSince", {
+				date: formatDay(since, locale),
+			})}
+		</span>
 	);
 }
 

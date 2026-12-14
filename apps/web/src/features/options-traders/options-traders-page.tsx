@@ -16,8 +16,6 @@ import {
 import { FeedPanel, formatRange } from "./feed-ui";
 import {
 	FreshnessPanel,
-	NoNewPosts,
-	noNewPostsSince,
 	OpenOptionTrades,
 	RemovalContact,
 	recordedDate,
@@ -181,7 +179,6 @@ function TradersPage({ page }: { page: XPage }) {
 			),
 		[page.posts, feed.filters.language, feed.locale],
 	);
-	const staleSince = noNewPostsSince(page.freshness, page.postsThrough);
 
 	const method = [
 		{
@@ -220,8 +217,6 @@ function TradersPage({ page }: { page: XPage }) {
 					a free trial or paid plan.
 				</p>
 			</PageIntro>
-
-			{staleSince ? <NoNewPosts since={staleSince} /> : null}
 
 			<section
 				id="posts"

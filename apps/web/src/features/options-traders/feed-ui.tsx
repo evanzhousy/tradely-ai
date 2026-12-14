@@ -4,8 +4,15 @@ import type { ReactNode } from "react";
 import { AppLink } from "@/components/app-link";
 import type { Locale, MessageKey } from "@/i18n/messages";
 import type { TradeKind } from "./feed-model";
-import { formatDateRange } from "./model";
+import { formatDate, formatDateRange } from "./model";
 import { useUiText } from "./ui-text";
+
+/** A UTC day in the reader's language: "Dec 11, 2026", or 2026年12月11日, built as formatRange is. */
+export function formatDay(value: string, locale: Locale): string {
+	if (locale !== "zh") return formatDate(value);
+	const date = new Date(value);
+	return `${date.getUTCFullYear()}年${date.getUTCMonth() + 1}月${date.getUTCDate()}日`;
+}
 
 /**
  * A date range in the reader's language: "Nov 23 – Dec 11, 2026", or 2026年11月23日至12月11日. Built from

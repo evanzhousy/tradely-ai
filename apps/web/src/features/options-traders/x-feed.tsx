@@ -32,6 +32,7 @@ import {
 	NoScriptNote,
 } from "./feed-ui";
 import { languageLabel } from "./model";
+import { NoNewPosts, noNewPostsSince } from "./snapshot-ui";
 import { TraderStrip } from "./trader-rail";
 import { useUiText } from "./ui-text";
 import { XPostEmbed } from "./x-embed";
@@ -127,6 +128,10 @@ export function FeedFilterBar({ feed }: { feed: Feed }) {
 	const languageName = useLanguageName();
 	const { filters, facets, locale, change: onChange } = feed;
 	const { metricsChecked } = feed.page;
+	const staleSince = noNewPostsSince(
+		feed.page.freshness,
+		feed.page.postsThrough,
+	);
 	const [explained, setExplained] = useState<TradeKind | null>(null);
 	const chipTickers = facets.tickers.values.slice(0, TICKER_CHIPS);
 	const moreTickers = facets.tickers.values.slice(TICKER_CHIPS);
@@ -292,6 +297,7 @@ export function FeedFilterBar({ feed }: { feed: Feed }) {
 			</div>
 			<NoScriptNote count={FEED_STEP} />
 			<p lang={lang} className="text-muted-foreground text-xs leading-relaxed">
+				{staleSince ? <NoNewPosts since={staleSince} /> : null}
 				{t("optionsTraders.filedHint")}
 				{/* Chinese sentences follow one another without a space. */}
 				{lang ? "" : " "}
