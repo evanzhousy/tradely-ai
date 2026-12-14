@@ -265,14 +265,14 @@ const messages = {
 		"optionsTraders.seeOneTrader": "See the 1 listed trader",
 		"optionsTraders.traderList": "Traders",
 		"optionsTraders.listRule":
-			"{count} traders with at least {min} posts on X · {range}",
+			"{count} traders with at least {min} options posts on X · {range}",
 		"optionsTraders.listRuleOne":
-			"1 trader with at least {min} posts on X · {range}",
+			"1 trader with at least {min} options posts on X · {range}",
 		"optionsTraders.viewsAttention": "Views measure attention, not accuracy.",
 		"optionsTraders.tradersShown": "Showing {shown} of {count} traders",
 		"optionsTraders.sortPosts": "Most posts",
 		"optionsTraders.sortLatest": "Latest post",
-		"optionsTraders.statPosts": "Posts",
+		"optionsTraders.statPosts": "Options posts",
 		"optionsTraders.statLatest": "Latest post",
 		"optionsTraders.statBest": "Best post",
 		"optionsTraders.bestViews": "{count} views",
@@ -293,7 +293,7 @@ const messages = {
 		"optionsTraders.showOneMoreTrader": "Show 1 more trader",
 		"optionsTraders.noListedTitle": "No traders listed yet",
 		"optionsTraders.noListedDescription":
-			"A trader is listed after {min} posts on X in 21 days. Their posts are still in the feed.",
+			"A trader is listed after {min} options posts on X in 21 days. Their posts are still in the feed.",
 		"optionsTraders.seeLatestPosts": "See the latest posts",
 		"optionsTraders.noTradersTitle": "No traders match",
 		"optionsTraders.noTradersDescription":
@@ -745,14 +745,14 @@ const messages = {
 		"optionsTraders.seeOneTrader": "查看列出的 1 位交易者",
 		"optionsTraders.traderList": "交易者",
 		"optionsTraders.listRule":
-			"在 X 上发帖至少 {min} 条的交易者 {count} 位 · {range}",
+			"在 X 上发布至少 {min} 条期权帖子的交易者 {count} 位 · {range}",
 		"optionsTraders.listRuleOne":
-			"在 X 上发帖至少 {min} 条的交易者 1 位 · {range}",
+			"在 X 上发布至少 {min} 条期权帖子的交易者 1 位 · {range}",
 		"optionsTraders.viewsAttention": "浏览量反映关注度，不代表准确性。",
 		"optionsTraders.tradersShown": "显示 {shown} 位，共 {count} 位交易者",
 		"optionsTraders.sortPosts": "发帖最多",
 		"optionsTraders.sortLatest": "最近发帖",
-		"optionsTraders.statPosts": "帖子",
+		"optionsTraders.statPosts": "期权帖子",
 		"optionsTraders.statLatest": "最近一帖",
 		"optionsTraders.statBest": "最高一帖",
 		"optionsTraders.bestViews": "{count} 次浏览",
@@ -773,7 +773,7 @@ const messages = {
 		"optionsTraders.showOneMoreTrader": "再显示 1 位交易者",
 		"optionsTraders.noListedTitle": "暂无列出的交易者",
 		"optionsTraders.noListedDescription":
-			"交易者在 21 天内于 X 上发帖满 {min} 条后才会列出。他们的帖子仍在信息流中。",
+			"交易者在 21 天内于 X 上发布满 {min} 条期权帖子后才会列出。他们的帖子仍在信息流中。",
 		"optionsTraders.seeLatestPosts": "查看最新帖子",
 		"optionsTraders.noTradersTitle": "没有匹配的交易者",
 		"optionsTraders.noTradersDescription": "换一个交易类型，或清除搜索。",

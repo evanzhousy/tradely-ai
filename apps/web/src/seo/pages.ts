@@ -63,8 +63,8 @@ const staticPages: SeoPage[] = [
 	},
 	{
 		path: "/options-traders/traders",
-		title: "Options Traders on X: Who Posts Most | Tradely",
-		description: `Options traders who posted on X at least ${MIN_TRADER_POSTS} times in the last 21 days, with their most-viewed post, top tickers and kinds of trade. Views measure attention, not accuracy.`,
+		title: "Options Traders on X, by Most-Viewed Post | Tradely",
+		description: `Options traders with at least ${MIN_TRADER_POSTS} options posts on X in the last 21 days, ranked by their most-viewed one, with their top tickers and kinds of trade. Views measure attention, not accuracy.`,
 		index: true,
 		sitemap: true,
 		image: "/brand/share/options-traders.png",
@@ -408,7 +408,7 @@ export function llmsTxt(): string {
 		...traderList.map((page) =>
 			llmsLink(
 				page,
-				" Counted from the same posts; listing is not an endorsement.",
+				" Counted from the same posts, Options Flow only; listing is not an endorsement.",
 			),
 		),
 		"",

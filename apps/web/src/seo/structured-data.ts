@@ -181,7 +181,7 @@ export function traderListStructuredData(
 				},
 				{
 					"@type": "ItemList",
-					name: `Options traders with at least ${minPosts} posts on X in the last 21 days, ranked by their most-viewed post`,
+					name: `Options traders with at least ${minPosts} options posts on X in the last 21 days, ranked by their most-viewed one`,
 					url,
 					numberOfItems: profiles.length,
 					itemListElement: profiles.map((profile, index) => ({

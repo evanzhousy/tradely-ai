@@ -19,7 +19,8 @@ import {
 } from "@/features/options-traders/model";
 import type { RedditSnapshot } from "@/features/options-traders/reddit-model";
 import {
-	isListed,
+	listedCount,
+	listedPosts,
 	type TraderPostsResponse,
 } from "@/features/options-traders/trader-list-model";
 import { resolveLocale } from "@/i18n/locale";
@@ -52,7 +53,7 @@ const READ_TIMEOUT_MS = 60_000;
 const RETRY_MS = 60_000;
 
 /** The record's shape is in the key, so a deploy that changes it starts from Notion, not a stale shape. */
-const CACHE_KEY = "options-traders/snapshot/v3";
+const CACHE_KEY = "options-traders/snapshot/v4";
 /** Set while one instance reads, so another doesn't start a second read against Notion's rate. */
 const READING_KEY = "options-traders/reading/v1";
 const CACHE_TTL_SECONDS = 14 * 86_400;
@@ -392,20 +393,15 @@ async function readNotion(
 			? null
 			: xAvatarPath(profile.handle);
 	});
-	// The trader page's posts come from this read too, so a post count and the posts behind it agree.
-	const listed = new Set(
-		profiles.filter(isListed).map((profile) => profile.handle.toLowerCase()),
-	);
-	const traderPosts = x.posts
-		.filter(
-			(post) => !gone.has(post.id) && listed.has(post.handle.toLowerCase()),
-		)
+	// The trader page's posts come from this read too, so a post count and the posts behind it agree:
+	// the listed traders' Options Flow posts, those X hasn't said are gone.
+	const traderPosts = listedPosts(x.posts.filter((post) => !gone.has(post.id)))
 		.map((post) => ({ ...post, text: previewText(post.text) }))
 		.sort(
 			(a, b) => (b.views ?? -1) - (a.views ?? -1) || a.id.localeCompare(b.id),
 		);
 	console.info(
-		`Options traders read X posts in ${xMs} ms, then Reddit posts and X embeds in ${Date.now() - started - xMs} ms; ${listed.size} traders listed with ${traderPosts.length} posts`,
+		`Options traders read X posts in ${xMs} ms, then Reddit posts and X embeds in ${Date.now() - started - xMs} ms; ${listedCount(traderPosts)} traders listed with ${traderPosts.length} options posts`,
 	);
 	if (gone.size > 0) {
 		console.warn(
@@ -676,8 +672,14 @@ async function pageData<Snapshot extends { freshness: SnapshotFreshness }>(
 }
 
 /** The X page's loader reduces this to what it shows, and builds the structured data's list itself. */
-export async function loadTradersPage(): Promise<PageData<LiveSnapshot>> {
-	return pageData((data) => data.x);
+/** The X page's loader, with how many traders the trader page lists for its link there. */
+export async function loadTradersPage(): Promise<
+	PageData<LiveSnapshot & { listedTraders: number }>
+> {
+	return pageData((data) => ({
+		...data.x,
+		listedTraders: listedCount(data.traderPosts),
+	}));
 }
 
 /** The trader page's loader sums each listed trader up from their posts, from the same read. */

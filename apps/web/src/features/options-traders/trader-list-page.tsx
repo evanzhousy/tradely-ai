@@ -52,7 +52,7 @@ import { useLanguageName } from "./x-feed";
 import { XPostCard } from "./x-post-card";
 
 const TITLE = "Options traders on X";
-const DESCRIPTION = `Everyone who posted about options on X at least ${MIN_TRADER_POSTS} times in the last 21 days, with their most-viewed post, the tickers they name most and the kinds of trade they post about. Views measure attention, not accuracy.`;
+const DESCRIPTION = `Everyone who posted about options on X at least ${MIN_TRADER_POSTS} times in the last 21 days, counting only posts filed under Options Flow, with their most-viewed one, the tickers they name most and the kinds of trade they post about. Views measure attention, not accuracy.`;
 
 /** The intro's links; the method link only where the method section is on the page. */
 function IntroLinks({ method }: { method: boolean }) {
@@ -276,11 +276,11 @@ function ListedTraders({ list }: { list: TraderList }) {
 					{[
 						{
 							title: "Who is listed",
-							body: `Every X account with at least ${MIN_TRADER_POSTS} public posts in the last 21 days, from the same posts as the feed. Replies, hidden rows and posts that don't match their X link are left out.`,
+							body: `Every X account with at least ${MIN_TRADER_POSTS} public posts filed under Options Flow in the last 21 days, from the same posts as the feed. Their posts on technicals or fundamentals don't count and aren't shown here. Replies, hidden rows and posts that don't match their X link are left out.`,
 						},
 						{
 							title: "What the numbers mean",
-							body: "Posts counts this window only. Best post is the most views one of their posts drew: views measure attention, not trading returns, and inclusion is not an endorsement. Tickers and kinds of trade are filed by our collection and can be wrong.",
+							body: "Every number counts their Options Flow posts in this window only. Best post is the most views one of those posts drew: views measure attention, not trading returns, and inclusion is not an endorsement. Topics, tickers and kinds of trade are filed by our collection and can be wrong.",
 						},
 						{
 							title: "Where the data comes from",
