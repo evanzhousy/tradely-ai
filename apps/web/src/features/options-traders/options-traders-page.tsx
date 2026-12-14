@@ -9,12 +9,11 @@ import {
 	type FeedPost,
 	selectFeed,
 	topTraders,
-	toXPage,
 	tradersByHandle,
 	type XPage,
+	type XPageData,
 } from "./feed-model";
 import { FeedPanel, formatRange } from "./feed-ui";
-import type { LiveSnapshot, TradersPageData } from "./model";
 import {
 	FreshnessPanel,
 	NoNewPosts,
@@ -142,9 +141,9 @@ function TickerPanel({
 	);
 }
 
-export function OptionsTradersPage({ data }: { data: TradersPageData }) {
+export function OptionsTradersPage({ data }: { data: XPageData }) {
 	if (data.state === "ready") {
-		return <TradersPage snapshot={data.snapshot} />;
+		return <TradersPage page={data.snapshot} />;
 	}
 	return (
 		<main lang="en" className="page-shell options-traders-page">
@@ -165,8 +164,7 @@ export function OptionsTradersPage({ data }: { data: TradersPageData }) {
 	);
 }
 
-function TradersPage({ snapshot }: { snapshot: LiveSnapshot }) {
-	const page = useMemo(() => toXPage(snapshot), [snapshot]);
+function TradersPage({ page }: { page: XPage }) {
 	const feed = useFeed(page);
 	const traders = useMemo(() => tradersByHandle(page.traders), [page.traders]);
 	const top = useMemo(

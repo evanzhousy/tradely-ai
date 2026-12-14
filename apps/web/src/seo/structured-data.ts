@@ -129,7 +129,7 @@ export function optionsTradersStructuredData(
 				},
 				{
 					"@type": "ItemList",
-					name: "Most-viewed options traders on X this window",
+					name: "Options traders to follow on X, ranked by their most-viewed post this window",
 					url,
 					numberOfItems: profiles.length,
 					itemListElement: profiles.map((profile, index) => ({

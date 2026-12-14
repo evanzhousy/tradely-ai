@@ -1,7 +1,13 @@
 import type { Tweet } from "react-tweet/api";
 
 import type { Locale } from "@/i18n/messages";
-import type { LiveSnapshot, PostSnapshot, SnapshotFreshness } from "./model";
+import type {
+	DirectoryListItem,
+	LiveSnapshot,
+	PageData,
+	PostSnapshot,
+	SnapshotFreshness,
+} from "./model";
 
 /**
  * The X page leads with posts: one feed narrowed by ticker, kind of trade and the post's language,
@@ -61,6 +67,12 @@ export type XPage = {
 	/** X's own data for the most-viewed posts, keyed by post id. */
 	embeds: Record<string, Tweet>;
 };
+
+/**
+ * What the X page's loader sends: the page's own projection of the store's snapshot, so the first
+ * HTML carries only what the page shows, and the structured data's list for the reader's language.
+ */
+export type XPageData = PageData<XPage, { listItems: DirectoryListItem[] }>;
 
 export const postUrl = (post: Pick<FeedPost, "handle" | "id">) =>
 	`https://x.com/${post.handle}/status/${post.id}`;
@@ -287,7 +299,10 @@ export const tradersByHandle = (traders: readonly FeedTrader[]) =>
 	new Map(traders.map((trader) => [trader.handle.toLowerCase(), trader]));
 
 /** The structured data's list: the traders the rail shows on a first visit in this locale. */
-export function firstScreenTraders(page: XPage, locale: Locale) {
+export function firstScreenTraders(
+	page: XPage,
+	locale: Locale,
+): DirectoryListItem[] {
 	return topTraders(
 		selectFeed(page.posts, DEFAULT_FEED_FILTERS, locale),
 		tradersByHandle(page.traders),
