@@ -54,6 +54,17 @@ function readRange(posts: readonly RedditPost[]) {
 
 type FilterName = "topic" | "subreddit" | "sort";
 
+/** The filters, with All subreddits when the chosen one has no posts in the chosen topic. */
+function withSubredditIn(
+	filters: RedditFilters,
+	subreddits: readonly { name: string }[],
+): RedditFilters {
+	return filters.subreddit === "all" ||
+		subreddits.some(({ name }) => name === filters.subreddit)
+		? filters
+		: { ...filters, subreddit: "all" };
+}
+
 /** Topic chips, the subreddit and the order, then what the selection holds and when it was read. */
 function RedditFilterBar({
 	filters,
@@ -182,12 +193,18 @@ export function RedditOptionsPage({
 	const [filters, setFilters] = useState(DEFAULT_REDDIT_FILTERS);
 	const [limit, setLimit] = useState(STEP);
 	const subreddits = useMemo(() => subredditCounts(posts), [posts]);
-	// A subreddit can leave the list when a later read has no posts from it.
-	const activeFilters = subreddits.some(
-		({ name }) => name === filters.subreddit,
-	)
-		? filters
-		: { ...filters, subreddit: "all" };
+	const inTopic = useMemo(
+		() =>
+			selectRedditPosts(posts, {
+				...DEFAULT_REDDIT_FILTERS,
+				topic: filters.topic,
+			}),
+		[posts, filters.topic],
+	);
+	// The menu counts within the chosen topic and offers only subreddits with posts in it.
+	const topicSubreddits = useMemo(() => subredditCounts(inTopic), [inTopic]);
+	// A subreddit leaves the menu when the topic, or a later read, has no posts from it.
+	const activeFilters = withSubredditIn(filters, topicSubreddits);
 	const selected = useMemo(
 		() => selectRedditPosts(posts, activeFilters),
 		[posts, activeFilters],
@@ -199,7 +216,16 @@ export function RedditOptionsPage({
 			),
 		[posts, activeFilters],
 	);
-	const changeFilters = (next: RedditFilters, filter: FilterName) => {
+	const changeFilters = (chosen: RedditFilters, filter: FilterName) => {
+		const next = withSubredditIn(
+			chosen,
+			subredditCounts(
+				selectRedditPosts(posts, {
+					...DEFAULT_REDDIT_FILTERS,
+					topic: chosen.topic,
+				}),
+			),
+		);
 		setFilters(next);
 		setLimit(STEP);
 		capture("options_list_filtered", {
@@ -250,9 +276,9 @@ export function RedditOptionsPage({
 							filters={activeFilters}
 							onChange={changeFilters}
 							counts={counts}
-							subreddits={subreddits}
+							subreddits={topicSubreddits}
 							selected={selected}
-							total={posts.length}
+							total={inTopic.length}
 						/>
 						<div className="feed-layout">
 							<div className="flex min-w-0 flex-col gap-4">
