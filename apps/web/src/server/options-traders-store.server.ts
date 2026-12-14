@@ -48,7 +48,7 @@ const READ_TIMEOUT_MS = 60_000;
 const RETRY_MS = 60_000;
 
 /** The record's shape is in the key, so a deploy that changes it starts from Notion, not a stale shape. */
-const CACHE_KEY = "options-traders/snapshot/v1";
+const CACHE_KEY = "options-traders/snapshot/v2";
 /** Set while one instance reads, so another doesn't start a second read against Notion's rate. */
 const READING_KEY = "options-traders/reading/v1";
 const CACHE_TTL_SECONDS = 14 * 86_400;
@@ -96,8 +96,14 @@ const recordSchema = z.object({
 	data: z
 		.looseObject({
 			readAt: z.iso.datetime({ offset: true }),
-			x: z.looseObject({ posts: z.array(z.unknown()) }),
-			reddit: z.looseObject({ posts: z.array(z.unknown()) }),
+			x: z.looseObject({
+				posts: z.array(z.unknown()),
+				postsThrough: z.string().nullable(),
+			}),
+			reddit: z.looseObject({
+				posts: z.array(z.unknown()),
+				postsThrough: z.string().nullable(),
+			}),
 			avatars: z.record(z.string(), z.string()),
 			embedsCheckedAt: z.record(z.string(), z.string()),
 		})

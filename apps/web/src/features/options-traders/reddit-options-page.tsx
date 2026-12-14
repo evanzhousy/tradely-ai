@@ -29,7 +29,6 @@ import {
 	formatMetric,
 	formatMetricsChecked,
 	formatRecordedTime,
-	latestPostAt,
 	type PageData,
 } from "./model";
 import {
@@ -330,7 +329,7 @@ export function RedditOptionsPage({
 	useEffect(() => {
 		if (wantsSummaries && lacksSummaries) void router.invalidate();
 	}, [wantsSummaries, lacksSummaries, router]);
-	const postsThrough = latestPostAt(posts);
+	const postsThrough = snapshot?.postsThrough ?? null;
 	const staleSince = snapshot
 		? noNewPostsSince(snapshot.freshness, postsThrough)
 		: null;

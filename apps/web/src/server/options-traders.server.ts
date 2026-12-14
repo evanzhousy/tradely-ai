@@ -231,6 +231,7 @@ export function buildLiveSnapshot(read: XRead, syncedAt: string): PostSnapshot {
 			status: "success",
 		},
 		posts: topPostsByViews(read.posts),
+		postsThrough: read.through,
 	};
 }
 

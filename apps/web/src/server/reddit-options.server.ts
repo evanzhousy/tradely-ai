@@ -79,6 +79,8 @@ const toDay = (time: number) => Math.floor(time / 86_400_000);
 export type RedditRead = {
 	posts: RedditPost[];
 	authors: AuthorRow[];
+	/** The newest `Posted at` of every post this read accepted, which the page shows as "posts through". */
+	through: string | null;
 	/** The newest `Ingested at`: when the collector last wrote a row this read saw. */
 	sourceUpdatedAt: string | null;
 };
@@ -184,9 +186,11 @@ export function createRedditReader(
 			});
 		}
 		log.report();
+		const accepted = [...posts.values()];
 		return {
-			posts: [...posts.values()],
+			posts: accepted,
 			authors,
+			through: latestMoment(accepted.map((post) => post.postedAt)),
 			sourceUpdatedAt: latestMoment(ingested),
 		};
 	};
@@ -209,5 +213,6 @@ export function redditSnapshot(
 			status: "success",
 		},
 		posts: read.posts.slice(0, MAX_POSTS),
+		postsThrough: read.through,
 	};
 }

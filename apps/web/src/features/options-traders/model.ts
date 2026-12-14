@@ -110,6 +110,8 @@ export type PostSnapshot = {
 	digestWindow: { from: string; to: string };
 	freshness: SnapshotFreshness;
 	posts: SavedPost[];
+	/** The newest post the read found, shown or not: a page lists only the most-viewed. */
+	postsThrough: string | null;
 };
 
 /** The feed adds the trader list only when it read Notion, so a copy of it is never a fallback. */
@@ -415,18 +417,6 @@ export function formatMetricsChecked(
 	return formatDateRange(
 		new Date(Math.min(...readings)).toISOString(),
 		new Date(Math.max(...readings)).toISOString(),
-	);
-}
-
-export function latestPostAt(
-	posts: readonly Pick<SavedPost, "postedAt">[],
-): string | null {
-	return posts.reduce<string | null>(
-		(latest, post) =>
-			!latest || Date.parse(post.postedAt) > Date.parse(latest)
-				? post.postedAt
-				: latest,
-		null,
 	);
 }
 

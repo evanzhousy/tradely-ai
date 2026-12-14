@@ -33,6 +33,8 @@ export type RedditSnapshot = {
 	version: 1;
 	freshness: SnapshotFreshness;
 	posts: RedditPost[];
+	/** The newest post the read found, shown or not: a page lists at most 200. */
+	postsThrough: string | null;
 };
 
 export type RedditFilters = {

@@ -10,7 +10,6 @@ import {
 	formatDateRange,
 	formatMetricsChecked,
 	type LiveSnapshot,
-	latestPostAt,
 	mostViewedTraders,
 	PLATFORMS,
 	type PostSnapshot,
@@ -105,7 +104,7 @@ export function OptionsTradersPage({ data }: { data: TradersPageData }) {
 function TradersPage({ snapshot }: { snapshot: LiveSnapshot }) {
 	// The store builds the trader list from the same read as its posts, so the two always agree.
 	const profiles: readonly TraderProfile[] = snapshot.profiles ?? [];
-	const postsThrough = latestPostAt(snapshot.posts);
+	const postsThrough = snapshot.postsThrough;
 	const staleSince = noNewPostsSince(snapshot.freshness, postsThrough);
 	const posts = useMemo(
 		() => attachAuthors(profiles, snapshot.posts),
