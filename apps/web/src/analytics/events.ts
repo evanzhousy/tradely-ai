@@ -249,7 +249,7 @@ export type AnalyticsEventMap = {
 	/** A saved X post or listed Reddit post opened; `position` is its 1-based place in that list. */
 	options_post_opened: {
 		surface: OptionsTradersSurface;
-		placement: "featured" | "feed" | "posts_table";
+		placement: "feed" | "posts_table";
 		platform: "x" | "reddit";
 		post_id: string;
 		position: number;

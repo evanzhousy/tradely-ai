@@ -64,7 +64,7 @@ export function XPostEmbed({
 		if (url.href.includes(post.id)) {
 			capture("options_post_opened", {
 				surface: "options_traders",
-				placement: "featured",
+				placement: "feed",
 				platform: "x",
 				post_id: post.id,
 				position,
