@@ -132,16 +132,10 @@ export type PageData<Snapshot, Extra = object> =
 
 /** The structured data's list: the first screen's short list, so it names only what is on screen. */
 export type DirectoryListItem = { name: string; url: string };
-export type TradersPageData = PageData<
-	LiveSnapshot,
-	{ listItems: DirectoryListItem[] }
->;
 
 /** One prolific account can't fill the most-viewed list, and the saved list stays small. */
 export const MAX_POSTS_PER_AUTHOR = 3;
 export const MAX_SAVED_POSTS = 300;
-/** The first screen's short list. */
-export const MOST_VIEWED_TRADERS = 5;
 
 /** The posts the feed and the saved snapshot keep: most viewed first, a few per author. */
 export function topPostsByViews<
@@ -176,16 +170,6 @@ export function compareTraders(a: TraderProfile, b: TraderProfile): number {
 	);
 }
 
-/** The X traders whose best post in the window drew the most views. */
-export function mostViewedTraders(
-	profiles: readonly TraderProfile[],
-): TraderProfile[] {
-	return profiles
-		.filter((profile) => profile.platform === "x.com" && profile.topViews)
-		.sort(compareTraders)
-		.slice(0, MOST_VIEWED_TRADERS);
-}
-
 /**
  * How many saved posts also appear as X embeds. A fixed number, not a view count: each embed's
  * images load from X, so the page asks X for the same few however busy the window was.
@@ -200,16 +184,6 @@ export function embeddedPosts<Post extends Pick<SavedPost, "id" | "views">>(
 		.filter((post) => post.views !== null)
 		.sort((a, b) => (b.views ?? 0) - (a.views ?? 0) || a.id.localeCompare(b.id))
 		.slice(0, MAX_EMBEDS);
-}
-
-export function platformOf(profile: Pick<TraderProfile, "platform">) {
-	return PLATFORMS.find((item) => item.id === profile.platform) ?? PLATFORMS[0];
-}
-
-export function formatHandle(
-	profile: Pick<TraderProfile, "platform" | "handle">,
-): string {
-	return `${platformOf(profile).handlePrefix}${profile.handle}`;
 }
 
 export function languageLabel(language: string): string {
@@ -277,11 +251,3 @@ export function formatMetricsChecked(
 		new Date(Math.max(...readings)).toISOString(),
 	);
 }
-
-export const directoryListItems = (
-	profiles: readonly TraderProfile[],
-): DirectoryListItem[] =>
-	mostViewedTraders(profiles).map((profile) => ({
-		name: `${profile.name} (${formatHandle(profile)})`,
-		url: profile.profileUrl,
-	}));

@@ -9,14 +9,12 @@ import { fetchTweet, type Tweet } from "react-tweet/api";
 import { z } from "zod";
 
 import {
-	directoryListItems,
 	embeddedPosts,
 	type LiveSnapshot,
 	MAX_EMBEDS,
 	type PageData,
 	type SavedPost,
 	type SnapshotFreshness,
-	type TradersPageData,
 } from "@/features/options-traders/model";
 import type { RedditSnapshot } from "@/features/options-traders/reddit-model";
 import { resolveLocale } from "@/i18n/locale";
@@ -610,14 +608,9 @@ async function pageData<Snapshot extends { freshness: SnapshotFreshness }>(
 	};
 }
 
-export async function loadTradersPage(): Promise<TradersPageData> {
-	const result = await pageData((data) => data.x);
-	return result.state === "ready"
-		? {
-				...result,
-				listItems: directoryListItems(result.snapshot.profiles ?? []),
-			}
-		: result;
+/** The X page's loader reduces this to what it shows, and builds the structured data's list itself. */
+export async function loadTradersPage(): Promise<PageData<LiveSnapshot>> {
+	return pageData((data) => data.x);
 }
 
 /** The summaries are Chinese, so only a reader in Chinese is sent them. */
