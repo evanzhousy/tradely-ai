@@ -1,8 +1,6 @@
 import posts from "./data/posts.json";
 import profiles from "./data/profiles.json";
 import {
-	formatHandle,
-	mostViewedTraders,
 	PLATFORMS,
 	type PostSnapshot,
 	type SavedPost,
@@ -47,10 +45,3 @@ export const savedSnapshot: PostSnapshot = {
 		topic: post.topic ?? null,
 	})),
 };
-
-/** The first screen's short list, so structured data lists only what is on screen. */
-export const directoryListItems = () =>
-	mostViewedTraders(savedProfiles).map((profile) => ({
-		name: `${profile.name} (${formatHandle(profile)})`,
-		url: profile.profileUrl,
-	}));

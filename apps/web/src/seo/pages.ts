@@ -270,6 +270,18 @@ export function localizedPageMetadata(
 	return page;
 }
 
+/** A page's head with search engines asked not to index it, for a page with nothing to show yet. */
+export function withNoindex<Head extends { meta: object[] }>(head: Head): Head {
+	return {
+		...head,
+		meta: head.meta.map((tag) =>
+			"name" in tag && tag.name === "robots"
+				? { name: "robots", content: "noindex, follow" }
+				: tag,
+		),
+	};
+}
+
 /**
  * A route's `head`, in the language the root route resolved for this request. Pass the
  * `matches` the route's `head` receives; the root match comes first.

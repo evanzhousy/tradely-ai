@@ -1,44 +1,69 @@
 import { buttonVariants } from "@tradely/ui/components/button";
+import {
+	Empty,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyTitle,
+} from "@tradely/ui/components/empty";
 import { ExternalLinkIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
 
 import { useAnalytics } from "@/analytics/context";
 import { formatRecordedTime, type SnapshotFreshness } from "./model";
 
+/** After this long without a newer post, a page says the source has stopped adding them. */
+const STALE_AFTER_MS = 3 * 86_400_000;
+
 /**
- * A page renders its saved snapshot at once, then asks its feed once per load, so a slow or failing
- * read never delays or empties it. Filters are untouched by the swap.
+ * The newest post's time when it is more than three days older than the read that found it, so the
+ * page can say the list is old. Measured against the read, not the clock, so server and browser agree.
  */
-export function useLatestSnapshot<
-	Snapshot extends { freshness: SnapshotFreshness },
->(saved: Snapshot, feedPath: string): Snapshot {
-	const [snapshot, setSnapshot] = useState(saved);
-	useEffect(() => {
-		const controller = new AbortController();
-		async function checkForNewerPosts() {
-			try {
-				const response = await fetch(feedPath, { signal: controller.signal });
-				// No feed is configured here, so the saved snapshot is final and nothing is late.
-				if (response.status === 204) return;
-				if (!response.ok) throw new Error("Feed unavailable");
-				setSnapshot((await response.json()) as Snapshot);
-			} catch {
-				if (controller.signal.aborted) return;
-				setSnapshot((current) => ({
-					...current,
-					freshness: {
-						...current.freshness,
-						status: "failed",
-						lastAttemptedAt: new Date().toISOString(),
-					},
-				}));
-			}
-		}
-		void checkForNewerPosts();
-		return () => controller.abort();
-	}, [feedPath]);
-	return snapshot;
+export function noNewPostsSince(
+	freshness: SnapshotFreshness,
+	postsThrough: string | null,
+): string | null {
+	if (!postsThrough || !freshness.dataSyncedAt) return null;
+	return Date.parse(freshness.dataSyncedAt) - Date.parse(postsThrough) >
+		STALE_AFTER_MS
+		? postsThrough
+		: null;
+}
+
+/** Shown under a page's introduction, so a reader knows the list is old before reading it. */
+export function NoNewPosts({ since }: { since: string }) {
+	return (
+		<p role="status" className="trader-surface px-5 py-4 text-sm">
+			<strong>
+				No new posts since{" "}
+				<time dateTime={since}>{formatRecordedTime(since)}</time>.
+			</strong>{" "}
+			Tradely Posts has none newer, so this list shows the last posts it holds.
+		</p>
+	);
+}
+
+/** No read has passed yet, or there is no source here: the page says so rather than show nothing. */
+export function SourceUnavailableNotice({
+	state,
+}: {
+	state: "unavailable" | "unconfigured";
+}) {
+	return (
+		<Empty role="status" className="trader-surface">
+			<EmptyHeader>
+				<EmptyTitle>
+					{state === "unconfigured"
+						? "No source configured"
+						: "This list is unavailable right now"}
+				</EmptyTitle>
+				<EmptyDescription>
+					{state === "unconfigured"
+						? "This copy of the site can't read Tradely Posts, so there is nothing to list."
+						: "Tradely reads it live from its source and will try again within a minute."}
+				</EmptyDescription>
+			</EmptyHeader>
+		</Empty>
+	);
 }
 
 type FreshnessDate = { label: string; dateTime: string | null; text: string };
@@ -67,7 +92,7 @@ export function FreshnessPanel({
 	return (
 		<div className="flex flex-col gap-2">
 			<dl
-				aria-label="Saved-post data freshness"
+				aria-label="Data freshness"
 				className="flex flex-wrap gap-x-10 gap-y-4"
 			>
 				{dates.map(({ label, dateTime, text }) => (
@@ -81,7 +106,7 @@ export function FreshnessPanel({
 			</dl>
 			{isDelayed(freshness) ? (
 				<p role="status" className="text-sm">
-					<strong>Refresh delayed.</strong> Showing the last saved data.
+					<strong>Refresh delayed.</strong> Showing the last data read.
 					{freshness.lastAttemptedAt ? (
 						<>
 							{" "}

@@ -15,19 +15,23 @@ import {
 	PLATFORMS,
 	type PostSnapshot,
 	type TraderProfile,
+	type TradersPageData,
 } from "./model";
-import { savedProfiles, savedSnapshot } from "./saved-data";
 import {
 	FreshnessPanel,
+	NoNewPosts,
+	noNewPostsSince,
 	OpenOptionTrades,
 	RemovalContact,
 	recordedDate,
-	useLatestSnapshot,
+	SourceUnavailableNotice,
 } from "./snapshot-ui";
 import { MostViewedTraders } from "./top-traders";
 import { TraderDirectory } from "./trader-directory";
 
-const FEED_PATH = "/api/options-traders";
+const TITLE = "Traders to follow";
+const DESCRIPTION =
+	"Public X posts from the last 21 days on technicals, fundamentals and options flow, and the traders who wrote them. Sorted by views, which measure attention, not accuracy.";
 
 function Freshness({
 	snapshot,
@@ -37,20 +41,12 @@ function Freshness({
 	postsThrough: string | null;
 }) {
 	const { freshness } = snapshot;
-	const savedThrough = latestPostAt(savedSnapshot.posts);
-	// Only a later post counts: the live feed answers with a new object even when nothing changed.
-	const newer =
-		freshness.status === "success" &&
-		postsThrough !== null &&
-		(savedThrough === null ||
-			Date.parse(postsThrough) > Date.parse(savedThrough));
 	return (
 		<FreshnessPanel
 			freshness={freshness}
 			dates={[
-				// A sync that was never recorded is not a date to show.
 				...(freshness.dataSyncedAt
-					? [recordedDate("Data synced", freshness.dataSyncedAt)]
+					? [recordedDate("Last read", freshness.dataSyncedAt)]
 					: []),
 				recordedDate("Posts through", postsThrough),
 				{
@@ -63,16 +59,54 @@ function Freshness({
 					: []),
 			]}
 		>
-			These dates describe the saved posts across all languages.
-			{newer ? " Newer posts were added when this page loaded." : ""}
+			These dates describe the posts on this page, across all languages.
 		</FreshnessPanel>
 	);
 }
 
-export function OptionsTradersPage() {
-	const snapshot = useLatestSnapshot<LiveSnapshot>(savedSnapshot, FEED_PATH);
-	// The feed builds the trader list from the same read as its posts, so the two always agree.
-	const profiles: readonly TraderProfile[] = snapshot.profiles ?? savedProfiles;
+function Disclaimer() {
+	return (
+		<p className="text-muted-foreground text-xs leading-relaxed">
+			Educational and informational only, not financial advice. Inclusion is not
+			an endorsement. Reddit karma is not tracked, and post metrics change over
+			time. See the{" "}
+			<AppLink
+				to="/risk-disclosure"
+				className="trader-link underline underline-offset-4"
+			>
+				risk disclosure
+			</AppLink>
+			. <RemovalContact />
+		</p>
+	);
+}
+
+export function OptionsTradersPage({ data }: { data: TradersPageData }) {
+	if (data.state === "ready") return <TradersPage snapshot={data.snapshot} />;
+	return (
+		<main lang="en" className="page-shell options-traders-page">
+			<EnglishOnlyNote />
+			<PageIntro
+				eyebrow="Who to read"
+				title={TITLE}
+				description={DESCRIPTION}
+				className="options-traders-intro"
+			>
+				<div className="flex flex-wrap gap-3">
+					<OpenOptionTrades surface="options_traders" variant="outline" />
+				</div>
+			</PageIntro>
+			<SourceUnavailableNotice state={data.state} />
+			<Disclaimer />
+		</main>
+	);
+}
+
+function TradersPage({ snapshot }: { snapshot: LiveSnapshot }) {
+	// The store builds the trader list from the same read as its posts, so the two always agree.
+	const profiles: readonly TraderProfile[] = snapshot.profiles ?? [];
+	const postsThrough = latestPostAt(snapshot.posts);
+	const staleSince = noNewPostsSince(snapshot.freshness, postsThrough);
 	const posts = useMemo(
 		() => attachAuthors(profiles, snapshot.posts),
 		[profiles, snapshot.posts],
@@ -104,8 +138,8 @@ export function OptionsTradersPage() {
 			<EnglishOnlyNote />
 			<PageIntro
 				eyebrow="Who to read"
-				title="Traders to follow"
-				description="Public X posts from the last 21 days on technicals, fundamentals and options flow, and the traders who wrote them. Sorted by views, which measure attention, not accuracy."
+				title={TITLE}
+				description={DESCRIPTION}
 				aside={<MostViewedTraders traders={mostViewed} />}
 				className="options-traders-intro"
 			>
@@ -123,6 +157,8 @@ export function OptionsTradersPage() {
 					plan.
 				</p>
 			</PageIntro>
+
+			{staleSince ? <NoNewPosts since={staleSince} /> : null}
 
 			<nav aria-label="On this page" className="flex flex-wrap gap-2">
 				{[
@@ -166,10 +202,7 @@ export function OptionsTradersPage() {
 				<h2 id="method-title" className="trader-section-title">
 					How this list is built
 				</h2>
-				<Freshness
-					snapshot={snapshot}
-					postsThrough={latestPostAt(snapshot.posts)}
-				/>
+				<Freshness snapshot={snapshot} postsThrough={postsThrough} />
 				<div className="grid gap-4 md:grid-cols-3">
 					{method.map((step) => (
 						<article key={step.title} className="trader-surface p-6">
@@ -205,18 +238,7 @@ export function OptionsTradersPage() {
 				</div>
 			</section>
 
-			<p className="text-muted-foreground text-xs leading-relaxed">
-				Educational and informational only, not financial advice. Inclusion is
-				not an endorsement. Reddit karma is not tracked, and post metrics change
-				over time. See the{" "}
-				<AppLink
-					to="/risk-disclosure"
-					className="trader-link underline underline-offset-4"
-				>
-					risk disclosure
-				</AppLink>
-				. <RemovalContact />
-			</p>
+			<Disclaimer />
 		</main>
 	);
 }

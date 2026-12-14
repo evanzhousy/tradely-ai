@@ -119,6 +119,22 @@ export type LiveSnapshot = PostSnapshot & {
 	embeds?: Record<string, Tweet>;
 };
 
+/** What a page's loader returns: the store's data, or why there is none to show. */
+export type PageData<Snapshot, Extra = object> =
+	| ({ state: "ready"; snapshot: Snapshot } & Extra)
+	| {
+			state: "unavailable" | "unconfigured";
+			snapshot: null;
+			reason: string | null;
+	  };
+
+/** The structured data's list: the first screen's short list, so it names only what is on screen. */
+export type DirectoryListItem = { name: string; url: string };
+export type TradersPageData = PageData<
+	LiveSnapshot,
+	{ listItems: DirectoryListItem[] }
+>;
+
 /** One prolific account can't fill the most-viewed list, and the saved list stays small. */
 export const MAX_POSTS_PER_AUTHOR = 3;
 export const MAX_SAVED_POSTS = 300;
@@ -413,3 +429,11 @@ export function latestPostAt(
 		null,
 	);
 }
+
+export const directoryListItems = (
+	profiles: readonly TraderProfile[],
+): DirectoryListItem[] =>
+	mostViewedTraders(profiles).map((profile) => ({
+		name: `${profile.name} (${formatHandle(profile)})`,
+		url: profile.profileUrl,
+	}));

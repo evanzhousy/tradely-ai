@@ -1,16 +1,23 @@
-import { getRequest } from "@tanstack/react-start/server";
+import {
+	getRequest,
+	setResponseHeader,
+	setResponseStatus,
+} from "@tanstack/react-start/server";
 import { env } from "@tradely/env/server";
 import { getCache, waitUntil } from "@vercel/functions";
 import { fetchTweet, type Tweet } from "react-tweet/api";
 import { z } from "zod";
 
 import {
+	directoryListItems,
 	embeddedPosts,
 	type LiveSnapshot,
 	MAX_EMBEDS,
+	type PageData,
 	type SavedPost,
 	type SnapshotFreshness,
 	type TraderProfile,
+	type TradersPageData,
 } from "@/features/options-traders/model";
 import type { RedditSnapshot } from "@/features/options-traders/reddit-model";
 import { savedProfiles } from "@/features/options-traders/saved-data";
@@ -29,7 +36,7 @@ import { traderKey } from "./tradely-posts.server";
  * cold starts and deploys. Nothing is committed to the repository and no job copies it.
  *
  * A snapshot under 15 minutes old is served as it is. Older, it is served and a read runs after the
- * response; older than 6 hours, or with none at all, a request waits up to 12 seconds for the read,
+ * response; older than 6 hours, or with none at all, a request waits up to 15 seconds for the read,
  * which goes on for the next visitor if it takes longer. A read either passes every check or
  * changes only the status, so a page shows the last good data with an honest note, or, before any
  * read has passed, an honest "unavailable".
@@ -37,7 +44,7 @@ import { traderKey } from "./tradely-posts.server";
 
 const FRESH_MS = 15 * 60_000;
 const WAIT_AFTER_MS = 6 * 3_600_000;
-const WAIT_MS = 12_000;
+const WAIT_MS = 15_000;
 const READ_TIMEOUT_MS = 60_000;
 /** After a failed read, unless Notion asks for longer. */
 const RETRY_MS = 60_000;
@@ -272,22 +279,25 @@ async function readNotion(
 	attemptedAt: string,
 ): Promise<StoreData> {
 	const signal = AbortSignal.timeout(READ_TIMEOUT_MS);
+	const started = Date.now();
 	const x = await createXReader(token)(signal);
-	// One after the other, so the two reads together stay under Notion's request rate.
-	const reddit = await createRedditReader(token)(signal);
+	const xMs = Date.now() - started;
 	const snapshot = buildLiveSnapshot(x, attemptedAt);
 	if (
-		(snapshot.posts.length < MIN_X_POSTS &&
-			(previous?.x.posts.length ?? 0) >= MIN_X_POSTS) ||
-		(reddit.posts.length === 0 && (previous?.reddit.posts.length ?? 0) > 0)
+		snapshot.posts.length < MIN_X_POSTS &&
+		(previous?.x.posts.length ?? 0) >= MIN_X_POSTS
 	) {
 		throw new SourceUnavailable("partial", "too_few_rows");
 	}
-	const { embeds, checkedAt, gone } = await checkEmbeds(
-		snapshot.posts,
-		previous,
-		attemptedAt,
-	);
+	// Notion is read one request at a time, so the two reads together stay under its rate; the X
+	// lookups go to X, so they run while Notion answers the Reddit read.
+	const [reddit, { embeds, checkedAt, gone }] = await Promise.all([
+		createRedditReader(token)(signal),
+		checkEmbeds(snapshot.posts, previous, attemptedAt),
+	]);
+	if (reddit.posts.length === 0 && (previous?.reddit.posts.length ?? 0) > 0) {
+		throw new SourceUnavailable("partial", "too_few_rows");
+	}
 	const authors = [...x.authors, ...reddit.authors].filter(
 		(row) => !gone.has(row.postId),
 	);
@@ -297,6 +307,9 @@ async function readNotion(
 			avatars[row.handle.toLowerCase()] = row.avatarSource;
 		}
 	}
+	console.info(
+		`Options traders read X posts in ${xMs} ms, then Reddit posts and X embeds in ${Date.now() - started - xMs} ms`,
+	);
 	if (gone.size > 0) {
 		console.warn(
 			`Options traders left out ${gone.size} posts X says are gone: ${[...gone].join(", ")}`,
@@ -463,3 +476,54 @@ export async function feedResponse(page: "x" | "reddit"): Promise<Response> {
 		},
 	);
 }
+
+/** The first request for a page, not a server function call from a page already in the browser. */
+function isDocumentRequest() {
+	try {
+		return !new URL(getRequest().url).pathname.startsWith(
+			process.env.TSS_SERVER_FN_BASE ?? "/_serverFn",
+		);
+	} catch {
+		return false;
+	}
+}
+
+async function pageData<Snapshot extends { freshness: SnapshotFreshness }>(
+	pick: (data: StoreData) => Snapshot,
+): Promise<PageData<Snapshot>> {
+	const state = await loadStore({ wait: true });
+	if (state.kind === "ready") {
+		const snapshot = pick(state.data);
+		return {
+			state: "ready",
+			snapshot: {
+				...snapshot,
+				freshness: withAttempt(snapshot.freshness, state.attempt),
+			},
+		};
+	}
+	// An empty page is not a page to index, or to keep: a search engine and a CDN both come back.
+	if (isDocumentRequest()) {
+		setResponseStatus(503);
+		setResponseHeader("Retry-After", "60");
+	}
+	return {
+		state: state.kind,
+		snapshot: null,
+		reason:
+			state.kind === "unavailable" ? (state.attempt?.reason ?? null) : null,
+	};
+}
+
+export async function loadTradersPage(): Promise<TradersPageData> {
+	const result = await pageData((data) => data.x);
+	return result.state === "ready"
+		? {
+				...result,
+				listItems: directoryListItems(result.snapshot.profiles ?? []),
+			}
+		: result;
+}
+
+export const loadRedditPage = (): Promise<PageData<RedditSnapshot>> =>
+	pageData((data) => data.reddit);

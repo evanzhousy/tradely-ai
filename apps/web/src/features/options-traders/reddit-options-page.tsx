@@ -29,28 +29,29 @@ import {
 	formatMetricsChecked,
 	formatRecordedTime,
 	latestPostAt,
+	type PageData,
 } from "./model";
 import {
 	DEFAULT_REDDIT_FILTERS,
 	type RedditFilters,
 	type RedditPost,
+	type RedditSnapshot,
 	redditContributors,
 	selectRedditPosts,
 	subredditCounts,
 } from "./reddit-model";
-import { savedRedditSnapshot } from "./saved-reddit";
 import {
 	FreshnessPanel,
 	isDelayed,
+	NoNewPosts,
+	noNewPostsSince,
 	OpenOptionTrades,
 	RemovalContact,
 	recordedDate,
-	useLatestSnapshot,
+	SourceUnavailableNotice,
 } from "./snapshot-ui";
 import { TopicEmpty, TopicTabs, topicCounts } from "./topic-tabs";
 import { TraderRoster } from "./trader-roster";
-
-const FEED_PATH = "/api/reddit-options";
 
 const NO_SUMMARIES = new Map();
 
@@ -312,9 +313,19 @@ const METHOD = [
 	},
 ];
 
-export function RedditOptionsPage() {
-	const snapshot = useLatestSnapshot(savedRedditSnapshot, FEED_PATH);
-	const { posts, freshness } = snapshot;
+const NO_POSTS: readonly RedditPost[] = [];
+
+export function RedditOptionsPage({
+	data,
+}: {
+	data: PageData<RedditSnapshot>;
+}) {
+	const snapshot = data.state === "ready" ? data.snapshot : null;
+	const posts = snapshot?.posts ?? NO_POSTS;
+	const postsThrough = latestPostAt(posts);
+	const staleSince = snapshot
+		? noNewPostsSince(snapshot.freshness, postsThrough)
+		: null;
 	// Alphabetical on purpose: these are pseudonymous users, not a ranking of people.
 	const contributors = useMemo(() => redditContributors(posts), [posts]);
 	const { capture } = useAnalytics();
@@ -373,6 +384,8 @@ export function RedditOptionsPage() {
 					a free trial or paid plan.
 				</p>
 			</PageIntro>
+
+			{staleSince ? <NoNewPosts since={staleSince} /> : null}
 
 			<section
 				id="posts"
@@ -439,7 +452,7 @@ export function RedditOptionsPage() {
 							</ul>
 						</nav>
 					</>
-				) : (
+				) : data.state === "ready" ? (
 					<Empty className="trader-surface">
 						<EmptyHeader>
 							<EmptyTitle>No posts listed yet</EmptyTitle>
@@ -448,32 +461,36 @@ export function RedditOptionsPage() {
 							</EmptyDescription>
 						</EmptyHeader>
 					</Empty>
+				) : (
+					<SourceUnavailableNotice state={data.state} />
 				)}
 			</section>
 
-			<section
-				id="contributors"
-				aria-labelledby="contributors-title"
-				className="trader-section"
-			>
-				<div className="flex flex-col gap-2">
-					<h2 id="contributors-title" className="trader-section-title">
-						Who wrote these posts
-					</h2>
-					<p className="max-w-3xl text-muted-foreground text-sm leading-relaxed">
-						The {contributors.length}{" "}
-						{contributors.length === 1 ? "user" : "users"} behind the posts
-						above, in alphabetical order. This is not a ranking, and inclusion
-						is not an endorsement. Reddit karma is not tracked.
-					</p>
-				</div>
-				<TraderRoster
-					profiles={contributors}
-					summaries={NO_SUMMARIES}
-					surface="options_traders_reddit"
-					placement="contributors"
-				/>
-			</section>
+			{posts.length > 0 ? (
+				<section
+					id="contributors"
+					aria-labelledby="contributors-title"
+					className="trader-section"
+				>
+					<div className="flex flex-col gap-2">
+						<h2 id="contributors-title" className="trader-section-title">
+							Who wrote these posts
+						</h2>
+						<p className="max-w-3xl text-muted-foreground text-sm leading-relaxed">
+							The {contributors.length}{" "}
+							{contributors.length === 1 ? "user" : "users"} behind the posts
+							above, in alphabetical order. This is not a ranking, and inclusion
+							is not an endorsement. Reddit karma is not tracked.
+						</p>
+					</div>
+					<TraderRoster
+						profiles={contributors}
+						summaries={NO_SUMMARIES}
+						surface="options_traders_reddit"
+						placement="contributors"
+					/>
+				</section>
+			) : null}
 
 			<section
 				id="method"
@@ -483,14 +500,14 @@ export function RedditOptionsPage() {
 				<h2 id="method-title" className="trader-section-title">
 					How this list is built
 				</h2>
-				{posts.length > 0 || isDelayed(freshness) ? (
+				{snapshot && (posts.length > 0 || isDelayed(snapshot.freshness)) ? (
 					<FreshnessPanel
-						freshness={freshness}
+						freshness={snapshot.freshness}
 						dates={[
-							...(freshness.dataSyncedAt
-								? [recordedDate("Data synced", freshness.dataSyncedAt)]
+							...(snapshot.freshness.dataSyncedAt
+								? [recordedDate("Last read", snapshot.freshness.dataSyncedAt)]
 								: []),
-							recordedDate("Posts through", latestPostAt(posts)),
+							recordedDate("Posts through", postsThrough),
 							{
 								label: "Metrics read",
 								dateTime: null,
