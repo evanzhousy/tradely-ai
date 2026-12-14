@@ -1,4 +1,5 @@
 import {
+	forgetMissingAvatar,
 	loadStore,
 	rememberMissingAvatar,
 } from "./options-traders-store.server";
@@ -91,7 +92,8 @@ async function fetchImage(url: string): Promise<Fetched> {
 /**
  * The 200 px picture X holds for this handle, fetched from the link Tradely Posts gave in the last
  * read. A 404 is asked again once, then at the size the link names, before the route answers 404.
- * A page shows the trader's initial when this answers anything but an image.
+ * The store records a 404 answer against the link, and a picture clears the link's 404s. A page shows
+ * the trader's initial when this answers anything but an image.
  */
 export async function avatarResponse(handle: string): Promise<Response> {
 	if (!HANDLE.test(handle)) return noImage(404, 3600);
@@ -124,6 +126,7 @@ export async function avatarResponse(handle: string): Promise<Response> {
 		const fetched = await fetchImage(url);
 		if (fetched.kind === "failed") return noImage(502, fetched.sMaxAge);
 		if (fetched.kind === "image") {
+			forgetMissingAvatar(source);
 			return new Response(fetched.image, {
 				headers: {
 					"Content-Type": fetched.type,
