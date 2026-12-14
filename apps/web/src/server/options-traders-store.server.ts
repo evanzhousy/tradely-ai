@@ -59,11 +59,11 @@ const READING_TTL_SECONDS = 90;
  * such answer. X's image host sometimes answers 404 for a picture it has, so a link counts as missing
  * only after two 404s at least 5 minutes apart; a read then leaves it off the page, so a browser
  * doesn't request it. A picture the route gets from X clears its link's 404s, so the next read shows it
- * again. A link is forgotten a day after its latest 404, so a picture left off while it flapped is back
- * within a day, and a dead link is left off again after two more 404s. A new link is tried at once.
+ * again. A link is forgotten 7 days after its latest 404, so a picture left off while it flapped is back
+ * within a week, and a dead link is left off again after two more 404s. A new link is tried at once.
  */
 const AVATAR_MISSES_KEY = "options-traders/avatar-misses/v1";
-const AVATAR_MISS_KEEP_MS = 86_400_000;
+const AVATAR_MISS_KEEP_MS = 7 * 86_400_000;
 const AVATAR_MISS_CONFIRM_MS = 5 * 60_000;
 const avatarMissesSchema = z.record(
 	z.string(),
