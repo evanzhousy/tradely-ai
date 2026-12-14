@@ -493,11 +493,21 @@ export type StoreState =
  * The day Tradely Posts last changed, for the sitemap: when the collector last wrote a row in the
  * stored read. Never starts a read.
  */
-export async function directoryUpdated(): Promise<string | null> {
+/**
+ * What the sitemap and llms.txt take from the stored read, without starting one: the day Tradely
+ * Posts last changed, and whether the trader page lists anyone. Both are null with nothing stored.
+ */
+export async function directoryIndexState(): Promise<{
+	updated: string | null;
+	listsTraders: boolean | null;
+}> {
 	const state = await loadStore({ wait: false });
-	if (state.kind !== "ready") return null;
+	if (state.kind !== "ready") return { updated: null, listsTraders: null };
 	const { freshness, digestWindow } = state.data.x;
-	return (freshness.sourceUpdatedAt ?? digestWindow.to).slice(0, 10);
+	return {
+		updated: (freshness.sourceUpdatedAt ?? digestWindow.to).slice(0, 10),
+		listsTraders: state.data.traderPosts.length > 0,
+	};
 }
 
 /**

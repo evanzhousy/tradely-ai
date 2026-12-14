@@ -354,9 +354,16 @@ const escapeXml = (value: string) =>
 		.replace(/"/g, "&quot;")
 		.replace(/'/g, "&apos;");
 
-/** `updated` adds dates known only on the server, such as a page's last data sync, by path. */
-export function sitemapXml(updated: Record<string, string> = {}): string {
+/**
+ * `updated` adds dates known only on the server, such as a page's last data sync, by path; `leaveOut`
+ * drops pages that are noindex for now, such as the trader page while it lists no one.
+ */
+export function sitemapXml(
+	updated: Record<string, string> = {},
+	leaveOut: readonly string[] = [],
+): string {
 	return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexablePages()
+		.filter((page) => !leaveOut.includes(page.path))
 		.map((page) => {
 			const lastmod = updated[page.path] ?? page.updated;
 			return `  <url><loc>${escapeXml(canonicalUrl(page.path))}</loc>${lastmod ? `<lastmod>${escapeXml(lastmod)}</lastmod>` : ""}</url>`;
@@ -368,9 +375,14 @@ const plainTitle = (page: SeoPage) => page.title.replace(/ \| Tradely$/, "");
 const llmsLink = (page: SeoPage, note = "") =>
 	`- [${plainTitle(page)}](${canonicalUrl(page.path)}): ${page.description}${note}`;
 
-/** A plain map of the indexable site for AI assistants (llmstxt.org), from the same page list as the sitemap. */
-export function llmsTxt(): string {
-	const pages = indexablePages();
+/**
+ * A plain map of the indexable site for AI assistants (llmstxt.org), from the same page list as the
+ * sitemap, and leaving out the same pages.
+ */
+export function llmsTxt(leaveOut: readonly string[] = []): string {
+	const pages = indexablePages().filter(
+		(page) => !leaveOut.includes(page.path),
+	);
 	const section = (test: (path: string) => boolean) =>
 		pages.filter((page) => test(page.path));
 	const start = section((path) => path === "/" || path.startsWith("/courses/"));
