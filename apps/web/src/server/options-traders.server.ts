@@ -1,25 +1,12 @@
-import { getTweet } from "react-tweet/api";
 import { z } from "zod";
 
-import savedEmbeds from "@/features/options-traders/data/x-embeds.json";
-import {
-	embeddedPosts,
-	type LiveSnapshot,
-	type PostSnapshot,
-	type SavedPost,
-	topPostsByViews,
+import type {
+	PostSnapshot,
+	SavedPost,
+	TraderProfile,
 } from "@/features/options-traders/model";
-import {
-	savedProfiles,
-	savedSnapshot,
-} from "@/features/options-traders/saved-data";
-import {
-	createNotionClient,
-	createSnapshotFeed,
-	plainText,
-	rowSchema,
-} from "./notion.server";
-import { createRedditReader } from "./reddit-options.server";
+import { topPostsByViews } from "@/features/options-traders/model";
+import { createNotionClient, plainText, rowSchema } from "./notion.server";
 import {
 	type AuthorRow,
 	buildTraders,
@@ -32,17 +19,13 @@ import {
 	postIdOf,
 	queryPosts,
 	topicOf,
-	traderKey,
-	windowStart,
 } from "./tradely-posts.server";
 
 /**
- * The X posts in Tradely Posts from the last 21 days, and the traders who wrote them on X and, over
- * Reddit's 30 days, on Reddit. A read takes two schema checks and about 14 paged requests.
+ * The X posts in Tradely Posts from the 21 days that end on the newest one, and the traders who
+ * wrote them. A read takes a schema check, one query for the newest post and about 12 paged requests.
  */
 
-const READ_TIMEOUT_MS = 60_000;
-/** The same window the saved snapshot keeps, so both look alike. */
 const WINDOW_DAYS = 21;
 
 /** The properties the X read uses; each is checked against Notion before any row is read. */
@@ -120,10 +103,10 @@ export function createXReader(
 ) {
 	return async (signal: AbortSignal): Promise<XRead> => {
 		const client = createNotionClient(token, signal, request, now);
-		const from = windowStart(now(), WINDOW_DAYS);
-		const rows = await queryPosts(client, {
+		const { rows, from } = await queryPosts(client, {
 			source: "X",
-			from,
+			windowDays: WINDOW_DAYS,
+			now: now(),
 			fields: FIELDS,
 			sort: { property: "Posted at", direction: "descending" },
 		});
@@ -234,39 +217,6 @@ export function createXReader(
 	};
 }
 
-/**
- * Notion is the record for which posts show and what they say. The weekly sync re-reads X's numbers
- * later than the collector does, so a saved post's numbers stay while they were read on a later day.
- * Each author row takes its post's numbers too, so a trader's top views, the most-viewed aside and
- * the order of the cards all read the number the trader's own posts show.
- */
-export function withSavedNumbers(saved: PostSnapshot, read: XRead): XRead {
-	const savedById = new Map(saved.posts.map((post) => [post.id, post]));
-	const posts = read.posts.map((post) => {
-		const known = savedById.get(post.id);
-		if (
-			!known ||
-			(known.metricsCapturedAt ?? "").slice(0, 10) <=
-				(post.metricsCapturedAt ?? "").slice(0, 10)
-		) {
-			return post;
-		}
-		return {
-			...post,
-			views: known.views,
-			likes: known.likes,
-			reposts: known.reposts,
-			metricsCapturedAt: known.metricsCapturedAt,
-		};
-	});
-	const byId = new Map(posts.map((post) => [post.id, post]));
-	const authors = read.authors.map((row) => {
-		const post = byId.get(row.postId);
-		return post ? { ...row, views: post.views, likes: post.likes } : row;
-	});
-	return { ...read, posts, authors };
-}
-
 export function buildLiveSnapshot(read: XRead, syncedAt: string): PostSnapshot {
 	return {
 		version: 1,
@@ -284,82 +234,23 @@ export function buildLiveSnapshot(read: XRead, syncedAt: string): PostSnapshot {
 	};
 }
 
-/** Avatars are image files in this repository, written by the sync script. */
-const savedAvatars = new Map(
-	savedProfiles.map((profile) => [traderKey(profile), profile.avatar]),
-);
-
 /**
- * The trader list from every author with a visible post, on either platform. The weekly sync saves
- * a copy of an avatar only for authors of saved X posts, so only they carry its source link.
+ * The trader list from every author with a visible post, on either platform. `avatarOf` gives the
+ * picture a page may show for a trader, or null to show their initial.
  */
-function tradersFor(
+export function tradersFor(
 	authors: readonly AuthorRow[],
-	posts: readonly SavedPost[],
-) {
-	const withPosts = new Set(posts.map((post) => post.handle.toLowerCase()));
-	return buildTraders(authors, (key) => savedAvatars.get(key) ?? null).map(
-		({ avatarSource, ...profile }) =>
-			avatarSource &&
-			profile.platform === "x.com" &&
-			withPosts.has(profile.handle.toLowerCase())
-				? { ...profile, avatarSource }
-				: profile,
-	);
-}
-
-const EMBED_TIMEOUT_MS = 4000;
-const saved = (
-	savedEmbeds as unknown as { tweets: NonNullable<LiveSnapshot["embeds"]> }
-).tweets;
-
-/**
- * X's own data for each embedded post, so posts the live feed added since the weekly sync show as
- * embeds too. Saved and earlier entries are reused; the rest come from X's syndication endpoint on
- * the server. A post X does not return in time keeps Tradely's card on the page.
- */
-async function withEmbeds(
-	snapshot: LiveSnapshot,
-	previous: LiveSnapshot["embeds"],
-): Promise<LiveSnapshot> {
-	const entries = await Promise.all(
-		embeddedPosts(snapshot.posts).map(async (post) => {
-			const known = previous?.[post.id] ?? saved[post.id];
-			if (known) return [post.id, known] as const;
-			try {
-				const tweet = await getTweet(post.id, {
-					signal: AbortSignal.timeout(EMBED_TIMEOUT_MS),
-				});
-				return tweet?.id_str === post.id ? ([post.id, tweet] as const) : null;
-			} catch {
-				return null;
-			}
+	avatarOf: (
+		profile: TraderProfile & { avatarSource?: string },
+	) => string | null,
+): TraderProfile[] {
+	return buildTraders(authors, () => null).map(
+		({ avatarSource, ...profile }) => ({
+			...profile,
+			avatar: avatarOf({
+				...profile,
+				...(avatarSource ? { avatarSource } : {}),
+			}),
 		}),
 	);
-	return {
-		...snapshot,
-		embeds: Object.fromEntries(entries.filter((entry) => entry !== null)),
-	};
 }
-
-export const optionsTradersFeedResponse = createSnapshotFeed<LiveSnapshot>({
-	name: "Options traders",
-	saved: savedSnapshot,
-	refresh: async (token, lastGood, attemptedAt) => {
-		const signal = AbortSignal.timeout(READ_TIMEOUT_MS);
-		const read = withSavedNumbers(lastGood, await createXReader(token)(signal));
-		// One after the other, so the two reads together stay under Notion's request rate.
-		const reddit = await createRedditReader(token)(signal);
-		const snapshot = buildLiveSnapshot(read, attemptedAt);
-		return withEmbeds(
-			{
-				...snapshot,
-				profiles: tradersFor(
-					[...read.authors, ...reddit.authors],
-					snapshot.posts,
-				),
-			},
-			lastGood.embeds,
-		);
-	},
-});

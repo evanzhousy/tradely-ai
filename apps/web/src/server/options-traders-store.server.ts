@@ -1,0 +1,465 @@
+import { getRequest } from "@tanstack/react-start/server";
+import { env } from "@tradely/env/server";
+import { getCache, waitUntil } from "@vercel/functions";
+import { fetchTweet, type Tweet } from "react-tweet/api";
+import { z } from "zod";
+
+import {
+	embeddedPosts,
+	type LiveSnapshot,
+	MAX_EMBEDS,
+	type SavedPost,
+	type SnapshotFreshness,
+	type TraderProfile,
+} from "@/features/options-traders/model";
+import type { RedditSnapshot } from "@/features/options-traders/reddit-model";
+import { savedProfiles } from "@/features/options-traders/saved-data";
+import { SourceUnavailable } from "./notion.server";
+import {
+	buildLiveSnapshot,
+	createXReader,
+	tradersFor,
+} from "./options-traders.server";
+import { createRedditReader, redditSnapshot } from "./reddit-options.server";
+import { traderKey } from "./tradely-posts.server";
+
+/**
+ * The one store both options-traders pages read: Tradely Posts, read straight from Notion, kept as
+ * the last good snapshot in this instance's memory and in Vercel's Runtime Cache, which outlives
+ * cold starts and deploys. Nothing is committed to the repository and no job copies it.
+ *
+ * A snapshot under 15 minutes old is served as it is. Older, it is served and a read runs after the
+ * response; older than 6 hours, or with none at all, a request waits up to 12 seconds for the read,
+ * which goes on for the next visitor if it takes longer. A read either passes every check or
+ * changes only the status, so a page shows the last good data with an honest note, or, before any
+ * read has passed, an honest "unavailable".
+ */
+
+const FRESH_MS = 15 * 60_000;
+const WAIT_AFTER_MS = 6 * 3_600_000;
+const WAIT_MS = 12_000;
+const READ_TIMEOUT_MS = 60_000;
+/** After a failed read, unless Notion asks for longer. */
+const RETRY_MS = 60_000;
+
+/** The record's shape is in the key, so a deploy that changes it starts from Notion, not a stale shape. */
+const CACHE_KEY = "options-traders/snapshot/v1";
+/** Set while one instance reads, so another doesn't start a second read against Notion's rate. */
+const READING_KEY = "options-traders/reading/v1";
+const CACHE_TTL_SECONDS = 14 * 86_400;
+const READING_TTL_SECONDS = 90;
+/** The Runtime Cache keeps items up to 2 MB. */
+const MAX_CACHE_BYTES = 1_900_000;
+
+/**
+ * A read with far fewer X posts than the last good one is more likely a collector fault than a real
+ * week, so it keeps the last good data. Hiding rows still works: no removal drops a window below this.
+ */
+const MIN_X_POSTS = 50;
+
+const EMBED_TIMEOUT_MS = 4000;
+/** An embed is confirmed with X once a day, so a deleted post leaves within a day. */
+const EMBED_CHECK_MS = 86_400_000;
+const MAX_EMBED_LOOKUPS = 24;
+
+export type StoreData = {
+	/** When the read behind this data passed. */
+	readAt: string;
+	x: LiveSnapshot;
+	reddit: RedditSnapshot;
+	/** X avatar links by lower-case handle, for Tradely's avatar route; never sent to a page. */
+	avatars: Record<string, string>;
+	/** When each embed was last confirmed with X. */
+	embedsCheckedAt: Record<string, string>;
+};
+
+type Attempt = {
+	at: string;
+	status: "partial" | "failed";
+	reason: string;
+	retryAt: string;
+};
+
+type StoreRecord = {
+	version: 1;
+	data: StoreData | null;
+	attempt: Attempt | null;
+};
+
+const recordSchema = z.object({
+	version: z.literal(1),
+	data: z
+		.looseObject({
+			readAt: z.iso.datetime({ offset: true }),
+			x: z.looseObject({ posts: z.array(z.unknown()) }),
+			reddit: z.looseObject({ posts: z.array(z.unknown()) }),
+			avatars: z.record(z.string(), z.string()),
+			embedsCheckedAt: z.record(z.string(), z.string()),
+		})
+		.nullable(),
+	attempt: z
+		.object({
+			at: z.string(),
+			status: z.enum(["partial", "failed"]),
+			reason: z.string(),
+			retryAt: z.string(),
+		})
+		.nullable(),
+});
+
+const cache = getCache({ namespace: "tradely" });
+
+let memory: StoreRecord = { version: 1, data: null, attempt: null };
+let reading: Promise<void> | undefined;
+
+const time = (value: string | null | undefined) =>
+	value ? Date.parse(value) : Number.NEGATIVE_INFINITY;
+
+/** The newer of two records: data read later wins, then the later attempt. */
+function newer(a: StoreRecord, b: StoreRecord): StoreRecord {
+	const readA = time(a.data?.readAt);
+	const readB = time(b.data?.readAt);
+	if (readA !== readB) return readA > readB ? a : b;
+	return time(a.attempt?.at) >= time(b.attempt?.at) ? a : b;
+}
+
+async function fromCache(): Promise<StoreRecord | null> {
+	try {
+		const parsed = recordSchema.safeParse(await cache.get(CACHE_KEY));
+		return parsed.success ? (parsed.data as StoreRecord) : null;
+	} catch {
+		return null;
+	}
+}
+
+async function toCache(record: StoreRecord) {
+	const size = JSON.stringify(record).length;
+	if (size > MAX_CACHE_BYTES) {
+		console.error(`Options traders store too large to cache: ${size} bytes`);
+		return;
+	}
+	try {
+		await cache.set(CACHE_KEY, record, {
+			ttl: CACHE_TTL_SECONDS,
+			tags: ["options-traders"],
+		});
+	} catch (error) {
+		console.error("Options traders store not cached", error);
+	}
+}
+
+/** A deploy or another instance may hold a newer record; this instance's own copy is checked first. */
+async function current(): Promise<StoreRecord> {
+	if (Date.now() - time(memory.data?.readAt) >= FRESH_MS) {
+		const cached = await fromCache();
+		if (cached) memory = newer(cached, memory);
+	}
+	return memory;
+}
+
+/** Keeps a read going after the response, on Vercel; a long-running local server needs nothing. */
+function afterResponse(promise: Promise<unknown>) {
+	let request:
+		| (Request & { waitUntil?: (p: Promise<unknown>) => void })
+		| undefined;
+	try {
+		request = getRequest();
+	} catch {
+		request = undefined;
+	}
+	if (request?.waitUntil) request.waitUntil(promise);
+	else waitUntil(promise);
+}
+
+/**
+ * X's own data for a post, or `gone` when X's embed endpoint confirms it was deleted or its account
+ * is private or suspended. Anything else is unknown, and an unknown post stays with Tradely's card.
+ */
+async function lookUp(post: SavedPost): Promise<Tweet | "gone" | null> {
+	try {
+		const result = await fetchTweet(post.id, {
+			signal: AbortSignal.timeout(EMBED_TIMEOUT_MS),
+		});
+		if (result.data?.id_str === post.id) return result.data;
+		if (!result.notFound && !result.tombstone) return null;
+		const oembed = new URL("https://publish.x.com/oembed");
+		oembed.searchParams.set("omit_script", "1");
+		oembed.searchParams.set("url", post.url);
+		const response = await fetch(oembed, {
+			redirect: "error",
+			signal: AbortSignal.timeout(EMBED_TIMEOUT_MS),
+		});
+		return response.status === 404 || response.status === 403 ? "gone" : null;
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * The embeds for the {@link MAX_EMBEDS} most-viewed posts, and the posts X confirms are gone, which
+ * leave the page and hand their slot to the next post. An embed is reused for a day before X is
+ * asked again; a failed lookup keeps the last one.
+ */
+async function checkEmbeds(
+	posts: readonly SavedPost[],
+	previous: StoreData | null,
+	checkedNow: string,
+) {
+	const embeds: Record<string, Tweet> = {};
+	const checkedAt: Record<string, string> = {};
+	const gone = new Set<string>();
+	const order = embeddedPosts(posts);
+	// `embeddedPosts` stops at the cap; the posts after it fill a slot a gone post frees.
+	const queue = [
+		...order,
+		...posts
+			.filter((post) => post.views !== null && !order.includes(post))
+			.sort(
+				(a, b) => (b.views ?? 0) - (a.views ?? 0) || a.id.localeCompare(b.id),
+			),
+	];
+	let index = 0;
+	let slots = 0;
+	let lookups = 0;
+	while (slots < MAX_EMBEDS && index < queue.length) {
+		const batch = queue.slice(index, index + MAX_EMBEDS - slots);
+		index += batch.length;
+		const results = await Promise.all(
+			batch.map(async (post) => {
+				const known = previous?.x.embeds?.[post.id];
+				const checked = previous?.embedsCheckedAt[post.id];
+				if (
+					(known &&
+						checked &&
+						Date.parse(checkedNow) - Date.parse(checked) < EMBED_CHECK_MS) ||
+					lookups >= MAX_EMBED_LOOKUPS
+				) {
+					return { post, tweet: known, checked };
+				}
+				lookups += 1;
+				const found = await lookUp(post);
+				if (found === "gone") return { post, gone: true as const };
+				return found
+					? { post, tweet: found, checked: checkedNow }
+					: { post, tweet: known, checked };
+			}),
+		);
+		for (const result of results) {
+			if ("gone" in result) {
+				gone.add(result.post.id);
+				continue;
+			}
+			slots += 1;
+			if (result.tweet) {
+				embeds[result.post.id] = result.tweet;
+				checkedAt[result.post.id] = result.checked ?? checkedNow;
+			}
+		}
+	}
+	return { embeds, checkedAt, gone };
+}
+
+/** Avatars are image files in this repository, written by the sync script. */
+const savedAvatars = new Map(
+	savedProfiles.map((profile) => [traderKey(profile), profile.avatar]),
+);
+const savedAvatar = (profile: TraderProfile) =>
+	savedAvatars.get(traderKey(profile)) ?? null;
+
+async function readNotion(
+	token: string,
+	previous: StoreData | null,
+	attemptedAt: string,
+): Promise<StoreData> {
+	const signal = AbortSignal.timeout(READ_TIMEOUT_MS);
+	const x = await createXReader(token)(signal);
+	// One after the other, so the two reads together stay under Notion's request rate.
+	const reddit = await createRedditReader(token)(signal);
+	const snapshot = buildLiveSnapshot(x, attemptedAt);
+	if (
+		(snapshot.posts.length < MIN_X_POSTS &&
+			(previous?.x.posts.length ?? 0) >= MIN_X_POSTS) ||
+		(reddit.posts.length === 0 && (previous?.reddit.posts.length ?? 0) > 0)
+	) {
+		throw new SourceUnavailable("partial", "too_few_rows");
+	}
+	const { embeds, checkedAt, gone } = await checkEmbeds(
+		snapshot.posts,
+		previous,
+		attemptedAt,
+	);
+	const authors = [...x.authors, ...reddit.authors].filter(
+		(row) => !gone.has(row.postId),
+	);
+	const avatars: Record<string, string> = {};
+	for (const row of x.authors) {
+		if (row.avatarSource && !avatars[row.handle.toLowerCase()]) {
+			avatars[row.handle.toLowerCase()] = row.avatarSource;
+		}
+	}
+	if (gone.size > 0) {
+		console.warn(
+			`Options traders left out ${gone.size} posts X says are gone: ${[...gone].join(", ")}`,
+		);
+	}
+	return {
+		readAt: attemptedAt,
+		x: {
+			...snapshot,
+			posts: snapshot.posts.filter((post) => !gone.has(post.id)),
+			profiles: tradersFor(authors, savedAvatar),
+			embeds,
+		},
+		reddit: redditSnapshot(reddit, attemptedAt),
+		avatars,
+		embedsCheckedAt: checkedAt,
+	};
+}
+
+async function read(token: string) {
+	const attemptedAt = new Date().toISOString();
+	const previous = memory.data;
+	try {
+		const data = await readNotion(token, previous, attemptedAt);
+		memory = newer({ version: 1, data, attempt: null }, memory);
+	} catch (error) {
+		const unavailable = error instanceof SourceUnavailable ? error : undefined;
+		const invalid = error instanceof z.ZodError;
+		const reason =
+			unavailable?.code ??
+			(invalid
+				? "invalid_source"
+				: error instanceof DOMException && error.name === "TimeoutError"
+					? "read_timed_out"
+					: "read_failed");
+		console.error(`Options traders kept its last good data: ${reason}`);
+		memory = {
+			version: 1,
+			data: memory.data,
+			attempt: {
+				at: attemptedAt,
+				status: unavailable?.health ?? (invalid ? "partial" : "failed"),
+				reason,
+				retryAt: new Date(
+					Date.now() + Math.max(RETRY_MS, unavailable?.retryAfterMs ?? 0),
+				).toISOString(),
+			},
+		};
+	}
+	await toCache(memory);
+}
+
+/** One read at a time on this instance, and none while another instance holds the reading mark. */
+function startRead(token: string, force: boolean): Promise<void> {
+	if (reading) return reading;
+	reading = (async () => {
+		try {
+			if (!force && (await cache.get(READING_KEY).catch(() => null))) return;
+			await cache
+				.set(READING_KEY, Date.now(), { ttl: READING_TTL_SECONDS })
+				.catch(() => undefined);
+			await read(token);
+		} finally {
+			await cache.delete(READING_KEY).catch(() => undefined);
+			reading = undefined;
+		}
+	})();
+	return reading;
+}
+
+export type StoreState =
+	/** No token here, so nothing can be read: local work without Notion. */
+	| { kind: "unconfigured" }
+	/** No read has passed yet, or the last good data expired. */
+	| { kind: "unavailable"; attempt: Attempt | null }
+	| { kind: "ready"; data: StoreData; attempt: Attempt | null };
+
+/**
+ * The store as a page should show it. `wait` lets a page request wait for a read when the data is
+ * missing or older than 6 hours; the avatar route never waits, so an image can't start a read.
+ */
+export async function loadStore({
+	wait,
+}: {
+	wait: boolean;
+}): Promise<StoreState> {
+	const token = env.NOTION_API_TOKEN;
+	let record = await current();
+	if (!token) {
+		return record.data
+			? { kind: "ready", data: record.data, attempt: record.attempt }
+			: { kind: "unconfigured" };
+	}
+	const age = Date.now() - time(record.data?.readAt);
+	const retryLater = Date.now() < time(record.attempt?.retryAt);
+	if (wait && age >= FRESH_MS && !retryLater) {
+		const blocking = age >= WAIT_AFTER_MS;
+		const pending = startRead(token, blocking);
+		if (blocking) {
+			const finished = await Promise.race([
+				pending.then(() => true),
+				new Promise<false>((resolve) => setTimeout(resolve, WAIT_MS, false)),
+			]);
+			if (!finished) afterResponse(pending);
+			record = memory;
+		} else {
+			afterResponse(pending);
+		}
+	}
+	return record.data
+		? { kind: "ready", data: record.data, attempt: record.attempt }
+		: { kind: "unavailable", attempt: record.attempt };
+}
+
+/** A snapshot's freshness with the store's last attempt, when that attempt failed after the data. */
+export function withAttempt(
+	freshness: SnapshotFreshness,
+	attempt: Attempt | null,
+): SnapshotFreshness {
+	if (!attempt || time(attempt.at) <= time(freshness.dataSyncedAt)) {
+		return freshness;
+	}
+	return {
+		...freshness,
+		status: attempt.status,
+		lastAttemptedAt: attempt.at,
+		reason: attempt.reason,
+	};
+}
+
+const FRESH_CACHE =
+	"public, max-age=0, s-maxage=900, stale-while-revalidate=21600";
+/** Failures are cached briefly too, so visitors cannot multiply retries against Notion. */
+const DELAYED_CACHE = "public, max-age=0, s-maxage=300";
+const UNAVAILABLE_CACHE = "public, max-age=0, s-maxage=60";
+
+/** The JSON view of one page's data, for anything that links the feed rather than the page. */
+export async function feedResponse(page: "x" | "reddit"): Promise<Response> {
+	const state = await loadStore({ wait: true });
+	if (state.kind === "unconfigured") {
+		return new Response(null, {
+			status: 204,
+			headers: { "Cache-Control": DELAYED_CACHE },
+		});
+	}
+	if (state.kind === "unavailable") {
+		return Response.json(
+			{ status: "unavailable", reason: state.attempt?.reason ?? null },
+			{
+				status: 503,
+				headers: { "Retry-After": "60", "Cache-Control": UNAVAILABLE_CACHE },
+			},
+		);
+	}
+	const snapshot = page === "x" ? state.data.x : state.data.reddit;
+	const freshness = withAttempt(snapshot.freshness, state.attempt);
+	return Response.json(
+		{ ...snapshot, freshness },
+		{
+			headers: {
+				"Cache-Control":
+					freshness.status === "success" ? FRESH_CACHE : DELAYED_CACHE,
+			},
+		},
+	);
+}

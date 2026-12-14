@@ -4,13 +4,7 @@ import type {
 	RedditPost,
 	RedditSnapshot,
 } from "@/features/options-traders/reddit-model";
-import { savedRedditSnapshot } from "@/features/options-traders/saved-reddit";
-import {
-	createNotionClient,
-	createSnapshotFeed,
-	plainText,
-	rowSchema,
-} from "./notion.server";
+import { createNotionClient, plainText, rowSchema } from "./notion.server";
 import {
 	type AuthorRow,
 	checkProperties,
@@ -22,16 +16,14 @@ import {
 	postIdOf,
 	queryPosts,
 	topicOf,
-	windowStart,
 } from "./tradely-posts.server";
 
 /**
- * The Reddit posts in Tradely Posts from the last 30 days, most liked first. One unfinished or
+ * The Reddit posts in Tradely Posts from the 30 days that end on the newest one, most liked first. One unfinished or
  * mistyped row stays off the page and is logged; a changed property still fails the read, because
  * then every row would look unfinished and the whole list would vanish.
  */
 
-const READ_TIMEOUT_MS = 30_000;
 const WINDOW_DAYS = 30;
 /** More than a reader will scroll, and it keeps the feed small. */
 const MAX_POSTS = 200;
@@ -99,10 +91,10 @@ export function createRedditReader(
 ) {
 	return async (signal: AbortSignal): Promise<RedditRead> => {
 		const client = createNotionClient(token, signal, request, now);
-		const from = windowStart(now(), WINDOW_DAYS);
-		const rows = await queryPosts(client, {
+		const { rows, from } = await queryPosts(client, {
 			source: "Reddit",
-			from,
+			windowDays: WINDOW_DAYS,
+			now: now(),
 			fields: FIELDS,
 			sort: { property: "Likes", direction: "descending" },
 		});
@@ -219,13 +211,3 @@ export function redditSnapshot(
 		posts: read.posts.slice(0, MAX_POSTS),
 	};
 }
-
-export const redditOptionsFeedResponse = createSnapshotFeed({
-	name: "Reddit options",
-	saved: savedRedditSnapshot,
-	refresh: async (token, _lastGood, attemptedAt) =>
-		redditSnapshot(
-			await createRedditReader(token)(AbortSignal.timeout(READ_TIMEOUT_MS)),
-			attemptedAt,
-		),
-});

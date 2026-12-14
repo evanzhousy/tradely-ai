@@ -1,13 +1,8 @@
-import { env } from "@tradely/env/server";
 import { z } from "zod";
 
-import type { SnapshotFreshness } from "@/features/options-traders/model";
-
 /**
- * Reads Notion through the read-only integration and serves the result as a CDN-cached feed.
- *
- * A page renders its saved snapshot, then asks its feed once, so a slow read never delays it. A read
- * either passes every check or changes nothing: a reader sees the last good data and an honest status.
+ * Reads Notion through the read-only integration. A read either passes every check or throws a
+ * `SourceUnavailable`, so the store keeps its last good data and an honest status.
  */
 
 /** Fixed official origin: nothing in a request can choose a URL. */
@@ -17,15 +12,8 @@ const NOTION_VERSION = "2026-03-11";
 /** Notion allows about three requests per second; this keeps a read under that. */
 const REQUEST_SPACING_MS = 350;
 const MAX_ROWS = 5_000;
-/** Between reads, so a CDN miss on every region or a burst of visitors shares one read. */
-const READ_COOLDOWN_MS = 60_000;
 
-const FRESH_CACHE =
-	"public, max-age=0, s-maxage=3600, stale-while-revalidate=86400";
-/** Failures are cached briefly too, so visitors cannot multiply retries against Notion. */
-const DELAYED_CACHE = "public, max-age=0, s-maxage=300";
-
-type Health = "partial" | "failed";
+export type Health = "partial" | "failed";
 
 export class SourceUnavailable extends Error {
 	constructor(
@@ -145,7 +133,12 @@ export function createNotionClient(
 		}
 	}
 
-	return { get: (path: string) => api(path), paginate };
+	return {
+		get: (path: string) => api(path),
+		/** One page only, for a query that asks for a single row. */
+		post: (path: string, body: object) => api(path, body),
+		paginate,
+	};
 }
 
 /** The `filter_properties` query string, so a read asks only for the fields it uses. */
@@ -153,79 +146,3 @@ export const fieldsQuery = (names: readonly string[]) =>
 	names
 		.map((name) => `filter_properties=${encodeURIComponent(name)}`)
 		.join("&");
-
-/**
- * One feed per saved snapshot. `refresh` builds the next snapshot, or throws to keep the last good
- * one. Without a token the saved snapshot is final: 204 tells the page there is nothing to ask for.
- */
-export function createSnapshotFeed<
-	Snapshot extends { freshness: SnapshotFreshness },
->({
-	name,
-	saved,
-	refresh,
-}: {
-	name: string;
-	saved: Snapshot;
-	refresh: (
-		token: string,
-		lastGood: Snapshot,
-		attemptedAt: string,
-	) => Promise<Snapshot>;
-}) {
-	type FeedResult = { snapshot: Snapshot; fresh: boolean };
-
-	let lastGood = saved;
-	let latest: FeedResult = { snapshot: saved, fresh: false };
-	let pending: Promise<FeedResult> | undefined;
-	let nextReadAt = 0;
-
-	async function read(token: string): Promise<FeedResult> {
-		const attemptedAt = new Date().toISOString();
-		let cooldown = READ_COOLDOWN_MS;
-		try {
-			lastGood = await refresh(token, lastGood, attemptedAt);
-			latest = { snapshot: lastGood, fresh: true };
-		} catch (error) {
-			const unavailable =
-				error instanceof SourceUnavailable ? error : undefined;
-			const invalid = error instanceof z.ZodError;
-			cooldown = Math.max(cooldown, unavailable?.retryAfterMs ?? 0);
-			const code =
-				unavailable?.code ?? (invalid ? "invalid_source" : "read_failed");
-			console.error(`${name} feed kept its last good data: ${code}`);
-			latest = {
-				fresh: false,
-				snapshot: {
-					...lastGood,
-					freshness: {
-						...lastGood.freshness,
-						status: unavailable?.health ?? (invalid ? "partial" : "failed"),
-						lastAttemptedAt: attemptedAt,
-					},
-				},
-			};
-		}
-		nextReadAt = Date.now() + cooldown;
-		return latest;
-	}
-
-	return async function feedResponse(): Promise<Response> {
-		const token = env.NOTION_API_TOKEN;
-		if (!token) {
-			return new Response(null, {
-				status: 204,
-				headers: { "Cache-Control": DELAYED_CACHE },
-			});
-		}
-		if (!pending && Date.now() >= nextReadAt) {
-			pending = read(token).finally(() => {
-				pending = undefined;
-			});
-		}
-		const { snapshot, fresh } = pending ? await pending : latest;
-		return Response.json(snapshot, {
-			headers: { "Cache-Control": fresh ? FRESH_CACHE : DELAYED_CACHE },
-		});
-	};
-}

@@ -38,6 +38,7 @@
 		"@tradely/ui": "workspace:*",
 		"@ui-sdk/core": "0.1.0-beta.13",
 		"@ui-sdk/react": "0.1.0-beta.13",
+		"@vercel/functions": "4.0.0",
 		"ai": "^7.0.93",
 		"dotenv": "catalog:",
 		"drizzle-orm": "^0.45.2",

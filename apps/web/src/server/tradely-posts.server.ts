@@ -9,7 +9,7 @@ import {
 import {
 	type createNotionClient,
 	fieldsQuery,
-	type rowSchema,
+	rowSchema,
 	SourceUnavailable,
 } from "./notion.server";
 
@@ -74,50 +74,80 @@ export function checkProperties(
 }
 
 /**
- * The first day of a window of `days` calendar days that ends today (UTC). Midnight is a whole
- * minute, as `Posted at` is, so the query and the saved window agree on every row.
+ * The first day of a window of `days` calendar days that ends on `end`'s day (UTC). Midnight is a
+ * whole minute, as `Posted at` is, so the query and the page's window agree on every row.
  */
-export const windowStart = (now: number, days: number) =>
+export const windowStart = (end: number, days: number) =>
 	new Date(
-		Math.floor(now / DAY_MS) * DAY_MS - (days - 1) * DAY_MS,
+		Math.floor(end / DAY_MS) * DAY_MS - (days - 1) * DAY_MS,
 	).toISOString();
 
+const newestSchema = z.object({ results: z.array(rowSchema).max(1) });
+
 /**
- * Every visible row of one source posted since `from`, paged to the end. The schema is checked first,
- * so a changed property fails as `source_schema_changed` rather than as an empty page.
+ * Every visible row of one source in the `windowDays` that end on its newest visible post, paged to
+ * the end. Ending on the newest post rather than today means a collector that stops leaves its last
+ * posts up, marked as old, instead of an empty page. The schema is checked first, so a changed
+ * property fails as `source_schema_changed` rather than as an empty page.
  */
 export async function queryPosts(
 	client: NotionClient,
 	{
 		source,
-		from,
+		windowDays,
+		now,
 		fields,
 		sort,
 	}: {
 		source: "X" | "Reddit";
-		from: string;
+		windowDays: number;
+		now: number;
 		fields: readonly PropertyName[];
 		sort: { property: PropertyName; direction: "ascending" | "descending" };
 	},
-): Promise<unknown[]> {
+): Promise<{ rows: unknown[]; from: string }> {
 	const schema = dataSourceSchema.parse(
 		await client.get(`data_sources/${TRADELY_POSTS_SOURCE}`),
 	);
 	checkProperties(schema.properties as Properties, fields);
-	return client.paginate(
+	const visible = [
+		{ property: "Source", select: { equals: source } },
+		{ property: "Hidden", checkbox: { equals: false } },
+	];
+	const newest = newestSchema.parse(
+		await client.post(
+			`data_sources/${TRADELY_POSTS_SOURCE}/query?${fieldsQuery(["Posted at"])}`,
+			{
+				page_size: 1,
+				filter: {
+					and: [
+						...visible,
+						{ property: "Posted at", date: { is_not_empty: true } },
+					],
+				},
+				sorts: [{ property: "Posted at", direction: "descending" }],
+			},
+		),
+	);
+	const newestAt = momentTime(
+		newest.results[0]?.properties["Posted at"]?.date?.start,
+	);
+	// A post dated in the future can't pull the window past today.
+	const from = windowStart(Math.min(now, newestAt ?? now), windowDays);
+	const rows = await client.paginate(
 		`data_sources/${TRADELY_POSTS_SOURCE}/query?${fieldsQuery(fields)}`,
 		{
 			page_size: 100,
 			filter: {
 				and: [
-					{ property: "Source", select: { equals: source } },
-					{ property: "Hidden", checkbox: { equals: false } },
+					...visible,
 					{ property: "Posted at", date: { on_or_after: from } },
 				],
 			},
 			sorts: [sort],
 		},
 	);
+	return { rows, from };
 }
 
 /** `Post ID` is `x:<id>` or `reddit:<id>`; an unprefixed id is accepted, another source's is not. */

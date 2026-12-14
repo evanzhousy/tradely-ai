@@ -4,10 +4,10 @@ export const Route = createFileRoute("/api/options-traders")({
 	server: {
 		handlers: {
 			GET: async () => {
-				const { optionsTradersFeedResponse } = await import(
-					"@/server/options-traders.server"
+				const { feedResponse } = await import(
+					"@/server/options-traders-store.server"
 				);
-				return optionsTradersFeedResponse();
+				return feedResponse("x");
 			},
 		},
 	},

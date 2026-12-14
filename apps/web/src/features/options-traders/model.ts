@@ -101,6 +101,8 @@ export type SnapshotFreshness = {
 	sourceUpdatedAt: string | null;
 	lastAttemptedAt: string | null;
 	status: "unrecorded" | "success" | "partial" | "failed";
+	/** Why the last read failed, such as `source_not_shared`, while the page shows older data. */
+	reason?: string;
 };
 
 export type PostSnapshot = {
