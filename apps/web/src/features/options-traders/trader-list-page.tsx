@@ -54,7 +54,8 @@ import { XPostCard } from "./x-post-card";
 const TITLE = "Options traders on X";
 const DESCRIPTION = `Everyone who posted about options on X at least ${MIN_TRADER_POSTS} times in the last 21 days, with their most-viewed post, the tickers they name most and the kinds of trade they post about. Views measure attention, not accuracy.`;
 
-function IntroLinks() {
+/** The intro's links; the method link only where the method section is on the page. */
+function IntroLinks({ method }: { method: boolean }) {
 	return (
 		<div className="flex flex-wrap gap-2 sm:gap-3">
 			<AppLink
@@ -64,9 +65,11 @@ function IntroLinks() {
 				<ArrowLeftIcon aria-hidden="true" size={16} className="me-1.5" />
 				Back to the posts
 			</AppLink>
-			<a href="#method" className={buttonVariants({ variant: "outline" })}>
-				How this list is built
-			</a>
+			{method ? (
+				<a href="#method" className={buttonVariants({ variant: "outline" })}>
+					How this list is built
+				</a>
+			) : null}
 		</div>
 	);
 }
@@ -80,7 +83,7 @@ export function TraderListPage({ data }: { data: TraderListData }) {
 		>
 			<EnglishOnlyNote />
 			<PageIntro eyebrow="Who to read" title={TITLE} description={DESCRIPTION}>
-				<IntroLinks />
+				<IntroLinks method={false} />
 			</PageIntro>
 			<SourceUnavailableNotice state={data.state} />
 			<Disclaimer />
@@ -140,7 +143,7 @@ function ListedTraders({ list }: { list: TraderList }) {
 		>
 			<EnglishOnlyNote />
 			<PageIntro eyebrow="Who to read" title={TITLE} description={DESCRIPTION}>
-				<IntroLinks />
+				<IntroLinks method />
 			</PageIntro>
 
 			<section
