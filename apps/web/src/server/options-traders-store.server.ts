@@ -605,7 +605,9 @@ export async function traderPostsResponse(handle: string): Promise<Response> {
 	if (!TRADER_HANDLE.test(handle)) {
 		return Response.json({ status: "invalid_handle" }, { status: 400 });
 	}
-	const state = await loadStore({ wait: false });
+	// Waits like the pages and the feed JSON: an instance with nothing in memory or the shared cache
+	// reads the posts (once, across instances) rather than answering 503 to a reader opening a trader.
+	const state = await loadStore({ wait: true });
 	if (state.kind !== "ready") {
 		return Response.json(
 			{ status: "unavailable" },
