@@ -243,9 +243,11 @@ function TraderSearch({
 		>
 			<SearchField
 				label={t("optionsTraders.findTrader")}
-				placeholder={t("optionsTraders.searchTraders", {
-					count: traders.length,
-				})}
+				placeholder={
+					traders.length === 1
+						? t("optionsTraders.searchTradersOne")
+						: t("optionsTraders.searchTraders", { count: traders.length })
+				}
 				value={query}
 				lang={lang}
 				onChange={setQuery}

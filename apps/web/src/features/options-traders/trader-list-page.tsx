@@ -369,9 +369,13 @@ function TraderFilterBar({
 			<div className="trader-list-controls">
 				<SearchField
 					label={t("optionsTraders.findTrader")}
-					placeholder={t("optionsTraders.searchTraders", {
-						count: list.traders.length,
-					})}
+					placeholder={
+						list.traders.length === 1
+							? t("optionsTraders.searchTradersOne")
+							: t("optionsTraders.searchTraders", {
+									count: list.traders.length,
+								})
+					}
 					value={filters.query}
 					lang={lang}
 					onChange={(query) => onChange({ ...filters, query })}
