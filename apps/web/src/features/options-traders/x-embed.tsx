@@ -32,20 +32,24 @@ export function XPostEmbed({
 }) {
 	const { capture } = useAnalytics();
 	const enriched = useMemo(() => enrichTweet(tweet), [tweet]);
-	// The author's picture comes through Tradely's avatar route; quoted authors keep X's.
+	// The author's picture comes through Tradely's avatar route, or is a blank circle when there is
+	// none, so the author's own picture never loads from X. Quoted authors keep X's.
 	const components = useMemo(
 		() => ({
-			AvatarImg: (props: ComponentProps<"img">) => (
-				<img
-					{...props}
-					alt={props.alt ?? ""}
-					src={
-						props.alt === tweet.user.name && post.author.avatar
-							? post.author.avatar
-							: props.src
-					}
-				/>
-			),
+			AvatarImg: (props: ComponentProps<"img">) => {
+				if (props.alt !== tweet.user.name) {
+					return <img {...props} alt={props.alt ?? ""} />;
+				}
+				return post.author.avatar ? (
+					<img {...props} alt={props.alt ?? ""} src={post.author.avatar} />
+				) : (
+					<span
+						aria-hidden="true"
+						className={`${props.className ?? ""} block rounded-full bg-muted`}
+						style={{ width: props.width, height: props.height }}
+					/>
+				);
+			},
 		}),
 		[post.author.avatar, tweet.user.name],
 	);
