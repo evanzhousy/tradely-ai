@@ -144,6 +144,58 @@ export function optionsTradersStructuredData(
 	};
 }
 
+/** The trader page's list: the traders its first screen shows, under the X page in the breadcrumbs. */
+export function traderListStructuredData(
+	profiles: readonly { name: string; url: string }[],
+	minPosts: number,
+) {
+	const url = canonicalUrl("/options-traders/traders");
+	return {
+		type: "application/ld+json",
+		children: serializeJsonLd({
+			"@context": "https://schema.org",
+			"@graph": [
+				organization,
+				{
+					"@type": "BreadcrumbList",
+					itemListElement: [
+						{
+							"@type": "ListItem",
+							position: 1,
+							name: "Home",
+							item: `${SITE_ORIGIN}/`,
+						},
+						{
+							"@type": "ListItem",
+							position: 2,
+							name: "Traders to follow",
+							item: canonicalUrl("/options-traders"),
+						},
+						{
+							"@type": "ListItem",
+							position: 3,
+							name: "Options traders on X",
+							item: url,
+						},
+					],
+				},
+				{
+					"@type": "ItemList",
+					name: `Options traders with at least ${minPosts} posts on X in the last 21 days, ranked by their most-viewed post`,
+					url,
+					numberOfItems: profiles.length,
+					itemListElement: profiles.map((profile, index) => ({
+						"@type": "ListItem",
+						position: index + 1,
+						name: profile.name,
+						url: profile.url,
+					})),
+				},
+			],
+		}),
+	};
+}
+
 export function organizationStructuredData() {
 	return {
 		type: "application/ld+json",

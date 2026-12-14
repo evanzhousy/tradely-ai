@@ -15,9 +15,9 @@ import {
 } from "./feed-model";
 import { FeedPanel, formatRange } from "./feed-ui";
 import {
+	Disclaimer,
 	FreshnessPanel,
 	OpenOptionTrades,
-	RemovalContact,
 	SourceUnavailableNotice,
 } from "./snapshot-ui";
 import { TraderRail } from "./trader-rail";
@@ -48,22 +48,6 @@ function Freshness({ page }: { page: XPage }) {
 		>
 			These dates describe the posts on this page, across all languages.
 		</FreshnessPanel>
-	);
-}
-
-function Disclaimer() {
-	return (
-		<p className="text-muted-foreground text-xs leading-relaxed">
-			Educational and informational only, not financial advice. Inclusion is not
-			an endorsement, and post metrics change over time. See the{" "}
-			<AppLink
-				to="/risk-disclosure"
-				className="trader-link underline underline-offset-4"
-			>
-				risk disclosure
-			</AppLink>
-			. <RemovalContact />
-		</p>
 	);
 }
 

@@ -71,10 +71,13 @@ export function XPostCard({
 	post,
 	author,
 	position,
+	placement = "feed",
 }: {
 	post: FeedPost;
 	author: FeedTrader;
 	position: number;
+	/** Where the card's Open on X counts: the feed, or an opened trader on the trader page. */
+	placement?: "feed" | "traders_page";
 }) {
 	const { capture } = useAnalytics();
 	const { t, lang } = useUiText();
@@ -130,7 +133,7 @@ export function XPostCard({
 					onClick={() =>
 						capture("options_post_opened", {
 							surface: "options_traders",
-							placement: "feed",
+							placement,
 							platform: "x",
 							post_id: post.id,
 							position,

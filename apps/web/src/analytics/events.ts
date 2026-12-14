@@ -235,7 +235,7 @@ export type AnalyticsEventMap = {
 	/** A listed profile opened from an options-traders page; handles are public accounts shown there. */
 	options_profile_opened: {
 		surface: OptionsTradersSurface;
-		placement: "top_traders" | "directory" | "post_author";
+		placement: "top_traders" | "directory" | "post_author" | "traders_page";
 		platform: OptionsTradersPlatform;
 		handle: string;
 		rank?: number;
@@ -243,7 +243,7 @@ export type AnalyticsEventMap = {
 	/** A saved X post or listed Reddit post opened; `position` is its 1-based place in that list. */
 	options_post_opened: {
 		surface: OptionsTradersSurface;
-		placement: "feed";
+		placement: "feed" | "traders_page";
 		platform: "x" | "reddit";
 		post_id: string;
 		position: number;

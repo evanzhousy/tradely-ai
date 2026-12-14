@@ -1,6 +1,7 @@
 import { blogPosts, getBlogPost } from "@/content/blog";
 import { getLesson, tradingFlowCourse } from "@/content/course";
 import { getGuide, guides } from "@/content/guides";
+import { MIN_TRADER_POSTS } from "@/features/options-traders/trader-list-model";
 import { getLocalizedCourse } from "@/i18n/course";
 import { DEFAULT_LOCALE, type Locale } from "@/i18n/messages";
 import { guideShareCards, shareCards } from "./share-cards";
@@ -56,6 +57,14 @@ const staticPages: SeoPage[] = [
 		title: "Traders to Follow: X & Reddit | Tradely",
 		description:
 			"Public X and Reddit posts on technicals, fundamentals and options flow from the last few weeks, and the traders who wrote them.",
+		index: true,
+		sitemap: true,
+		image: "/brand/share/options-traders.png",
+	},
+	{
+		path: "/options-traders/traders",
+		title: "Options Traders on X: Who Posts Most | Tradely",
+		description: `Options traders who posted on X at least ${MIN_TRADER_POSTS} times in the last 21 days, with their most-viewed post, top tickers and kinds of trade. Views measure attention, not accuracy.`,
 		index: true,
 		sitemap: true,
 		image: "/brand/share/options-traders.png",

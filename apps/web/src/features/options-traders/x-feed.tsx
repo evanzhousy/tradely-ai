@@ -51,7 +51,7 @@ const limitFor = (index: number) =>
 	Math.ceil((index + 1) / FEED_STEP) * FEED_STEP;
 
 /** A language's name in the reader's language; "other" is the source's word for one it can't name. */
-function useLanguageName() {
+export function useLanguageName() {
 	const { t, locale } = useI18n();
 	return useMemo(() => {
 		const names = new Intl.DisplayNames(["zh-Hans"], {

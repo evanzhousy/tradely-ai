@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import type { XPageData } from "@/features/options-traders/feed-model";
+import type { TraderListData } from "@/features/options-traders/trader-list-model";
 
 /**
  * Each options-traders page reads the store on the server, for its first HTML and for later visits.
@@ -25,6 +26,26 @@ export const getTradersPage = createServerFn({ method: "GET" }).handler(
 			state: "ready",
 			snapshot: page,
 			listItems: firstScreenTraders(page, resolveLocale()),
+		};
+	},
+);
+
+/** The trader page gets the listed traders' summaries only; a trader's posts load when opened. */
+export const getTraderListPage = createServerFn({ method: "GET" }).handler(
+	async (): Promise<TraderListData> => {
+		const [{ loadTraderListPage }, { firstScreenListed, toTraderList }] =
+			await Promise.all([
+				import("./options-traders-store.server"),
+				import("@/features/options-traders/trader-list-model"),
+			]);
+		const data = await loadTraderListPage();
+		if (data.state !== "ready") return data;
+		const { traderPosts, ...snapshot } = data.snapshot;
+		const list = toTraderList(snapshot, traderPosts);
+		return {
+			state: "ready",
+			snapshot: list,
+			listItems: firstScreenListed(list),
 		};
 	},
 );

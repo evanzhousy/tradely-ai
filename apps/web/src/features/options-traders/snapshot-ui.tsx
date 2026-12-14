@@ -9,6 +9,7 @@ import { ExternalLinkIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { useAnalytics } from "@/analytics/context";
+import { AppLink } from "@/components/app-link";
 import { useI18n } from "@/i18n/provider";
 import { formatDay, formatMoment, formatRange } from "./feed-ui";
 import type { SnapshotFreshness } from "./model";
@@ -161,6 +162,23 @@ export function RemovalContact() {
 			</a>
 			.
 		</>
+	);
+}
+
+/** The X pages' closing note: what the list is and isn't, and how to be taken off it. */
+export function Disclaimer() {
+	return (
+		<p className="text-muted-foreground text-xs leading-relaxed">
+			Educational and informational only, not financial advice. Inclusion is not
+			an endorsement, and post metrics change over time. See the{" "}
+			<AppLink
+				to="/risk-disclosure"
+				className="trader-link underline underline-offset-4"
+			>
+				risk disclosure
+			</AppLink>
+			. <RemovalContact />
+		</p>
 	);
 }
 
