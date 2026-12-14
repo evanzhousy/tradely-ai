@@ -594,15 +594,17 @@ export async function feedResponse(page: "x" | "reddit"): Promise<Response> {
 const TRADER_HANDLE = /^[a-zA-Z0-9_]{1,15}$/;
 
 /**
- * One listed trader's posts, most viewed first, for the trader page when a reader opens them: the
- * feed API's `?trader=<handle>`. It never starts a read; the page that asks has just read the store.
+ * One listed trader's Options Flow posts, most viewed first, for the trader page when a reader opens
+ * them: the feed API's `?trader=<handle>`. It reads the store as the pages do, so data that is stale
+ * starts a read after the answer, and an instance with nothing to answer from reads first, waiting
+ * as long as a page would (then 503, as the page would be).
  */
 export async function traderPostsResponse(handle: string): Promise<Response> {
 	if (!TRADER_HANDLE.test(handle)) {
 		return Response.json({ status: "invalid_handle" }, { status: 400 });
 	}
-	// Waits like the pages and the feed JSON: an instance with nothing in memory or the shared cache
-	// reads the posts (once, across instances) rather than answering 503 to a reader opening a trader.
+	// An instance with nothing in memory or the shared cache reads the posts (once, across instances)
+	// rather than answering 503 straight away to a reader opening a trader.
 	const state = await loadStore({ wait: true });
 	if (state.kind !== "ready") {
 		return Response.json(
