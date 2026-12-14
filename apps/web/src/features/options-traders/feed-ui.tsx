@@ -160,7 +160,7 @@ export const KIND_TEXT: Record<
 	Spread: {
 		label: "optionsTraders.kindSpread",
 		definition: "optionsTraders.defineSpread",
-		lesson: "multi-leg-structures",
+		lesson: "first-spread-trade",
 	},
 	Call: {
 		label: "optionsTraders.kindCall",

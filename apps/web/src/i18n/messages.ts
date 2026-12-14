@@ -179,11 +179,11 @@ const messages = {
 		"optionsTraders.kindFlow": "Flow",
 		"optionsTraders.kindIV": "IV",
 		"optionsTraders.kind0DTE": "0DTE",
-		"optionsTraders.kindSpread": "Spreads",
+		"optionsTraders.kindSpread": "Spreads & combos",
 		"optionsTraders.kindCall": "Calls",
 		"optionsTraders.kindPut": "Puts",
 		"optionsTraders.defineFlow":
-			"The option trades printing on the tape, and the large or unusual ones traders point out.",
+			"Options trades as they happen, especially large or unusual ones that traders point out.",
 		"optionsTraders.defineIV":
 			"The volatility that makes a pricing model match an option's market price. It looks forward and is quoted per year.",
 		"optionsTraders.define0DTE":
@@ -626,7 +626,7 @@ const messages = {
 		"optionsTraders.kindCall": "看涨 Call",
 		"optionsTraders.kindPut": "看跌 Put",
 		"optionsTraders.defineFlow":
-			"成交记录里不断出现的期权交易，以及交易者指出的大额或异常成交。",
+			"实时发生的期权交易，尤其是交易者指出的大额或异常成交。",
 		"optionsTraders.defineIV":
 			"让定价模型与期权市场价格吻合的波动率。它面向未来，按年报价。",
 		"optionsTraders.define0DTE": "处于最后一天的期权：距到期零天。",
