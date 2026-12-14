@@ -53,6 +53,20 @@ const CACHE_KEY = "options-traders/snapshot/v2";
 const READING_KEY = "options-traders/reading/v1";
 const CACHE_TTL_SECONDS = 14 * 86_400;
 const READING_TTL_SECONDS = 90;
+/**
+ * Avatar links X answered 404 for, every way the avatar route asked, with the first and the latest
+ * such answer. X's image host sometimes answers 404 for a picture it has, so a link counts as missing
+ * only after two 404s at least 5 minutes apart; a read then leaves it off the page, so a browser
+ * doesn't request it. A link is forgotten 30 days after its latest 404, and a new link is tried at once.
+ */
+const AVATAR_MISSES_KEY = "options-traders/avatar-misses/v1";
+const AVATAR_MISS_KEEP_MS = 30 * 86_400_000;
+const AVATAR_MISS_CONFIRM_MS = 5 * 60_000;
+const avatarMissesSchema = z.record(
+	z.string(),
+	z.object({ first: z.iso.datetime(), last: z.iso.datetime() }),
+);
+type AvatarMisses = z.infer<typeof avatarMissesSchema>;
 /** The Runtime Cache keeps items up to 2 MB. */
 const MAX_CACHE_BYTES = 1_900_000;
 
@@ -270,6 +284,41 @@ async function checkEmbeds(
 	return { embeds, checkedAt, gone };
 }
 
+async function avatarMisses(): Promise<AvatarMisses> {
+	const parsed = avatarMissesSchema.safeParse(
+		await cache.get(AVATAR_MISSES_KEY).catch(() => null),
+	);
+	if (!parsed.success) return {};
+	const since = Date.now() - AVATAR_MISS_KEEP_MS;
+	return Object.fromEntries(
+		Object.entries(parsed.data).filter(
+			([, miss]) => Date.parse(miss.last) > since,
+		),
+	);
+}
+
+const isMissing = (miss: AvatarMisses[string] | undefined) =>
+	miss !== undefined &&
+	Date.parse(miss.last) - Date.parse(miss.first) >= AVATAR_MISS_CONFIRM_MS;
+
+/** One write at a time on this instance, since a page's pictures are requested together. */
+let avatarMissWrites: Promise<void> = Promise.resolve();
+
+/** Called by the avatar route when X has no picture at a link; a second 404 later confirms it. */
+export function rememberMissingAvatar(source: string): Promise<void> {
+	avatarMissWrites = avatarMissWrites
+		.then(async () => {
+			const misses = await avatarMisses();
+			const now = new Date().toISOString();
+			misses[source] = { first: misses[source]?.first ?? now, last: now };
+			await cache.set(AVATAR_MISSES_KEY, misses, {
+				ttl: AVATAR_MISS_KEEP_MS / 1000,
+			});
+		})
+		.catch(() => undefined);
+	return avatarMissWrites;
+}
+
 /** The path a page uses for an X trader's picture, answered by the avatar route. */
 const xAvatarPath = (handle: string) =>
 	`/api/options-traders/avatar/x/${handle}`;
@@ -304,10 +353,13 @@ async function readNotion(
 	);
 	// The link stays in the store for the avatar route; a page only gets Tradely's own path.
 	const avatars: Record<string, string> = {};
+	const misses = await avatarMisses();
 	const profiles = tradersFor(authors, (profile) => {
 		if (profile.platform !== "x.com" || !profile.avatarSource) return null;
 		avatars[profile.handle.toLowerCase()] = profile.avatarSource;
-		return xAvatarPath(profile.handle);
+		return isMissing(misses[profile.avatarSource])
+			? null
+			: xAvatarPath(profile.handle);
 	});
 	console.info(
 		`Options traders read X posts in ${xMs} ms, then Reddit posts and X embeds in ${Date.now() - started - xMs} ms`,
