@@ -339,16 +339,19 @@ function TraderFilterBar({
 				>
 					{t("optionsTraders.topicAll")}
 				</Chip>
-				{facets.values.map(({ value, count }) => (
-					<Chip
-						key={value}
-						pressed={filters.kind === value}
-						count={count}
-						onClick={() => onChange({ ...filters, kind: value })}
-					>
-						{t(KIND_TEXT[value].label)}
-					</Chip>
-				))}
+				{/* A kind no listed trader has (after the search) is left out, except the one in use. */}
+				{facets.values
+					.filter(({ value, count }) => count > 0 || filters.kind === value)
+					.map(({ value, count }) => (
+						<Chip
+							key={value}
+							pressed={filters.kind === value}
+							count={count}
+							onClick={() => onChange({ ...filters, kind: value })}
+						>
+							{t(KIND_TEXT[value].label)}
+						</Chip>
+					))}
 			</ChipRow>
 			<div className="trader-list-controls">
 				<SearchField
