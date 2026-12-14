@@ -8,6 +8,7 @@ import { getCache, waitUntil } from "@vercel/functions";
 import { fetchTweet, type Tweet } from "react-tweet/api";
 import { z } from "zod";
 
+import { previewText, toFeedPost } from "@/features/options-traders/feed-model";
 import {
 	embeddedPosts,
 	type LiveSnapshot,
@@ -17,6 +18,10 @@ import {
 	type SnapshotFreshness,
 } from "@/features/options-traders/model";
 import type { RedditSnapshot } from "@/features/options-traders/reddit-model";
+import {
+	isListed,
+	type TraderPostsResponse,
+} from "@/features/options-traders/trader-list-model";
 import { resolveLocale } from "@/i18n/locale";
 import { SourceUnavailable } from "./notion.server";
 import {
@@ -27,7 +32,7 @@ import {
 import { createRedditReader, redditSnapshot } from "./reddit-options.server";
 
 /**
- * The one store both options-traders pages read: Tradely Posts, read straight from Notion, kept as
+ * The one store the options-traders pages read: Tradely Posts, read straight from Notion, kept as
  * the last good snapshot in this instance's memory and in Vercel's Runtime Cache, which outlives
  * cold starts and deploys. Nothing is committed to the repository and no job copies it.
  *
@@ -47,7 +52,7 @@ const READ_TIMEOUT_MS = 60_000;
 const RETRY_MS = 60_000;
 
 /** The record's shape is in the key, so a deploy that changes it starts from Notion, not a stale shape. */
-const CACHE_KEY = "options-traders/snapshot/v2";
+const CACHE_KEY = "options-traders/snapshot/v3";
 /** Set while one instance reads, so another doesn't start a second read against Notion's rate. */
 const READING_KEY = "options-traders/reading/v1";
 const CACHE_TTL_SECONDS = 14 * 86_400;
@@ -91,6 +96,11 @@ export type StoreData = {
 	avatars: Record<string, string>;
 	/** When each embed was last confirmed with X. */
 	embedsCheckedAt: Record<string, string>;
+	/**
+	 * Every visible post in the window by a trader the trader page lists, most viewed first, its text
+	 * cut to a card's preview. Kept beside `x` so the X page and its JSON don't carry it.
+	 */
+	traderPosts: SavedPost[];
 };
 
 type Attempt = {
@@ -121,6 +131,7 @@ const recordSchema = z.object({
 			}),
 			avatars: z.record(z.string(), z.string()),
 			embedsCheckedAt: z.record(z.string(), z.string()),
+			traderPosts: z.array(z.unknown()),
 		})
 		.nullable(),
 	attempt: z
@@ -164,6 +175,7 @@ async function toCache(record: StoreRecord) {
 		console.error(`Options traders store too large to cache: ${size} bytes`);
 		return;
 	}
+	console.info(`Options traders store is ${size} bytes`);
 	try {
 		await cache.set(CACHE_KEY, record, {
 			ttl: CACHE_TTL_SECONDS,
@@ -380,8 +392,20 @@ async function readNotion(
 			? null
 			: xAvatarPath(profile.handle);
 	});
+	// The trader page's posts come from this read too, so a post count and the posts behind it agree.
+	const listed = new Set(
+		profiles.filter(isListed).map((profile) => profile.handle.toLowerCase()),
+	);
+	const traderPosts = x.posts
+		.filter(
+			(post) => !gone.has(post.id) && listed.has(post.handle.toLowerCase()),
+		)
+		.map((post) => ({ ...post, text: previewText(post.text) }))
+		.sort(
+			(a, b) => (b.views ?? -1) - (a.views ?? -1) || a.id.localeCompare(b.id),
+		);
 	console.info(
-		`Options traders read X posts in ${xMs} ms, then Reddit posts and X embeds in ${Date.now() - started - xMs} ms`,
+		`Options traders read X posts in ${xMs} ms, then Reddit posts and X embeds in ${Date.now() - started - xMs} ms; ${listed.size} traders listed with ${traderPosts.length} posts`,
 	);
 	if (gone.size > 0) {
 		console.warn(
@@ -399,6 +423,7 @@ async function readNotion(
 		reddit: redditSnapshot(reddit, attemptedAt),
 		avatars,
 		embedsCheckedAt: checkedAt,
+		traderPosts,
 	};
 }
 
@@ -570,6 +595,46 @@ export async function feedResponse(page: "x" | "reddit"): Promise<Response> {
 	);
 }
 
+const TRADER_HANDLE = /^[a-zA-Z0-9_]{1,15}$/;
+
+/**
+ * One listed trader's posts, most viewed first, for the trader page when a reader opens them: the
+ * feed API's `?trader=<handle>`. It never starts a read; the page that asks has just read the store.
+ */
+export async function traderPostsResponse(handle: string): Promise<Response> {
+	if (!TRADER_HANDLE.test(handle)) {
+		return Response.json({ status: "invalid_handle" }, { status: 400 });
+	}
+	const state = await loadStore({ wait: false });
+	if (state.kind !== "ready") {
+		return Response.json(
+			{ status: "unavailable" },
+			{
+				status: 503,
+				headers: { "Retry-After": "60", "Cache-Control": UNAVAILABLE_CACHE },
+			},
+		);
+	}
+	const key = handle.toLowerCase();
+	const posts = state.data.traderPosts.filter(
+		(post) => post.handle.toLowerCase() === key,
+	);
+	const freshness = withAttempt(state.data.x.freshness, state.attempt);
+	const cacheControl =
+		freshness.status === "success" ? FRESH_CACHE : DELAYED_CACHE;
+	if (posts.length === 0) {
+		return Response.json(
+			{ status: "not_listed" },
+			{ status: 404, headers: { "Cache-Control": cacheControl } },
+		);
+	}
+	const body: TraderPostsResponse = {
+		handle: posts[0]?.handle ?? handle,
+		posts: posts.map(toFeedPost),
+	};
+	return Response.json(body, { headers: { "Cache-Control": cacheControl } });
+}
+
 /** The first request for a page, not a server function call from a page already in the browser. */
 function isDocumentRequest() {
 	try {
@@ -611,6 +676,13 @@ async function pageData<Snapshot extends { freshness: SnapshotFreshness }>(
 /** The X page's loader reduces this to what it shows, and builds the structured data's list itself. */
 export async function loadTradersPage(): Promise<PageData<LiveSnapshot>> {
 	return pageData((data) => data.x);
+}
+
+/** The trader page's loader sums each listed trader up from their posts, from the same read. */
+export async function loadTraderListPage(): Promise<
+	PageData<LiveSnapshot & { traderPosts: SavedPost[] }>
+> {
+	return pageData((data) => ({ ...data.x, traderPosts: data.traderPosts }));
 }
 
 /** The summaries are Chinese, so only a reader in Chinese is sent them. */

@@ -6,6 +6,7 @@ import type {
 	LiveSnapshot,
 	PageData,
 	PostSnapshot,
+	SavedPost,
 	SnapshotFreshness,
 } from "./model";
 
@@ -26,7 +27,7 @@ export const TRADE_KINDS = [
 ] as const;
 export type TradeKind = (typeof TRADE_KINDS)[number];
 
-const isTradeKind = (value: string): value is TradeKind =>
+export const isTradeKind = (value: string): value is TradeKind =>
 	(TRADE_KINDS as readonly string[]).includes(value);
 
 /** A post as a card shows it: no field the page doesn't show, and the text cut to a preview. */
@@ -143,10 +144,42 @@ export function previewText(text: string): string {
 	return preview;
 }
 
-const byViews = (a: FeedPost, b: FeedPost) =>
+export const byViews = (a: FeedPost, b: FeedPost) =>
 	(b.views ?? -1) - (a.views ?? -1) || a.id.localeCompare(b.id);
 const byNewest = (a: FeedPost, b: FeedPost) =>
 	Date.parse(b.postedAt) - Date.parse(a.postedAt) || a.id.localeCompare(b.id);
+
+/** A saved post as a card shows it: the text cut to a preview, the kind one the chips know. */
+export function toFeedPost(post: SavedPost): FeedPost {
+	return {
+		id: post.id,
+		handle: post.handle,
+		postedAt: post.postedAt,
+		text: previewText(post.text),
+		language: post.language,
+		// "Other" is the source's placeholder, not a ticker a reader can look up.
+		tickers: post.tickers.filter((ticker) => ticker !== "Other"),
+		kind: isTradeKind(post.structure) ? post.structure : null,
+		views: post.views,
+		likes: post.likes,
+		reposts: post.reposts,
+	};
+}
+
+/** The first and last time the collector read these posts' numbers, or null with no reading. */
+export function metricsRange(
+	posts: readonly Pick<SavedPost, "metricsCapturedAt">[],
+): { from: string; to: string } | null {
+	const readings = posts.flatMap((post) =>
+		post.metricsCapturedAt ? [Date.parse(post.metricsCapturedAt)] : [],
+	);
+	return readings.length > 0
+		? {
+				from: new Date(Math.min(...readings)).toISOString(),
+				to: new Date(Math.max(...readings)).toISOString(),
+			}
+		: null;
+}
 
 /** The page's data from the store's X snapshot. A post shows only with its author, from the same read. */
 export function toXPage(snapshot: LiveSnapshot): XPage {
@@ -161,35 +194,14 @@ export function toXPage(snapshot: LiveSnapshot): XPage {
 	const known = new Set(traders.map((trader) => trader.handle.toLowerCase()));
 	const posts = snapshot.posts
 		.filter((post) => known.has(post.handle.toLowerCase()))
-		.map((post) => ({
-			id: post.id,
-			handle: post.handle,
-			postedAt: post.postedAt,
-			text: previewText(post.text),
-			language: post.language,
-			// "Other" is the source's placeholder, not a ticker a reader can look up.
-			tickers: post.tickers.filter((ticker) => ticker !== "Other"),
-			kind: isTradeKind(post.structure) ? post.structure : null,
-			views: post.views,
-			likes: post.likes,
-			reposts: post.reposts,
-		}))
+		.map(toFeedPost)
 		.sort(byViews);
-	const readings = snapshot.posts.flatMap((post) =>
-		post.metricsCapturedAt ? [Date.parse(post.metricsCapturedAt)] : [],
-	);
 	return {
 		version: 1,
 		digestWindow: snapshot.digestWindow,
 		freshness: snapshot.freshness,
 		postsThrough: snapshot.postsThrough,
-		metricsChecked:
-			readings.length > 0
-				? {
-						from: new Date(Math.min(...readings)).toISOString(),
-						to: new Date(Math.max(...readings)).toISOString(),
-					}
-				: null,
+		metricsChecked: metricsRange(snapshot.posts),
 		posts,
 		traders,
 		embeds: Object.fromEntries(
@@ -255,7 +267,7 @@ export function selectFeed(
 	);
 }
 
-function countValues(values: Iterable<string>) {
+export function countValues(values: Iterable<string>) {
 	const counts = new Map<string, number>();
 	for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1);
 	return [...counts]
@@ -363,10 +375,10 @@ export function firstScreenTraders(
 }
 
 /** Matching traders for the search, most viewed first; the text is matched on name and handle. */
-export function searchTraders(
-	traders: readonly FeedTrader[],
+export function searchTraders<Trader extends FeedTrader>(
+	traders: readonly Trader[],
 	query: string,
-): FeedTrader[] {
+): Trader[] {
 	const needle = query.trim().toLowerCase().replace(/^@/, "");
 	if (!needle) return [];
 	return traders
