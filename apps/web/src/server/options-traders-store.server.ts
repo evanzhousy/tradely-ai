@@ -35,14 +35,15 @@ import { createRedditReader, redditSnapshot } from "./reddit-options.server";
  *
  * A snapshot under 15 minutes old is served as it is. Older, however old, it is still served at once
  * and a read runs after the response, so a visitor never waits while there is any good data. Only
- * with none at all (a cold instance and an empty Runtime Cache) does a request wait, up to 15
+ * with none at all (a cold instance and an empty Runtime Cache) does a request wait, up to 25
  * seconds, for the read, which goes on for the next visitor if it takes longer. A read either passes
  * every check or changes only the status, so a page shows the last good data with an honest note,
  * or, before any read has passed, an honest "unavailable".
  */
 
 const FRESH_MS = 15 * 60_000;
-const WAIT_MS = 15_000;
+/** A cold read takes 10–15 s; past this, that one visitor gets the empty state. */
+const WAIT_MS = 25_000;
 const READ_TIMEOUT_MS = 60_000;
 /** After a failed read, unless Notion asks for longer. */
 const RETRY_MS = 60_000;
