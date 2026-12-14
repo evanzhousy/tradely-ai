@@ -19,6 +19,7 @@ import {
 	type TradersPageData,
 } from "@/features/options-traders/model";
 import type { RedditSnapshot } from "@/features/options-traders/reddit-model";
+import { resolveLocale } from "@/i18n/locale";
 import { SourceUnavailable } from "./notion.server";
 import {
 	buildLiveSnapshot,
@@ -532,5 +533,17 @@ export async function loadTradersPage(): Promise<TradersPageData> {
 		: result;
 }
 
-export const loadRedditPage = (): Promise<PageData<RedditSnapshot>> =>
-	pageData((data) => data.reddit);
+/** The summaries are Chinese, so only a reader in Chinese is sent them. */
+export async function loadRedditPage(): Promise<PageData<RedditSnapshot>> {
+	const result = await pageData((data) => data.reddit);
+	if (result.state !== "ready" || resolveLocale() === "zh") return result;
+	return {
+		...result,
+		snapshot: {
+			...result.snapshot,
+			posts: result.snapshot.posts.map(
+				({ summary: _summary, ...post }) => post,
+			),
+		},
+	};
+}

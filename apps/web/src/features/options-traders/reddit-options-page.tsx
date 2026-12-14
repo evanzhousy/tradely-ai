@@ -1,3 +1,4 @@
+import { useRouter } from "@tanstack/react-router";
 import { buttonVariants } from "@tradely/ui/components/button";
 import {
 	Empty,
@@ -15,7 +16,7 @@ import {
 	TableRow,
 } from "@tradely/ui/components/table";
 import { cn } from "@tradely/ui/lib/utils";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAnalytics } from "@/analytics/context";
 import { AppLink } from "@/components/app-link";
 import { EnglishOnlyNote } from "@/components/english-only-note";
@@ -162,7 +163,7 @@ function RedditPostsTable({ posts }: { posts: readonly RedditPost[] }) {
 									{post.title}
 									<span className="sr-only"> (opens on Reddit)</span>
 								</a>
-								{showSummaries ? (
+								{showSummaries && post.summary ? (
 									<p
 										lang={summaryLang(post.summary)}
 										className="mt-1.5 text-muted-foreground text-sm leading-snug"
@@ -322,6 +323,13 @@ export function RedditOptionsPage({
 }) {
 	const snapshot = data.state === "ready" ? data.snapshot : null;
 	const posts = snapshot?.posts ?? NO_POSTS;
+	// The server sends the summaries only to a page in Chinese; switching to Chinese here asks again.
+	const router = useRouter();
+	const wantsSummaries = useI18n().locale === "zh";
+	const lacksSummaries = posts.some((post) => post.summary === undefined);
+	useEffect(() => {
+		if (wantsSummaries && lacksSummaries) void router.invalidate();
+	}, [wantsSummaries, lacksSummaries, router]);
 	const postsThrough = latestPostAt(posts);
 	const staleSince = snapshot
 		? noNewPostsSince(snapshot.freshness, postsThrough)

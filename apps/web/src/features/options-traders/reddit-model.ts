@@ -16,7 +16,8 @@ export type RedditPost = {
 	subreddit: string;
 	author: string;
 	title: string;
-	summary: string;
+	/** Tradely's Chinese summary; a page gets it only when it is read in Chinese. */
+	summary?: string;
 	postedAt: string;
 	score: number | null;
 	comments: number | null;
