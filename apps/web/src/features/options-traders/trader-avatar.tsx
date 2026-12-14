@@ -4,8 +4,9 @@ import { Avatar, AvatarFallback, AvatarImage } from "@ui-sdk/react/avatar";
 import type { TraderProfile } from "./model";
 
 /**
- * A self-hosted 96px profile image over the name's first letter, which shows while the image loads,
- * if it fails, or when none is on file. The image sits on top, so it also shows without JavaScript.
+ * The profile picture from Tradely's avatar route over the name's first letter, which shows while
+ * it loads, if it fails, or when none is on file. The image sits on top, so it also shows without
+ * JavaScript.
  */
 export function TraderAvatar({
 	profile,

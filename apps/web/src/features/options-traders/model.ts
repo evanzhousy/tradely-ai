@@ -52,12 +52,12 @@ export type TraderProfile = {
 	handle: string;
 	name: string;
 	profileUrl: string;
-	/** A copy saved in this repository, never a link to the platform's own image. */
-	avatar: string | null;
 	/**
-	 * The newest avatar link Notion holds, sent by the feed only for authors of saved posts so the
-	 * weekly sync can save a copy. Never shown: the page loads no third-party images.
+	 * Tradely's own path for the trader's picture (`/api/options-traders/avatar/x/<handle>`), or
+	 * null for the initial. Never a link to the platform's own image host.
 	 */
+	avatar: string | null;
+	/** The newest avatar link Notion holds; kept on the server for the avatar route, never sent. */
 	avatarSource?: string;
 	languages: string[];
 	topics: PostTopic[];

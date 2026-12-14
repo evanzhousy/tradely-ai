@@ -16,11 +16,9 @@ import {
 	type PageData,
 	type SavedPost,
 	type SnapshotFreshness,
-	type TraderProfile,
 	type TradersPageData,
 } from "@/features/options-traders/model";
 import type { RedditSnapshot } from "@/features/options-traders/reddit-model";
-import { savedProfiles } from "@/features/options-traders/saved-data";
 import { SourceUnavailable } from "./notion.server";
 import {
 	buildLiveSnapshot,
@@ -28,7 +26,6 @@ import {
 	tradersFor,
 } from "./options-traders.server";
 import { createRedditReader, redditSnapshot } from "./reddit-options.server";
-import { traderKey } from "./tradely-posts.server";
 
 /**
  * The one store both options-traders pages read: Tradely Posts, read straight from Notion, kept as
@@ -266,12 +263,9 @@ async function checkEmbeds(
 	return { embeds, checkedAt, gone };
 }
 
-/** Avatars are image files in this repository, written by the sync script. */
-const savedAvatars = new Map(
-	savedProfiles.map((profile) => [traderKey(profile), profile.avatar]),
-);
-const savedAvatar = (profile: TraderProfile) =>
-	savedAvatars.get(traderKey(profile)) ?? null;
+/** The path a page uses for an X trader's picture, answered by the avatar route. */
+const xAvatarPath = (handle: string) =>
+	`/api/options-traders/avatar/x/${handle}`;
 
 async function readNotion(
 	token: string,
@@ -301,12 +295,13 @@ async function readNotion(
 	const authors = [...x.authors, ...reddit.authors].filter(
 		(row) => !gone.has(row.postId),
 	);
+	// The link stays in the store for the avatar route; a page only gets Tradely's own path.
 	const avatars: Record<string, string> = {};
-	for (const row of x.authors) {
-		if (row.avatarSource && !avatars[row.handle.toLowerCase()]) {
-			avatars[row.handle.toLowerCase()] = row.avatarSource;
-		}
-	}
+	const profiles = tradersFor(authors, (profile) => {
+		if (profile.platform !== "x.com" || !profile.avatarSource) return null;
+		avatars[profile.handle.toLowerCase()] = profile.avatarSource;
+		return xAvatarPath(profile.handle);
+	});
 	console.info(
 		`Options traders read X posts in ${xMs} ms, then Reddit posts and X embeds in ${Date.now() - started - xMs} ms`,
 	);
@@ -320,7 +315,7 @@ async function readNotion(
 		x: {
 			...snapshot,
 			posts: snapshot.posts.filter((post) => !gone.has(post.id)),
-			profiles: tradersFor(authors, savedAvatar),
+			profiles,
 			embeds,
 		},
 		reddit: redditSnapshot(reddit, attemptedAt),

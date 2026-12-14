@@ -80,7 +80,7 @@ const savedPostSchema = z.object({
 
 const X_POST_URL =
 	/^https:\/\/(?:www\.)?(?:x\.com|twitter\.com)\/([a-zA-Z0-9_]{1,15})\/status\/(\d{15,25})(?:\?[^#]*)?$/;
-/** Only X's own image host: the weekly sync saves a copy, and the page never loads it from X. */
+/** Only X's own image host; Tradely's avatar route fetches it, and the page never loads it from X. */
 const AVATAR_HOST = "pbs.twimg.com";
 
 const toDay = (time: number) => Math.floor(time / 86_400_000);

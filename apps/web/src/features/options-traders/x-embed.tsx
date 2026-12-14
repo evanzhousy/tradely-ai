@@ -39,7 +39,7 @@ export function XPostEmbed({
 }) {
 	const { capture } = useAnalytics();
 	const enriched = useMemo(() => enrichTweet(tweet), [tweet]);
-	// The author's picture comes from Tradely's own copy; quoted authors keep X's.
+	// The author's picture comes through Tradely's avatar route; quoted authors keep X's.
 	const components = useMemo(
 		() => ({
 			AvatarImg: (props: ComponentProps<"img">) => (
