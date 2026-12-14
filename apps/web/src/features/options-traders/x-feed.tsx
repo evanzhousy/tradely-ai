@@ -261,7 +261,10 @@ export function FeedFilterBar({ feed }: { feed: Feed }) {
 						},
 						...facets.languages.values.map(({ value, count }) => ({
 							value,
-							label: `${languageName(value)} (${count})`,
+							label: t("optionsTraders.languageOption", {
+								language: languageName(value),
+								count,
+							}),
 							lang: locale === "zh" ? "zh-Hans" : undefined,
 						})),
 					]}
