@@ -331,10 +331,13 @@ export function XFeed({
 	feed,
 	traders,
 	top,
+	listed,
 }: {
 	feed: Feed;
 	traders: ReadonlyMap<string, FeedTrader>;
 	top: readonly TopTrader[];
+	/** How many traders the trader page lists, for the strip's link to it. */
+	listed: number;
 }) {
 	const { t, lang } = useUiText();
 	const { page, selected, limit, setLimit, setFilters, locale } = feed;
@@ -381,7 +384,7 @@ export function XFeed({
 							/>
 							{index === stripAt ? (
 								<li className="min-w-0 lg:hidden">
-									<TraderStrip traders={top} />
+									<TraderStrip traders={top} listed={listed} />
 								</li>
 							) : null}
 						</Fragment>

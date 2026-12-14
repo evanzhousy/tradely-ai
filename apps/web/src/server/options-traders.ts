@@ -13,10 +13,12 @@ export const getTradersPage = createServerFn({ method: "GET" }).handler(
 		const [
 			{ loadTradersPage },
 			{ firstScreenTraders, toXPage },
+			{ listedCount },
 			{ resolveLocale },
 		] = await Promise.all([
 			import("./options-traders-store.server"),
 			import("@/features/options-traders/feed-model"),
+			import("@/features/options-traders/trader-list-model"),
 			import("@/i18n/locale"),
 		]);
 		const data = await loadTradersPage();
@@ -26,6 +28,7 @@ export const getTradersPage = createServerFn({ method: "GET" }).handler(
 			state: "ready",
 			snapshot: page,
 			listItems: firstScreenTraders(page, resolveLocale()),
+			listedTraders: listedCount(data.snapshot),
 		};
 	},
 );

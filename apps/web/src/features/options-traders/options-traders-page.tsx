@@ -114,7 +114,7 @@ function TickerPanel({
 
 export function OptionsTradersPage({ data }: { data: XPageData }) {
 	if (data.state === "ready") {
-		return <TradersPage page={data.snapshot} />;
+		return <TradersPage page={data.snapshot} listed={data.listedTraders} />;
 	}
 	return (
 		<main lang="en" className="page-shell options-traders-page">
@@ -135,7 +135,7 @@ export function OptionsTradersPage({ data }: { data: XPageData }) {
 	);
 }
 
-function TradersPage({ page }: { page: XPage }) {
+function TradersPage({ page, listed }: { page: XPage; listed: number }) {
 	const { t } = useUiText();
 	const feed = useFeed(page);
 	const traders = useMemo(() => tradersByHandle(page.traders), [page.traders]);
@@ -199,9 +199,10 @@ function TradersPage({ page }: { page: XPage }) {
 			>
 				<FeedFilterBar feed={feed} />
 				<div className="feed-layout">
-					<XFeed feed={feed} traders={traders} top={top} />
+					<XFeed feed={feed} traders={traders} top={top} listed={listed} />
 					<TraderRail
 						top={top}
+						listed={listed}
 						traders={page.traders}
 						allPosts={page.posts}
 						shownPosts={feed.selected}

@@ -114,9 +114,13 @@ export type XPage = {
 
 /**
  * What the X page's loader sends: the page's own projection of the store's snapshot, so the first
- * HTML carries only what the page shows, and the structured data's list for the reader's language.
+ * HTML carries only what the page shows, the structured data's list for the reader's language, and
+ * how many traders the trader page lists, for the link to it.
  */
-export type XPageData = PageData<XPage, { listItems: DirectoryListItem[] }>;
+export type XPageData = PageData<
+	XPage,
+	{ listItems: DirectoryListItem[]; listedTraders: number }
+>;
 
 export const postUrl = (post: Pick<FeedPost, "handle" | "id">) =>
 	`https://x.com/${post.handle}/status/${post.id}`;

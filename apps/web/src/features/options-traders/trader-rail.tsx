@@ -1,7 +1,10 @@
-import { ArrowUpRightIcon } from "lucide-react";
+import { buttonVariants } from "@tradely/ui/components/button";
+import { cn } from "@tradely/ui/lib/utils";
+import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useAnalytics } from "@/analytics/context";
+import { AppLink } from "@/components/app-link";
 import { SearchField } from "./controls";
 import {
 	type FeedPost,
@@ -91,8 +94,42 @@ function TraderRow({
 	);
 }
 
+/** The way to the trader page, which lists everyone who posted often enough; none while it lists no one. */
+function SeeAllTraders({
+	count,
+	className,
+}: {
+	count: number;
+	className?: string;
+}) {
+	const { t, lang } = useUiText();
+	if (count === 0) return null;
+	return (
+		<AppLink
+			to="/options-traders/traders"
+			lang={lang}
+			className={cn(
+				buttonVariants({ variant: "outline", size: "sm" }),
+				"w-full",
+				className,
+			)}
+		>
+			{count === 1
+				? t("optionsTraders.seeOneTrader")
+				: t("optionsTraders.seeAllTraders", { count })}
+			<ArrowRightIcon aria-hidden="true" size={14} className="ms-1" />
+		</AppLink>
+	);
+}
+
 /** The rail's list: the traders whose best post in the feed's selection drew the most views. */
-function TopTradersPanel({ traders }: { traders: readonly TopTrader[] }) {
+function TopTradersPanel({
+	traders,
+	listed,
+}: {
+	traders: readonly TopTrader[];
+	listed: number;
+}) {
 	const { t } = useUiText();
 	return (
 		<FeedPanel
@@ -113,12 +150,19 @@ function TopTradersPanel({ traders }: { traders: readonly TopTrader[] }) {
 					</li>
 				))}
 			</ol>
+			<SeeAllTraders count={listed} className="mt-3" />
 		</FeedPanel>
 	);
 }
 
 /** On a phone the rail sits under the feed, so the same traders come after the third post instead. */
-export function TraderStrip({ traders }: { traders: readonly TopTrader[] }) {
+export function TraderStrip({
+	traders,
+	listed,
+}: {
+	traders: readonly TopTrader[];
+	listed: number;
+}) {
 	const { t, lang } = useUiText();
 	if (traders.length === 0) return null;
 	return (
@@ -141,6 +185,7 @@ export function TraderStrip({ traders }: { traders: readonly TopTrader[] }) {
 					</li>
 				))}
 			</ol>
+			<SeeAllTraders count={listed} className="mt-2" />
 		</section>
 	);
 }
@@ -261,11 +306,14 @@ function WordsPanel({ posts }: { posts: readonly FeedPost[] }) {
  */
 export function TraderRail({
 	top,
+	listed,
 	traders,
 	allPosts,
 	shownPosts,
 }: {
 	top: readonly TopTrader[];
+	/** How many traders the trader page lists, for the panel's link to it. */
+	listed: number;
 	traders: readonly FeedTrader[];
 	/** Every post on the page, for the search's count. */
 	allPosts: readonly FeedPost[];
@@ -274,7 +322,9 @@ export function TraderRail({
 }) {
 	return (
 		<aside className="flex min-w-0 flex-col gap-4">
-			{top.length > 0 ? <TopTradersPanel traders={top} /> : null}
+			{top.length > 0 ? (
+				<TopTradersPanel traders={top} listed={listed} />
+			) : null}
 			<TraderSearch traders={traders} posts={allPosts} />
 			<WordsPanel posts={shownPosts} />
 		</aside>
