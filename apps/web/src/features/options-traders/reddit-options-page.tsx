@@ -90,7 +90,11 @@ function RedditFilterBar({
 	return (
 		<div data-trader-controls className="feed-filters">
 			<ChipRow label={t("optionsTraders.topics")}>
-				{TOPIC_FILTERS.map((topic) => (
+				{TOPIC_FILTERS.filter(
+					// A topic with no posts here would only lead to an empty list.
+					(topic) =>
+						topic === "all" || topic === filters.topic || counts[topic] > 0,
+				).map((topic) => (
 					<Chip
 						key={topic}
 						pressed={filters.topic === topic}
