@@ -1,21 +1,20 @@
 import { buttonVariants } from "@tradely/ui/components/button";
-import { ArrowDownIcon } from "lucide-react";
 import { useMemo } from "react";
 import { AppLink } from "@/components/app-link";
 import { EnglishOnlyNote } from "@/components/english-only-note";
 import { PageIntro } from "@/components/page-intro";
-import { PlatformIcon } from "./brand-icons";
+import { useI18n } from "@/i18n/provider";
 import {
-	attachAuthors,
-	formatDateRange,
-	formatMetricsChecked,
-	type LiveSnapshot,
-	mostViewedTraders,
-	PLATFORMS,
-	type PostSnapshot,
-	type TraderProfile,
-	type TradersPageData,
-} from "./model";
+	DEFAULT_FEED_FILTERS,
+	type FeedPost,
+	selectFeed,
+	topTraders,
+	toXPage,
+	tradersByHandle,
+	type XPage,
+} from "./feed-model";
+import { FeedPanel, formatRange } from "./feed-ui";
+import type { LiveSnapshot, TradersPageData } from "./model";
 import {
 	FreshnessPanel,
 	NoNewPosts,
@@ -25,21 +24,18 @@ import {
 	recordedDate,
 	SourceUnavailableNotice,
 } from "./snapshot-ui";
-import { MostViewedTraders } from "./top-traders";
-import { TraderDirectory } from "./trader-directory";
+import { TraderRail } from "./trader-rail";
+import { useUiText } from "./ui-text";
+import { FeedFilterBar, useFeed, XFeed } from "./x-feed";
 
 const TITLE = "Traders to follow";
 const DESCRIPTION =
-	"Public X posts from the last 21 days on technicals, fundamentals and options flow, and the traders who wrote them. Sorted by views, which measure attention, not accuracy.";
+	"What options traders on X posted in the last 21 days, and who wrote it. Most viewed first: views measure attention, not accuracy.";
+/** Tickers the first screen's panel ranks. */
+const HERO_TICKERS = 6;
 
-function Freshness({
-	snapshot,
-	postsThrough,
-}: {
-	snapshot: PostSnapshot;
-	postsThrough: string | null;
-}) {
-	const { freshness } = snapshot;
+function Freshness({ page }: { page: XPage }) {
+	const { freshness } = page;
 	return (
 		<FreshnessPanel
 			freshness={freshness}
@@ -47,11 +43,17 @@ function Freshness({
 				...(freshness.dataSyncedAt
 					? [recordedDate("Last read", freshness.dataSyncedAt)]
 					: []),
-				recordedDate("Posts through", postsThrough),
+				recordedDate("Posts through", page.postsThrough),
 				{
 					label: "Metrics checked",
 					dateTime: null,
-					text: formatMetricsChecked(snapshot.posts) ?? "Not recorded",
+					text: page.metricsChecked
+						? formatRange(
+								page.metricsChecked.from,
+								page.metricsChecked.to,
+								"en",
+							)
+						: "Not recorded",
 				},
 				...(freshness.sourceUpdatedAt
 					? [recordedDate("Source updated", freshness.sourceUpdatedAt)]
@@ -67,8 +69,7 @@ function Disclaimer() {
 	return (
 		<p className="text-muted-foreground text-xs leading-relaxed">
 			Educational and informational only, not financial advice. Inclusion is not
-			an endorsement. Reddit karma is not tracked, and post metrics change over
-			time. See the{" "}
+			an endorsement, and post metrics change over time. See the{" "}
 			<AppLink
 				to="/risk-disclosure"
 				className="trader-link underline underline-offset-4"
@@ -80,8 +81,71 @@ function Disclaimer() {
 	);
 }
 
+/** What the posts in the reader's language are about: the tickers they name most. */
+function TickerPanel({
+	posts,
+	page,
+}: {
+	posts: readonly FeedPost[];
+	page: XPage;
+}) {
+	const { t, lang } = useUiText();
+	const { locale } = useI18n();
+	const counts = useMemo(() => {
+		const tally = new Map<string, number>();
+		for (const post of posts) {
+			for (const ticker of post.tickers) {
+				tally.set(ticker, (tally.get(ticker) ?? 0) + 1);
+			}
+		}
+		return [...tally]
+			.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+			.slice(0, HERO_TICKERS);
+	}, [posts]);
+	const authors = new Set(posts.map((post) => post.handle.toLowerCase())).size;
+	const most = counts[0]?.[1] ?? 1;
+	return (
+		<FeedPanel
+			titleId="window-title"
+			title={t("optionsTraders.windowOnX")}
+			subtitle={t("optionsTraders.windowSummary", {
+				posts: posts.length,
+				traders: authors,
+				range: formatRange(
+					page.digestWindow.from,
+					page.digestWindow.to,
+					locale,
+				),
+			})}
+		>
+			<ol lang="en" className="mt-2 flex flex-col gap-2.5">
+				{counts.map(([ticker, count]) => (
+					<li key={ticker} className="feed-bar">
+						<span className="font-mono font-semibold text-sm">{ticker}</span>
+						<span aria-hidden="true" className="feed-bar-track">
+							<span
+								className="feed-bar-fill"
+								style={{ width: `${Math.max((count / most) * 100, 2)}%` }}
+							/>
+						</span>
+						<span className="text-end font-mono text-muted-foreground text-sm tabular-nums">
+							{count}
+							<span lang={lang} className="sr-only">
+								{" "}
+								posts
+							</span>
+						</span>
+					</li>
+				))}
+			</ol>
+		</FeedPanel>
+	);
+}
+
 export function OptionsTradersPage({ data }: { data: TradersPageData }) {
-	if (data.state === "ready") return <TradersPage snapshot={data.snapshot} />;
+	if (data.state === "ready") {
+		return <TradersPage snapshot={data.snapshot} />;
+	}
 	return (
 		<main lang="en" className="page-shell options-traders-page">
 			<EnglishOnlyNote />
@@ -102,33 +166,37 @@ export function OptionsTradersPage({ data }: { data: TradersPageData }) {
 }
 
 function TradersPage({ snapshot }: { snapshot: LiveSnapshot }) {
-	// The store builds the trader list from the same read as its posts, so the two always agree.
-	const profiles: readonly TraderProfile[] = snapshot.profiles ?? [];
-	const postsThrough = snapshot.postsThrough;
-	const staleSince = noNewPostsSince(snapshot.freshness, postsThrough);
-	const posts = useMemo(
-		() => attachAuthors(profiles, snapshot.posts),
-		[profiles, snapshot.posts],
+	const page = useMemo(() => toXPage(snapshot), [snapshot]);
+	const feed = useFeed(page);
+	const traders = useMemo(() => tradersByHandle(page.traders), [page.traders]);
+	const top = useMemo(
+		() => topTraders(feed.selected, traders),
+		[feed.selected, traders],
 	);
-	const mostViewed = useMemo(() => mostViewedTraders(profiles), [profiles]);
-	const platformCounts = PLATFORMS.map((platform) => ({
-		...platform,
-		count: profiles.filter((profile) => profile.platform === platform.id)
-			.length,
-	}));
+	// The panel follows the language filter only, so it doesn't change with every chip.
+	const inLanguage = useMemo(
+		() =>
+			selectFeed(
+				page.posts,
+				{ ...DEFAULT_FEED_FILTERS, language: feed.filters.language },
+				feed.locale,
+			),
+		[page.posts, feed.filters.language, feed.locale],
+	);
+	const staleSince = noNewPostsSince(page.freshness, page.postsThrough);
 
 	const method = [
 		{
-			title: "Who is included",
-			body: "Every author with a visible post in the last 21 days. Replies, hidden rows and posts that don't match their X link are left out.",
+			title: "What's here",
+			body: "Public X posts from the last 21 days, most viewed first, at most three per trader. Replies, hidden rows and posts that don't match their X link are left out.",
 		},
 		{
-			title: "How posts are ordered",
-			body: "By views on X, at most three posts per author. Views measure attention, not trading returns; inclusion is not an endorsement.",
+			title: "What the labels mean",
+			body: "Tickers and kinds of trade are filed by our collection and can be wrong; open the post to check. Views measure attention, not trading returns, and inclusion is not an endorsement.",
 		},
 		{
 			title: "Where the data comes from",
-			body: "TradingFlow collects public X and Reddit posts by automated search; Tradely checks each against its own link.",
+			body: "TradingFlow collects public X and Reddit posts by automated search; Tradely reads them from one database and checks each against its own link.",
 		},
 	];
 
@@ -139,59 +207,40 @@ function TradersPage({ snapshot }: { snapshot: LiveSnapshot }) {
 				eyebrow="Who to read"
 				title={TITLE}
 				description={DESCRIPTION}
-				aside={<MostViewedTraders traders={mostViewed} />}
+				aside={<TickerPanel posts={inLanguage} page={page} />}
 				className="options-traders-intro"
 			>
-				<div className="flex flex-wrap gap-3">
-					<a href="#directory" className={buttonVariants()}>
-						See all {profiles.length} traders
-						<ArrowDownIcon aria-hidden="true" size={16} />
+				<div className="flex flex-wrap gap-2 sm:gap-3">
+					<OpenOptionTrades surface="options_traders" variant="default" />
+					<a href="#method" className={buttonVariants({ variant: "outline" })}>
+						How this list is built
 					</a>
-					<OpenOptionTrades surface="options_traders" variant="outline" />
 				</div>
-				<p className="max-w-[65ch] text-muted-foreground text-xs leading-relaxed">
-					Views measure attention, not trading returns; inclusion is not an
-					endorsement or financial advice. Option Trades is part of TradingFlow,
-					a separate product that needs its own account and a free trial or paid
-					plan.
+				<p className="text-muted-foreground text-xs leading-relaxed">
+					Inclusion is not an endorsement or financial advice. Option Trades is
+					part of TradingFlow, a separate product that needs its own account and
+					a free trial or paid plan.
 				</p>
 			</PageIntro>
 
 			{staleSince ? <NoNewPosts since={staleSince} /> : null}
 
-			<nav aria-label="On this page" className="flex flex-wrap gap-2">
-				{[
-					{ href: "#directory", label: `All ${profiles.length} profiles` },
-					...platformCounts.map((platform) => ({
-						href: `#${platform.anchor}`,
-						label: `${platform.label} · ${platform.count}`,
-						platform: platform.id,
-					})),
-					{ href: "#most-viewed-posts", label: "Most-viewed posts" },
-					{ href: "#method", label: "Method" },
-				].map((link) => (
-					<a
-						key={link.href}
-						href={link.href}
-						className={buttonVariants({ variant: "outline", size: "sm" })}
-					>
-						{"platform" in link ? (
-							<PlatformIcon platform={link.platform} size={13} />
-						) : null}
-						{link.label}
-					</a>
-				))}
-			</nav>
-
-			<TraderDirectory
-				profiles={profiles}
-				posts={posts}
-				embeds={snapshot.embeds}
-				windowLabel={formatDateRange(
-					snapshot.digestWindow.from,
-					snapshot.digestWindow.to,
-				)}
-			/>
+			<section
+				id="posts"
+				aria-label="Posts and traders"
+				className="flex scroll-mt-24 flex-col gap-5"
+			>
+				<FeedFilterBar feed={feed} />
+				<div className="feed-layout">
+					<XFeed feed={feed} traders={traders} top={top} />
+					<TraderRail
+						top={top}
+						traders={page.traders}
+						allPosts={page.posts}
+						shownPosts={feed.selected}
+					/>
+				</div>
+			</section>
 
 			<section
 				id="method"
@@ -201,7 +250,7 @@ function TradersPage({ snapshot }: { snapshot: LiveSnapshot }) {
 				<h2 id="method-title" className="trader-section-title">
 					How this list is built
 				</h2>
-				<Freshness snapshot={snapshot} postsThrough={postsThrough} />
+				<Freshness page={page} />
 				<div className="grid gap-4 md:grid-cols-3">
 					{method.map((step) => (
 						<article key={step.title} className="trader-surface p-6">
@@ -233,7 +282,7 @@ function TradersPage({ snapshot }: { snapshot: LiveSnapshot }) {
 					>
 						Explore the curriculum
 					</AppLink>
-					<OpenOptionTrades surface="options_traders" variant="default" />
+					<OpenOptionTrades surface="options_traders" variant="outline" />
 				</div>
 			</section>
 

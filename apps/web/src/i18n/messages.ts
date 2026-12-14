@@ -172,6 +172,72 @@ const messages = {
 		"optionsTraders.topicEmptyDescription":
 			"No post in this window, with these filters, is filed under {topic}. Try another topic.",
 		"optionsTraders.languageOther": "Other or not recorded",
+		"optionsTraders.ticker": "Ticker",
+		"optionsTraders.moreTickers": "More",
+		"optionsTraders.moreTickersLabel": "More tickers",
+		"optionsTraders.kind": "Kind of trade",
+		"optionsTraders.kindFlow": "Flow",
+		"optionsTraders.kindIV": "IV",
+		"optionsTraders.kind0DTE": "0DTE",
+		"optionsTraders.kindSpread": "Spreads",
+		"optionsTraders.kindCall": "Calls",
+		"optionsTraders.kindPut": "Puts",
+		"optionsTraders.defineFlow":
+			"The option trades printing on the tape, and the large or unusual ones traders point out.",
+		"optionsTraders.defineIV":
+			"The volatility that makes a pricing model match an option's market price. It looks forward and is quoted per year.",
+		"optionsTraders.define0DTE":
+			"An option on its last day: zero days to expiry.",
+		"optionsTraders.defineSpread":
+			"A trade built from two or more options, such as a vertical spread, a straddle or an iron condor.",
+		"optionsTraders.defineCall":
+			"An option that lets its holder buy the underlying at the strike price. It gains value as the price rises.",
+		"optionsTraders.definePut":
+			"An option that lets its holder sell the underlying at the strike price. It gains value as the price falls.",
+		"optionsTraders.whatKindMeans": "What {kind} means",
+		"optionsTraders.lesson": "Lesson",
+		"optionsTraders.postLanguage": "Post language",
+		"optionsTraders.readerLanguages": "English ({count})",
+		"optionsTraders.allLanguages": "All languages ({count})",
+		"optionsTraders.sort": "Sort",
+		"optionsTraders.sortViews": "Most viewed",
+		"optionsTraders.sortNewest": "Newest",
+		"optionsTraders.sortUpvotes": "Most upvoted",
+		"optionsTraders.filedHint":
+			"Tickers and kinds of trade are filed by our collection and can be wrong.",
+		"optionsTraders.metricsChecked": "Metrics checked {range}.",
+		"optionsTraders.metricsUnread":
+			"No views, likes or reposts have been read yet.",
+		"optionsTraders.windowOnX": "This window on X",
+		"optionsTraders.windowSummary":
+			"{posts} posts from {traders} traders · {range}",
+		"optionsTraders.tradersToFollow": "Traders to follow",
+		"optionsTraders.rankedByViews":
+			"Ranked by their most-viewed post in this list",
+		"optionsTraders.follow": "Follow",
+		"optionsTraders.findTrader": "Find a trader",
+		"optionsTraders.searchTraders": "Search {count} traders on X",
+		"optionsTraders.searchMatches": "Matching traders: {count}",
+		"optionsTraders.searchNone": "No trader on X matches that name or handle.",
+		"optionsTraders.wordsTitle": "Words in these posts",
+		"optionsTraders.noPostsTitle": "No posts match these filters",
+		"optionsTraders.noPostsDescription":
+			"Try another ticker, kind of trade or language, or clear the filters.",
+		"optionsTraders.clearFilters": "Clear filters",
+		"optionsTraders.subreddit": "Subreddit",
+		"optionsTraders.allSubreddits": "All subreddits ({count})",
+		"optionsTraders.subredditsTitle": "Subreddits in this list",
+		"optionsTraders.redditMetrics":
+			"Upvotes and comments were read {range}. They change over time.",
+		"optionsTraders.redditMetricsUnread":
+			"No upvotes or comments have been read for these posts yet.",
+		"optionsTraders.summaryNote":
+			"The Chinese summaries are written by Tradely; they are not the post's own text.",
+		"optionsTraders.postMetrics":
+			"{views} views · {likes} likes · {reposts} reposts",
+		"optionsTraders.openOnX": "Open on X",
+		"optionsTraders.postBy": "post by @{handle}, {date}",
+		"optionsTraders.filedUnder": "Filed under:",
 		"nav.changelog": "Changelog",
 		"nav.blog": "Blog",
 		"home.claudeLabel": "Tradely in Claude",
@@ -532,6 +598,67 @@ const messages = {
 		"optionsTraders.topicEmptyDescription":
 			"本期在当前筛选下，没有归入「{topic}」的帖子。换个主题看看。",
 		"optionsTraders.languageOther": "其他或未记录",
+		"optionsTraders.ticker": "代码",
+		"optionsTraders.moreTickers": "更多",
+		"optionsTraders.moreTickersLabel": "更多代码",
+		"optionsTraders.kind": "交易类型",
+		"optionsTraders.kindFlow": "期权异动",
+		"optionsTraders.kindIV": "隐含波动率 IV",
+		"optionsTraders.kind0DTE": "0DTE 当日到期",
+		"optionsTraders.kindSpread": "价差与组合",
+		"optionsTraders.kindCall": "看涨 Call",
+		"optionsTraders.kindPut": "看跌 Put",
+		"optionsTraders.defineFlow":
+			"成交记录里不断出现的期权交易，以及交易者指出的大额或异常成交。",
+		"optionsTraders.defineIV":
+			"让定价模型与期权市场价格吻合的波动率。它面向未来，按年报价。",
+		"optionsTraders.define0DTE": "处于最后一天的期权：距到期零天。",
+		"optionsTraders.defineSpread":
+			"由两张或更多期权组成的交易，比如垂直价差、跨式或铁鹰。",
+		"optionsTraders.defineCall":
+			"允许持有人按行权价买入标的的期权。标的价格上涨时，它会升值。",
+		"optionsTraders.definePut":
+			"允许持有人按行权价卖出标的的期权。标的价格下跌时，它会升值。",
+		"optionsTraders.whatKindMeans": "「{kind}」是什么意思",
+		"optionsTraders.lesson": "课程",
+		"optionsTraders.postLanguage": "帖子语言",
+		"optionsTraders.readerLanguages": "中文和英文（{count}）",
+		"optionsTraders.allLanguages": "全部语言（{count}）",
+		"optionsTraders.sort": "排序",
+		"optionsTraders.sortViews": "浏览最多",
+		"optionsTraders.sortNewest": "最新",
+		"optionsTraders.sortUpvotes": "赞同最多",
+		"optionsTraders.filedHint":
+			"代码和交易类型由我们的收集程序归类，可能有误。",
+		"optionsTraders.metricsChecked": "浏览、点赞和转发数读取于{range}。",
+		"optionsTraders.metricsUnread": "还没有读取浏览、点赞和转发数。",
+		"optionsTraders.windowOnX": "本期 X 帖子",
+		"optionsTraders.windowSummary":
+			"{traders} 位交易者的 {posts} 条帖子 · {range}",
+		"optionsTraders.tradersToFollow": "值得关注的交易者",
+		"optionsTraders.rankedByViews": "按其在本列表中浏览最多的帖子排序",
+		"optionsTraders.follow": "关注",
+		"optionsTraders.findTrader": "查找交易者",
+		"optionsTraders.searchTraders": "在 X 上的 {count} 位交易者中搜索",
+		"optionsTraders.searchMatches": "匹配的交易者：{count} 位",
+		"optionsTraders.searchNone": "没有名称或账号与之匹配的 X 交易者。",
+		"optionsTraders.wordsTitle": "帖子里的术语",
+		"optionsTraders.noPostsTitle": "没有符合筛选条件的帖子",
+		"optionsTraders.noPostsDescription":
+			"换一个代码、交易类型或语言，或者清除筛选。",
+		"optionsTraders.clearFilters": "清除筛选",
+		"optionsTraders.subreddit": "Subreddit 版块",
+		"optionsTraders.allSubreddits": "全部版块（{count}）",
+		"optionsTraders.subredditsTitle": "本列表中的版块",
+		"optionsTraders.redditMetrics":
+			"赞同数和评论数读取于{range}，之后还会变化。",
+		"optionsTraders.redditMetricsUnread": "这些帖子还没有读取赞同数和评论数。",
+		"optionsTraders.summaryNote": "中文摘要由 Tradely 撰写，不是帖子原文。",
+		"optionsTraders.postMetrics":
+			"{views} 次浏览 · {likes} 次点赞 · {reposts} 次转发",
+		"optionsTraders.openOnX": "在 X 上打开",
+		"optionsTraders.postBy": "@{handle} 的帖子，{date}",
+		"optionsTraders.filedUnder": "归类为：",
 		"nav.changelog": "更新日志",
 		"nav.blog": "博客",
 		"home.claudeLabel": "在 Claude 中学习",

@@ -16,17 +16,20 @@ import type { Tweet } from "react-tweet/api";
 
 import { useAnalytics } from "@/analytics/context";
 
-import { formatDate, type PostWithAuthor } from "./model";
+import type { FeedPost, FeedTrader } from "./feed-model";
+import { formatDate } from "./model";
 
 // The post comes from X's own data, read on Tradely's server, so the browser never asks X or a
 // third party for it: only its images load from X's image servers.
 
 export function XPostEmbed({
 	post,
+	author,
 	tweet,
 	position,
 }: {
-	post: PostWithAuthor;
+	post: FeedPost;
+	author: FeedTrader;
 	tweet: Tweet;
 	position: number;
 }) {
@@ -40,8 +43,8 @@ export function XPostEmbed({
 				if (props.alt !== tweet.user.name) {
 					return <img {...props} alt={props.alt ?? ""} />;
 				}
-				return post.author.avatar ? (
-					<img {...props} alt={props.alt ?? ""} src={post.author.avatar} />
+				return author.avatar ? (
+					<img {...props} alt={props.alt ?? ""} src={author.avatar} />
 				) : (
 					<span
 						aria-hidden="true"
@@ -51,7 +54,7 @@ export function XPostEmbed({
 				);
 			},
 		}),
-		[post.author.avatar, tweet.user.name],
+		[author.avatar, tweet.user.name],
 	);
 
 	function recordOpen(event: MouseEvent<HTMLDivElement>) {
@@ -65,7 +68,7 @@ export function XPostEmbed({
 				platform: "x",
 				post_id: post.id,
 				position,
-				handle: post.author.handle,
+				handle: author.handle,
 			});
 			return;
 		}
@@ -73,14 +76,13 @@ export function XPostEmbed({
 		const followed = url.searchParams.get("screen_name")?.toLowerCase();
 		if (
 			url.pathname === "/intent/follow" &&
-			followed === post.author.handle.toLowerCase()
+			followed === author.handle.toLowerCase()
 		) {
 			capture("options_profile_opened", {
 				surface: "options_traders",
 				placement: "post_author",
 				platform: "x",
-				handle: post.author.handle,
-				rank: post.author.rank,
+				handle: author.handle,
 			});
 		}
 	}

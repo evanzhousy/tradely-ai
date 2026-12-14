@@ -48,6 +48,8 @@ export type OptionsTradersSurface =
 export type OptionsTradersPlatform = "x" | "reddit";
 export type OptionsListFilter =
 	| "search"
+	| "ticker"
+	| "kind"
 	| "language"
 	| "platform"
 	| "topic"
@@ -234,7 +236,12 @@ export type AnalyticsEventMap = {
 	/** A listed profile opened from an options-traders page; handles are public accounts shown there. */
 	options_profile_opened: {
 		surface: OptionsTradersSurface;
-		placement: "top_five" | "directory" | "post_author" | "contributors";
+		placement:
+			| "top_five"
+			| "top_traders"
+			| "directory"
+			| "post_author"
+			| "contributors";
 		platform: OptionsTradersPlatform;
 		handle: string;
 		rank?: number;
@@ -242,7 +249,7 @@ export type AnalyticsEventMap = {
 	/** A saved X post or listed Reddit post opened; `position` is its 1-based place in that list. */
 	options_post_opened: {
 		surface: OptionsTradersSurface;
-		placement: "featured" | "posts_table";
+		placement: "featured" | "feed" | "posts_table";
 		platform: "x" | "reddit";
 		post_id: string;
 		position: number;

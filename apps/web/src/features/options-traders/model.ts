@@ -140,9 +140,6 @@ export type TradersPageData = PageData<
 /** One prolific account can't fill the most-viewed list, and the saved list stays small. */
 export const MAX_POSTS_PER_AUTHOR = 3;
 export const MAX_SAVED_POSTS = 300;
-/** What the directory and the posts table show before a reader asks for more. */
-export const INITIAL_TRADERS = 60;
-export const INITIAL_POST_ROWS = 100;
 /** The first screen's short list. */
 export const MOST_VIEWED_TRADERS = 5;
 
@@ -188,22 +185,6 @@ export function mostViewedTraders(
 		.sort(compareTraders)
 		.slice(0, MOST_VIEWED_TRADERS);
 }
-
-export type PostWithAuthor = SavedPost & { author: TraderProfile };
-
-export type DirectoryFilters = {
-	topic: TopicFilter;
-	query: string;
-	platform: string;
-	language: string;
-};
-
-export const DEFAULT_FILTERS: DirectoryFilters = {
-	topic: "all",
-	query: "",
-	platform: "all",
-	language: "all",
-};
 
 /**
  * How many saved posts also appear as X embeds. A fixed number, not a view count: each embed's
@@ -252,119 +233,11 @@ export function languageLabel(language: string): string {
 	);
 }
 
-/** A post shows only with its author's profile, which the same read built. */
-export function attachAuthors(
-	profiles: readonly TraderProfile[],
-	posts: readonly SavedPost[],
-): PostWithAuthor[] {
-	const authors = new Map(
-		profiles
-			.filter((profile) => profile.platform === "x.com")
-			.map((profile) => [profile.handle.toLowerCase(), profile]),
-	);
-	return posts
-		.flatMap((post) => {
-			const author = authors.get(post.handle.toLowerCase());
-			return author ? [{ ...post, author }] : [];
-		})
-		.sort(
-			(a, b) => (b.views ?? -1) - (a.views ?? -1) || a.id.localeCompare(b.id),
-		);
-}
-
-/**
- * One selection drives profiles, posts and counts. Platform and search choose the authors; topic
- * and language then check a profile's posts in the window and a saved post's own fields
- * independently.
- */
-export function selectDirectory(
-	profiles: readonly TraderProfile[],
-	posts: readonly PostWithAuthor[],
-	filters: DirectoryFilters,
-): { profiles: TraderProfile[]; posts: PostWithAuthor[] } {
-	const query = filters.query.trim().toLowerCase();
-	const scoped = profiles.filter(
-		(profile) =>
-			(filters.platform === "all" || profile.platform === filters.platform) &&
-			(!query ||
-				[
-					profile.name,
-					profile.handle,
-					profile.description ?? "",
-					...(profile.focus ?? []),
-				]
-					.join(" ")
-					.toLowerCase()
-					.includes(query)),
-	);
-	const authors = new Set(scoped.map(profileAnchor));
-	return {
-		profiles: scoped.filter(
-			(profile) =>
-				(filters.topic === "all" || profile.topics.includes(filters.topic)) &&
-				(filters.language === "all" ||
-					profile.languages.includes(filters.language) ||
-					(filters.language === "other" && profile.languages.length === 0)),
-		),
-		posts: posts.filter(
-			(post) =>
-				authors.has(profileAnchor(post.author)) &&
-				matchesTopic(post.topic, filters.topic) &&
-				(filters.language === "all" || post.language === filters.language),
-		),
-	};
-}
-
-/** Only languages a reader can actually find: English first, then codes, then "other". */
-export function availableLanguages(
-	profiles: readonly TraderProfile[],
-	posts: readonly SavedPost[],
-): string[] {
-	const known = new Set([
-		...profiles.flatMap((profile) => profile.languages),
-		...posts.map((post) => post.language),
-	]);
-	const hasOther =
-		known.delete("other") ||
-		profiles.some((profile) => profile.languages.length === 0);
-	return [
-		...(known.has("en") ? ["en"] : []),
-		...[...known].filter((code) => code !== "en").sort(),
-		...(hasOther ? ["other"] : []),
-	];
-}
-
 export type PostSummary = {
 	count: number;
 	topViews: number | null;
 	topPostId: string;
 };
-
-export function summarizePosts(
-	posts: readonly PostWithAuthor[],
-): Map<string, PostSummary> {
-	const summary = new Map<string, PostSummary>();
-	for (const post of posts) {
-		const current = summary.get(post.author.handle);
-		if (!current) {
-			summary.set(post.author.handle, {
-				count: 1,
-				topViews: post.views,
-				topPostId: post.id,
-			});
-			continue;
-		}
-		current.count += 1;
-		if (
-			post.views !== null &&
-			(current.topViews === null || post.views > current.topViews)
-		) {
-			current.topViews = post.views;
-			current.topPostId = post.id;
-		}
-	}
-	return summary;
-}
 
 const compactNumber = new Intl.NumberFormat("en-US", {
 	notation: "compact",
