@@ -1552,13 +1552,19 @@
 }
 @media (pointer: coarse) {
 	/* The post cards' links and the kind meaning's lesson link reach 44px without moving the lines
-	   around them. The disclaimer's links sit on lines next to each other, so they keep 24px there:
-	   grown, one would cover the other. */
+	   around them: the link keeps its text's 20px, so its focus ring sits on the text as with a mouse,
+	   and an empty ::after 12px above and below takes the finger. The disclaimer's links sit on lines
+	   next to each other, so they keep 24px there: grown, one would cover the other. */
 	.trader-list-page .trader-card .trader-link,
 	.trader-list-page .feed-filters .trader-link {
-		min-height: 44px;
-		padding-block: 12px;
-		margin-block: -12px;
+		position: relative;
+		min-height: 20px;
+	}
+	:where(.trader-list-page .trader-card, .trader-list-page .feed-filters)
+		.trader-link::after {
+		content: "";
+		position: absolute;
+		inset: -12px 0;
 	}
 }
 
@@ -1586,16 +1592,20 @@
 	min-height: 24px;
 }
 @media (pointer: coarse) {
+	/* With touch the links keep their mouse box (24px), so the focus ring sits on the text and
+	   crosses no line around it; an empty ::after 10px above and below reaches 44px for the finger. */
+	#post-grid .trader-link,
+	.feed-words .trader-link {
+		position: relative;
+	}
 	#post-grid .trader-link {
 		min-width: 44px;
-		min-height: 44px;
-		padding-block: 12px;
-		margin-block: -12px;
 	}
-	.feed-words .trader-link {
-		min-height: 44px;
-		padding-block: 10px;
-		margin-block: -10px;
+	/* :where() gives these reach rules one specificity, so their order needs no care. */
+	:where(#post-grid, .feed-words) .trader-link::after {
+		content: "";
+		position: absolute;
+		inset: -10px 0;
 	}
 	/* The kind chips' meaning buttons, which sit in a row that scrolls sideways on a phone. */
 	.feed-chip-pair .feed-chip-info {
