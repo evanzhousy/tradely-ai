@@ -1428,14 +1428,20 @@
 	}
 }
 /* These pages' buttons wrap their words with large text on a narrow screen instead of running past
-   it: never wider than their column, and at normal sizes the same 36px (44px with touch). */
+   it: never wider than their column, and at least the height HeroUI gives them (h-10, md:h-9; 44px
+   with touch), so at normal sizes they look the same. */
 .options-traders-page .button--md {
 	max-width: 100%;
 	height: auto;
-	min-height: 36px;
+	min-height: 2.5rem;
 	padding-block: 4px;
 	white-space: normal;
 	text-align: center;
+}
+@media (min-width: 48rem) {
+	.options-traders-page .button--md {
+		min-height: 2.25rem;
+	}
 }
 @media (pointer: coarse) {
 	.options-traders-page a.button,
