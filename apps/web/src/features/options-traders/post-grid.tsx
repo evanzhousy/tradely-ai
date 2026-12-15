@@ -8,26 +8,34 @@ import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
  * stays rank order, so tab and screen-reader order are rank order too; a card added later starts from
  * the columns as they are, so the cards already shown keep their places.
  *
- * It runs three times: from a script right after the list in the server's HTML, before the first
- * paint, so the page shows its masonry from the start; on later size changes (fonts, the window)
- * until React hydrates; and from the hook below, which takes over on hydration and after every change.
+ * It runs from a script right after the list in the server's HTML, before the first paint, so the
+ * page shows its masonry from the start, and again in the next frame after any card or the grid
+ * resizes (fonts, the window, a new column count) until React hydrates; then from the hook below,
+ * which places the cards before every paint that changes them and keeps watching sizes.
  *
  * It uses nothing from outside itself: the script is this function's own source.
  */
 export function placePosts(list: HTMLElement) {
 	const items = list.children;
 	const style = getComputedStyle(list);
-	const columns = style.gridTemplateColumns.split(" ").length;
+	// The CSS's own count: the grid's tracks would also count a column a placed card holds open.
+	const columns =
+		Number.parseInt(style.getPropertyValue("--post-columns"), 10) ||
+		style.gridTemplateColumns.split(" ").length;
 	const gap = Number.parseFloat(style.rowGap) || 0;
-	if (columns < 2) {
+	const grid = list as HTMLElement & { placedColumns?: number };
+	// With a new count, every card goes back to the plain grid first, so it is measured at the new
+	// column width rather than in the column it held.
+	if (columns < 2 || grid.placedColumns !== columns) {
 		for (let i = 0; i < items.length; i += 1) {
 			const flow = (items[i] as HTMLElement).style;
 			flow.gridColumn = "";
 			flow.gridRow = "";
 			flow.marginTop = "";
 		}
-		return;
 	}
+	grid.placedColumns = columns;
+	if (columns < 2) return;
 	const heights: number[] = [];
 	for (let i = 0; i < items.length; i += 1) {
 		heights.push(items[i].getBoundingClientRect().height);
@@ -55,7 +63,9 @@ type GridWindow = Window & { __postGridObserver?: ResizeObserver };
 
 // Before hydration: place the cards now and again whenever one changes size. Any failure leaves the
 // plain grid, and the hook places the cards on hydration.
-const PLACE_SCRIPT = `(function(){try{var l=document.getElementById(${JSON.stringify(POST_GRID_ID)});if(!l||!window.ResizeObserver)return;var p=${placePosts.toString()};p(l);var o=new ResizeObserver(function(){p(l)});o.observe(l);for(var i=0;i<l.children.length;i++)o.observe(l.children[i]);window.__postGridObserver=o}catch(e){}})()`;
+// The observer only asks for a placement in the next frame: placing inside its callback would resize
+// the list it watches, which browsers report as a ResizeObserver loop error.
+const PLACE_SCRIPT = `(function(){try{var l=document.getElementById(${JSON.stringify(POST_GRID_ID)});if(!l||!window.ResizeObserver)return;var p=${placePosts.toString()};p(l);var f=0;var o=new ResizeObserver(function(){if(!f)f=requestAnimationFrame(function(){f=0;p(l)})});o.observe(l);for(var i=0;i<l.children.length;i++)o.observe(l.children[i]);window.__postGridObserver=o}catch(e){}})()`;
 
 /** Places the cards before every paint that changes them, and whenever a card or the grid resizes. */
 function usePostGrid(
@@ -70,10 +80,19 @@ function usePostGrid(
 		page.__postGridObserver?.disconnect();
 		page.__postGridObserver = undefined;
 		placePosts(list);
-		const observer = new ResizeObserver(() => placePosts(list));
+		let frame = 0;
+		const observer = new ResizeObserver(() => {
+			frame ||= requestAnimationFrame(() => {
+				frame = 0;
+				placePosts(list);
+			});
+		});
 		observer.observe(list);
 		for (const item of list.children) observer.observe(item);
-		return () => observer.disconnect();
+		return () => {
+			observer.disconnect();
+			cancelAnimationFrame(frame);
+		};
 	}, [ref, layoutKey]);
 }
 
