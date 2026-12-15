@@ -219,6 +219,8 @@ function ListedTraders({ list }: { list: TraderList }) {
 						{shown.length > 0 ? (
 							<ol
 								aria-label={t("optionsTraders.traderList")}
+								// biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role of a list styled list-style: none.
+								role="list"
 								className="flex min-w-0 flex-col gap-4"
 							>
 								{shown.map((trader) => (
@@ -599,6 +601,8 @@ function TraderPosts({
 		<>
 			<ol
 				aria-label={t("optionsTraders.postsBy", { name: trader.name })}
+				// biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role of a list styled list-style: none.
+				role="list"
 				className="trader-card-post-list"
 			>
 				{shown.map((post, index) => (

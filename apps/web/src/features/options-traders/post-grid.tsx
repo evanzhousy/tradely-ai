@@ -113,7 +113,14 @@ export function PostGrid({
 	usePostGrid(ref, layoutKey);
 	return (
 		<>
-			<ol ref={ref} id={POST_GRID_ID} aria-label={label} className="post-grid">
+			<ol
+				ref={ref}
+				id={POST_GRID_ID}
+				aria-label={label}
+				// biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role of a list styled list-style: none.
+				role="list"
+				className="post-grid"
+			>
 				{children}
 			</ol>
 			{/* Runs only from the server's HTML; React never runs a script it renders itself. The

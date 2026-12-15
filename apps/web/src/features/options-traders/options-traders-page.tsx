@@ -124,7 +124,11 @@ function WordsPanel({ posts }: { posts: readonly FeedPost[] }) {
 	if (kinds.length === 0) return null;
 	return (
 		<FeedPanel titleId="words-title" title={t("optionsTraders.wordsTitle")}>
-			<ul className="feed-words">
+			<ul
+				// biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role of a list styled list-style: none.
+				role="list"
+				className="feed-words"
+			>
 				{kinds.map((kind) => (
 					<li key={kind} className="feed-words-item text-sm leading-snug">
 						<KindMeaning kind={kind} className="text-muted-foreground" />
