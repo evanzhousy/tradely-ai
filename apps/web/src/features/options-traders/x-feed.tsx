@@ -17,8 +17,8 @@ import {
 	DEFAULT_FEED_FILTERS,
 	FEED_STEP,
 	type FeedFilters,
-	type FeedTrader,
 	feedFacets,
+	type PostAuthor,
 	readerLanguages,
 	selectFeed,
 	type TradeKind,
@@ -35,7 +35,6 @@ import {
 import { languageLabel } from "./model";
 import { PostGrid } from "./post-grid";
 import { NoNewPosts, noNewPostsSince } from "./snapshot-ui";
-import { TraderSearch } from "./trader-search";
 import { useUiText } from "./ui-text";
 import { XPostCard } from "./x-post-card";
 
@@ -246,63 +245,60 @@ export function FeedFilterBar({ feed }: { feed: Feed }) {
 					</span>
 				))}
 			</ChipRow>
-			<div className="feed-control-row">
-				<TraderSearch traders={feed.page.traders} posts={feed.page.posts} />
-				<div className="feed-selects">
-					<FilterSelect
-						inline
-						label={t("optionsTraders.postLanguage")}
-						lang={lang}
-						value={filters.language}
-						options={[
-							{
-								value: "default",
-								label: t("optionsTraders.readerLanguages", {
-									count: facets.languages.reader,
+			<div className="feed-selects">
+				<FilterSelect
+					inline
+					label={t("optionsTraders.postLanguage")}
+					lang={lang}
+					value={filters.language}
+					options={[
+						{
+							value: "default",
+							label: t("optionsTraders.readerLanguages", {
+								count: facets.languages.reader,
+							}),
+							lang,
+						},
+						{
+							value: "all",
+							label: t("optionsTraders.allLanguages", {
+								count: facets.languages.all,
+							}),
+							lang,
+						},
+						// A one-language default (English) is already the first option, so it isn't listed twice.
+						...facets.languages.values
+							.filter(({ value }) => !isOnlyDefault(value, locale))
+							.map(({ value, count }) => ({
+								value,
+								label: t("optionsTraders.languageOption", {
+									language: languageName(value),
+									count,
 								}),
-								lang,
-							},
-							{
-								value: "all",
-								label: t("optionsTraders.allLanguages", {
-									count: facets.languages.all,
-								}),
-								lang,
-							},
-							// A one-language default (English) is already the first option, so it isn't listed twice.
-							...facets.languages.values
-								.filter(({ value }) => !isOnlyDefault(value, locale))
-								.map(({ value, count }) => ({
-									value,
-									label: t("optionsTraders.languageOption", {
-										language: languageName(value),
-										count,
-									}),
-									lang: locale === "zh" ? "zh-Hans" : undefined,
-								})),
-						]}
-						onChange={(language) =>
-							onChange({ ...filters, language }, "language", language)
-						}
-					/>
-					<FilterSelect
-						inline
-						label={t("optionsTraders.sort")}
-						lang={lang}
-						value={filters.sort}
-						options={[
-							{ value: "views", label: t("optionsTraders.sortViews"), lang },
-							{ value: "newest", label: t("optionsTraders.sortNewest"), lang },
-						]}
-						onChange={(sort) =>
-							onChange(
-								{ ...filters, sort: sort === "newest" ? "newest" : "views" },
-								"sort",
-								sort,
-							)
-						}
-					/>
-				</div>
+								lang: locale === "zh" ? "zh-Hans" : undefined,
+							})),
+					]}
+					onChange={(language) =>
+						onChange({ ...filters, language }, "language", language)
+					}
+				/>
+				<FilterSelect
+					inline
+					label={t("optionsTraders.sort")}
+					lang={lang}
+					value={filters.sort}
+					options={[
+						{ value: "views", label: t("optionsTraders.sortViews"), lang },
+						{ value: "newest", label: t("optionsTraders.sortNewest"), lang },
+					]}
+					onChange={(sort) =>
+						onChange(
+							{ ...filters, sort: sort === "newest" ? "newest" : "views" },
+							"sort",
+							sort,
+						)
+					}
+				/>
 			</div>
 			<NoScriptNote count={FEED_STEP} />
 			<p lang={lang} className="text-muted-foreground text-xs leading-relaxed">
@@ -330,7 +326,7 @@ export function XFeed({
 	traders,
 }: {
 	feed: Feed;
-	traders: ReadonlyMap<string, FeedTrader>;
+	traders: ReadonlyMap<string, PostAuthor>;
 }) {
 	const { t, lang } = useUiText();
 	const { page, selected, limit, setLimit, setFilters, locale } = feed;

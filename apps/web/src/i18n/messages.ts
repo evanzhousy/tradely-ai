@@ -159,7 +159,6 @@ const messages = {
 		"nav.guides": "Guides",
 		"nav.optionsTraders": "Traders to follow",
 		"optionsTraders.mostViewed": "Most-viewed this window",
-		"optionsTraders.topPostViews": "{count} views on the top post",
 		"optionsTraders.showMoreTraders": "Show {count} more traders",
 		"optionsTraders.showMorePosts": "Show {count} more posts",
 		"optionsTraders.topics": "Topic",
@@ -216,12 +215,9 @@ const messages = {
 		"optionsTraders.windowOnX": "Last 21 days on X",
 		"optionsTraders.windowSummary":
 			"{posts} posts from {traders} traders · {range}",
-		"optionsTraders.follow": "Follow",
 		"optionsTraders.findTrader": "Find a trader",
 		"optionsTraders.searchTraders": "Search {count} traders on X",
 		"optionsTraders.searchTradersOne": "Search 1 trader on X",
-		"optionsTraders.searchMatches": "Matching traders: {count}",
-		"optionsTraders.searchNone": "No trader on X matches that name or handle.",
 		"optionsTraders.noPostsTitle": "No posts match these filters",
 		"optionsTraders.noPostsDescription":
 			"Try another ticker, kind of trade or language, or clear the filters.",
@@ -639,7 +635,6 @@ const messages = {
 		"nav.guides": "知识指南",
 		"nav.optionsTraders": "值得关注的交易者",
 		"optionsTraders.mostViewed": "本期浏览最多",
-		"optionsTraders.topPostViews": "最高一帖 {count} 次浏览",
 		"optionsTraders.showMoreTraders": "再显示 {count} 位交易者",
 		"optionsTraders.showMorePosts": "再显示 {count} 条帖子",
 		"optionsTraders.topics": "主题",
@@ -694,12 +689,9 @@ const messages = {
 		"optionsTraders.windowOnX": "X 上最近 21 天",
 		"optionsTraders.windowSummary":
 			"{traders} 位交易者的 {posts} 条帖子 · {range}",
-		"optionsTraders.follow": "关注",
 		"optionsTraders.findTrader": "查找交易者",
 		"optionsTraders.searchTraders": "在 X 上的 {count} 位交易者中搜索",
 		"optionsTraders.searchTradersOne": "在 X 上的 1 位交易者中搜索",
-		"optionsTraders.searchMatches": "匹配的交易者：{count} 位",
-		"optionsTraders.searchNone": "没有名称或账号与之匹配的 X 交易者。",
 		"optionsTraders.noPostsTitle": "没有符合筛选条件的帖子",
 		"optionsTraders.noPostsDescription":
 			"换一个代码、交易类型或语言，或者清除筛选。",

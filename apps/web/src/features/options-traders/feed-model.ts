@@ -43,7 +43,7 @@ export type FeedPost = {
 	reposts: number | null;
 };
 
-/** Every X author with a visible post in the window, for the search and each card's byline. */
+/** An X author with a visible post in the window, as the trader page's list and search use them. */
 export type FeedTrader = {
 	handle: string;
 	name: string;
@@ -52,6 +52,9 @@ export type FeedTrader = {
 	/** The most views any of their visible posts in the window drew, listed here or not. */
 	topViews: number | null;
 };
+
+/** A post's author as its card's byline shows them. */
+export type PostAuthor = Pick<FeedTrader, "handle" | "name" | "avatar">;
 
 export type XPage = {
 	version: 1;
@@ -62,7 +65,8 @@ export type XPage = {
 	metricsChecked: { from: string; to: string } | null;
 	/** Most viewed first. */
 	posts: FeedPost[];
-	traders: FeedTrader[];
+	/** The authors of those posts, and no one else. */
+	authors: PostAuthor[];
 };
 
 /**
@@ -77,7 +81,7 @@ export type XPageData = PageData<
 
 export const postUrl = (post: Pick<FeedPost, "handle" | "id">) =>
 	`https://x.com/${post.handle}/status/${post.id}`;
-export const traderUrl = (trader: Pick<FeedTrader, "handle">) =>
+export const traderUrl = (trader: Pick<PostAuthor, "handle">) =>
 	`https://x.com/${trader.handle}`;
 
 /** About six lines of a card at its widest; the card links to X for the whole post. */
@@ -138,21 +142,24 @@ export function metricsRange(
 		: null;
 }
 
-/** The page's data from the store's X snapshot. A post shows only with its author, from the same read. */
+/**
+ * The page's data from the store's X snapshot. A post shows only with its author, from the same read,
+ * and the page gets only the authors its posts need, each as the byline shows them.
+ */
 export function toXPage(snapshot: LiveSnapshot): XPage {
-	const traders = (snapshot.profiles ?? [])
-		.filter((profile) => profile.platform === "x.com")
-		.map(({ handle, name, avatar, topViews }) => ({
-			handle,
-			name,
-			avatar,
-			topViews,
-		}));
-	const known = new Set(traders.map((trader) => trader.handle.toLowerCase()));
+	const profiles = byHandle(
+		(snapshot.profiles ?? []).filter((profile) => profile.platform === "x.com"),
+	);
 	const posts = snapshot.posts
-		.filter((post) => known.has(post.handle.toLowerCase()))
+		.filter((post) => profiles.has(post.handle.toLowerCase()))
 		.map(toFeedPost)
 		.sort(byViews);
+	const authors = [...byHandle(posts).keys()].flatMap((key) => {
+		const profile = profiles.get(key);
+		return profile
+			? [{ handle: profile.handle, name: profile.name, avatar: profile.avatar }]
+			: [];
+	});
 	return {
 		version: 1,
 		digestWindow: snapshot.digestWindow,
@@ -160,7 +167,7 @@ export function toXPage(snapshot: LiveSnapshot): XPage {
 		postsThrough: snapshot.postsThrough,
 		metricsChecked: metricsRange(snapshot.posts),
 		posts,
-		traders,
+		authors,
 	};
 }
 
@@ -258,8 +265,9 @@ export function feedFacets(
 	};
 }
 
-export const tradersByHandle = (traders: readonly FeedTrader[]) =>
-	new Map(traders.map((trader) => [trader.handle.toLowerCase(), trader]));
+export const byHandle = <Author extends Pick<PostAuthor, "handle">>(
+	authors: readonly Author[],
+) => new Map(authors.map((author) => [author.handle.toLowerCase(), author]));
 
 /** Posts the grid shows before a reader asks for more, and how many more each time. */
 export const FEED_STEP = 20;
@@ -269,11 +277,11 @@ export function firstScreenPosts(
 	page: XPage,
 	locale: Locale,
 ): DirectoryListItem[] {
-	const traders = tradersByHandle(page.traders);
+	const authors = byHandle(page.authors);
 	return selectFeed(page.posts, DEFAULT_FEED_FILTERS, locale)
 		.slice(0, FEED_STEP)
 		.flatMap((post) => {
-			const author = traders.get(post.handle.toLowerCase());
+			const author = authors.get(post.handle.toLowerCase());
 			return author
 				? [
 						{

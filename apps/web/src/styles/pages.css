@@ -1073,23 +1073,6 @@
 		grid-template-columns: minmax(0, 1fr);
 	}
 }
-/* A card's links reach 24px with a mouse and 44px with touch, without moving the lines around them. */
-#post-grid .trader-link {
-	padding-block: 2px;
-	margin-block: -2px;
-}
-@media (pointer: coarse) {
-	#post-grid .trader-link {
-		min-width: 44px;
-		min-height: 44px;
-		padding-block: 12px;
-		margin-block: -12px;
-	}
-	/* The kind chips' meaning buttons, which sit in a row that scrolls sideways on a phone. */
-	.feed-chip-pair .feed-chip-info {
-		width: 44px;
-	}
-}
 
 .trader-link {
 	color: inherit;
@@ -1266,48 +1249,6 @@
 }
 .feed-selects > * {
 	width: auto;
-}
-/* The trader search beside the post menus; its matches list under the box. */
-.feed-control-row {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: flex-start;
-	justify-content: space-between;
-	gap: 8px 24px;
-}
-.feed-trader-search {
-	flex: 1 1 18rem;
-	min-width: 0;
-	max-width: 28rem;
-}
-.feed-control-row > .feed-selects {
-	margin-inline-start: auto;
-}
-.feed-search-results {
-	margin-top: 4px;
-}
-@media (max-width: 767px) {
-	/* The search on its own line over the two menus; its label stays for screen readers. */
-	.feed-control-row {
-		flex-direction: column;
-		align-items: stretch;
-		gap: 8px;
-	}
-	.feed-trader-search {
-		flex: none;
-		max-width: none;
-	}
-	.feed-control-row > .feed-selects {
-		margin-inline-start: 0;
-	}
-	.feed-trader-search label {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
 }
 .feed-selects button {
 	min-width: 11rem;
@@ -1580,5 +1521,24 @@
 		min-height: 44px;
 		padding-block: 12px;
 		margin-block: -12px;
+	}
+}
+
+/* The posts grid: a card's links reach 24px with a mouse and 44px with touch, without moving the
+   lines around them. After the shared link rules, which these build on. */
+#post-grid .trader-link {
+	padding-block: 2px;
+	margin-block: -2px;
+}
+@media (pointer: coarse) {
+	#post-grid .trader-link {
+		min-width: 44px;
+		min-height: 44px;
+		padding-block: 12px;
+		margin-block: -12px;
+	}
+	/* The kind chips' meaning buttons, which sit in a row that scrolls sideways on a phone. */
+	.feed-chip-pair .feed-chip-info {
+		width: 44px;
 	}
 }

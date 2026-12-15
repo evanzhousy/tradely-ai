@@ -199,7 +199,6 @@ function SearchField({
 	onChange,
 	className,
 	lang,
-	inline,
 }: {
 	label: string;
 	value: string;
@@ -208,25 +207,10 @@ function SearchField({
 	className?: string;
 	/** The label's and placeholder's language when it differs from the page's. */
 	lang?: string;
-	/** The label sits beside the box rather than above it, for a row of filters. */
-	inline?: boolean;
 }) {
 	return (
-		<Field
-			className={cn(
-				"flex min-w-0 gap-2",
-				inline ? "flex-row items-center" : "flex-col",
-				className,
-			)}
-		>
-			<FieldLabel
-				lang={lang}
-				className={
-					inline
-						? "shrink-0 whitespace-nowrap text-muted-foreground text-xs"
-						: fieldLabel
-				}
-			>
+		<Field className={cn("flex min-w-0 flex-col gap-2", className)}>
+			<FieldLabel lang={lang} className={fieldLabel}>
 				{label}
 			</FieldLabel>
 			<Input

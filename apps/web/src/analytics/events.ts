@@ -47,7 +47,6 @@ export type OptionsTradersSurface =
 	| "options_traders_reddit";
 export type OptionsTradersPlatform = "x" | "reddit";
 export type OptionsListFilter =
-	| "search"
 	| "ticker"
 	| "kind"
 	| "language"
@@ -236,7 +235,7 @@ export type AnalyticsEventMap = {
 	/** A listed profile opened from an options-traders page; handles are public accounts shown there. */
 	options_profile_opened: {
 		surface: OptionsTradersSurface;
-		placement: "top_traders" | "directory" | "post_author" | "traders_page";
+		placement: "post_author" | "traders_page";
 		platform: OptionsTradersPlatform;
 		handle: string;
 		rank?: number;

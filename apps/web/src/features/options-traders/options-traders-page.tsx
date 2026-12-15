@@ -5,10 +5,10 @@ import { EnglishOnlyNote } from "@/components/english-only-note";
 import { PageIntro } from "@/components/page-intro";
 import { useI18n } from "@/i18n/provider";
 import {
+	byHandle,
 	DEFAULT_FEED_FILTERS,
 	type FeedPost,
 	selectFeed,
-	tradersByHandle,
 	type XPage,
 	type XPageData,
 } from "./feed-model";
@@ -138,7 +138,7 @@ export function OptionsTradersPage({ data }: { data: XPageData }) {
 function TradersPage({ page, listed }: { page: XPage; listed: number }) {
 	const { t } = useUiText();
 	const feed = useFeed(page);
-	const traders = useMemo(() => tradersByHandle(page.traders), [page.traders]);
+	const traders = useMemo(() => byHandle(page.authors), [page.authors]);
 	// The panel follows the language filter only, so it doesn't change with every chip.
 	const inLanguage = useMemo(
 		() =>

@@ -4,7 +4,7 @@ import { useAnalytics } from "@/analytics/context";
 import { PlatformIcon } from "./brand-icons";
 import {
 	type FeedPost,
-	type FeedTrader,
+	type PostAuthor,
 	postUrl,
 	traderUrl,
 } from "./feed-model";
@@ -74,7 +74,7 @@ export function XPostCard({
 	placement = "feed",
 }: {
 	post: FeedPost;
-	author: FeedTrader;
+	author: PostAuthor;
 	position: number;
 	/** Where the card's Open on X counts: the feed, or an opened trader on the trader page. */
 	placement?: "feed" | "traders_page";
