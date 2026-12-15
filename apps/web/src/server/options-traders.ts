@@ -5,14 +5,14 @@ import type { TraderListData } from "@/features/options-traders/trader-list-mode
 
 /**
  * Each options-traders page reads the store on the server, for its first HTML and for later visits.
- * The X page gets only what it shows: the store's snapshot reduced to the feed, the traders and the
- * embeds, and the structured data's list of the traders its rail shows first in the reader's language.
+ * The X page gets only what it shows: the store's snapshot reduced to the posts and their authors,
+ * and the structured data's list of the posts it shows first in the reader's language.
  */
 export const getTradersPage = createServerFn({ method: "GET" }).handler(
 	async (): Promise<XPageData> => {
 		const [
 			{ loadTradersPage },
-			{ firstScreenTraders, toXPage },
+			{ firstScreenPosts, toXPage },
 			{ resolveLocale },
 		] = await Promise.all([
 			import("./options-traders-store.server"),
@@ -26,7 +26,7 @@ export const getTradersPage = createServerFn({ method: "GET" }).handler(
 		return {
 			state: "ready",
 			snapshot: page,
-			listItems: firstScreenTraders(page, resolveLocale()),
+			listItems: firstScreenPosts(page, resolveLocale()),
 			listedTraders,
 		};
 	},

@@ -8,7 +8,6 @@ import {
 	DEFAULT_FEED_FILTERS,
 	type FeedPost,
 	selectFeed,
-	topTraders,
 	tradersByHandle,
 	type XPage,
 	type XPageData,
@@ -21,7 +20,6 @@ import {
 	OpenOptionTrades,
 	SourceUnavailableNotice,
 } from "./snapshot-ui";
-import { TraderRail } from "./trader-rail";
 import { useUiText } from "./ui-text";
 import { FeedFilterBar, useFeed, XFeed } from "./x-feed";
 
@@ -141,10 +139,6 @@ function TradersPage({ page, listed }: { page: XPage; listed: number }) {
 	const { t } = useUiText();
 	const feed = useFeed(page);
 	const traders = useMemo(() => tradersByHandle(page.traders), [page.traders]);
-	const top = useMemo(
-		() => topTraders(feed.selected, traders),
-		[feed.selected, traders],
-	);
 	// The panel follows the language filter only, so it doesn't change with every chip.
 	const inLanguage = useMemo(
 		() =>
@@ -197,20 +191,11 @@ function TradersPage({ page, listed }: { page: XPage; listed: number }) {
 
 			<section
 				id="posts"
-				aria-label={t("optionsTraders.postsAndTraders")}
+				aria-label={t("optionsTraders.postList")}
 				className="flex scroll-mt-24 flex-col gap-5"
 			>
 				<FeedFilterBar feed={feed} />
-				<div className="feed-layout">
-					<XFeed feed={feed} traders={traders} top={top} listed={listed} />
-					<TraderRail
-						top={top}
-						listed={listed}
-						traders={page.traders}
-						allPosts={page.posts}
-						shownPosts={feed.selected}
-					/>
-				</div>
+				<XFeed feed={feed} traders={traders} />
 			</section>
 
 			<section

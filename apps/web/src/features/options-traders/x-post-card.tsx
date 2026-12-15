@@ -91,7 +91,7 @@ export function XPostCard({
 						href={traderUrl(author)}
 						target="_blank"
 						rel="noopener noreferrer"
-						className="trader-link relative block truncate font-semibold leading-tight"
+						className="trader-link relative block font-semibold leading-tight [overflow-wrap:anywhere]"
 						onClick={() =>
 							capture("options_profile_opened", {
 								surface: "options_traders",
@@ -107,7 +107,7 @@ export function XPostCard({
 							{t("optionsTraders.opensXProfile")}
 						</span>
 					</a>
-					<p className="truncate font-mono text-muted-foreground text-xs">
+					<p className="font-mono text-muted-foreground text-xs [overflow-wrap:anywhere]">
 						@{author.handle} ·{" "}
 						<time lang={lang} dateTime={post.postedAt}>
 							{formatDay(post.postedAt)}

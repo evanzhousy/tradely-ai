@@ -1051,17 +1051,24 @@
 	}
 }
 
-/* X embeds: Follow sits beside the handle at 20px; padding gives it a 24px target without moving the line. */
-.options-traders-page .react-tweet-theme a[href*="/intent/follow"] {
-	display: inline-block;
-	padding-block: 2px;
-	margin-block: -2px;
+/* The posts as a masonry grid: three columns, two from 1023px, one under 640px. post-grid.tsx
+   places each card in the shortest column; without it (no script) the grid stays top-aligned rows. */
+.post-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 16px;
+	align-items: start;
+	min-width: 0;
 }
-
-/* Links in a post's text also differ from it by an underline, not only by colour. */
-.options-traders-page .react-tweet-theme p a {
-	text-decoration: underline;
-	text-underline-offset: 2px;
+@media (max-width: 1023px) {
+	.post-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+@media (max-width: 639px) {
+	.post-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
 }
 
 .trader-link {
@@ -1239,6 +1246,48 @@
 }
 .feed-selects > * {
 	width: auto;
+}
+/* The trader search beside the post menus; its matches list under the box. */
+.feed-control-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 8px 24px;
+}
+.feed-trader-search {
+	flex: 1 1 18rem;
+	min-width: 0;
+	max-width: 28rem;
+}
+.feed-control-row > .feed-selects {
+	margin-inline-start: auto;
+}
+.feed-search-results {
+	margin-top: 4px;
+}
+@media (max-width: 767px) {
+	/* The search on its own line over the two menus; its label stays for screen readers. */
+	.feed-control-row {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 8px;
+	}
+	.feed-trader-search {
+		flex: none;
+		max-width: none;
+	}
+	.feed-control-row > .feed-selects {
+		margin-inline-start: 0;
+	}
+	.feed-trader-search label {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
 }
 .feed-selects button {
 	min-width: 11rem;
