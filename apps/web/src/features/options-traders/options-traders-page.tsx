@@ -14,6 +14,7 @@ import {
 	type XPageData,
 } from "./feed-model";
 import { FeedPanel, formatRange } from "./feed-ui";
+import { PostsTradersSwitch } from "./section-switch";
 import {
 	Disclaimer,
 	FreshnessPanel,
@@ -119,6 +120,7 @@ export function OptionsTradersPage({ data }: { data: XPageData }) {
 	return (
 		<main lang="en" className="page-shell options-traders-page">
 			<EnglishOnlyNote />
+			<PostsTradersSwitch />
 			<PageIntro
 				eyebrow="Who to read"
 				title={TITLE}
@@ -172,6 +174,7 @@ function TradersPage({ page, listed }: { page: XPage; listed: number }) {
 	return (
 		<main lang="en" className="page-shell options-traders-page">
 			<EnglishOnlyNote />
+			<PostsTradersSwitch traders={listed} />
 			<PageIntro
 				eyebrow="Who to read"
 				title={TITLE}
