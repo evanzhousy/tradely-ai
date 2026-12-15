@@ -400,7 +400,9 @@ export function XFeed({
 						lang={lang}
 						onClick={() => setLimit((current) => current + FEED_STEP)}
 					>
-						{t("optionsTraders.showMorePosts", { count: more })}
+						{more === 1
+							? t("optionsTraders.showOneMorePost")
+							: t("optionsTraders.showMorePosts", { count: more })}
 					</ActionButton>
 				</div>
 			) : null}
