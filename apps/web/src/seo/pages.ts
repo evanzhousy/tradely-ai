@@ -1,6 +1,7 @@
 import { blogPosts, getBlogPost } from "@/content/blog";
 import { getLesson, tradingFlowCourse } from "@/content/course";
 import { getGuide, guides } from "@/content/guides";
+import { MIN_TRADER_POSTS } from "@/features/options-traders/trader-list-model";
 import { getLocalizedCourse } from "@/i18n/course";
 import { DEFAULT_LOCALE, type Locale } from "@/i18n/messages";
 import { guideShareCards, shareCards } from "./share-cards";
@@ -53,9 +54,17 @@ const staticPages: SeoPage[] = [
 	},
 	{
 		path: "/options-traders",
-		title: "Options Traders to Follow: X, YouTube & Reddit | Tradely",
+		title: "Traders to Follow: X & Reddit | Tradely",
 		description:
-			"Explore options traders on X, YouTube and Reddit. Start with a top 30 on X, search the full directory and compare their focus and saved posts.",
+			"Public X and Reddit posts on technicals, fundamentals and options flow from the last few weeks, and the traders who wrote them.",
+		index: true,
+		sitemap: true,
+		image: "/brand/share/options-traders.png",
+	},
+	{
+		path: "/options-traders/traders",
+		title: "Options Traders on X, by Most-Viewed Post | Tradely",
+		description: `Options traders with at least ${MIN_TRADER_POSTS} options posts on X in the last 21 days, ranked by their most-viewed one, with their top tickers and kinds of trade. Views measure attention, not accuracy.`,
 		index: true,
 		sitemap: true,
 		image: "/brand/share/options-traders.png",
@@ -63,9 +72,9 @@ const staticPages: SeoPage[] = [
 	{
 		// Stays out of search until it has posts and Reddit's data terms have been read.
 		path: "/options-traders/reddit",
-		title: "Options Posts on Reddit Worth Checking | Tradely",
+		title: "Reddit Trading Posts Worth Checking | Tradely",
 		description:
-			"Public Reddit posts that name a strike, an open-interest change or a large print you can check against the tape, and the contributors we track.",
+			"Recent Reddit posts on technicals, fundamentals and options flow, each checked against its own link.",
 		index: false,
 		sitemap: false,
 	},
@@ -270,6 +279,18 @@ export function localizedPageMetadata(
 	return page;
 }
 
+/** A page's head with search engines asked not to index it, for a page with nothing to show yet. */
+export function withNoindex<Head extends { meta: object[] }>(head: Head): Head {
+	return {
+		...head,
+		meta: head.meta.map((tag) =>
+			"name" in tag && tag.name === "robots"
+				? { name: "robots", content: "noindex, follow" }
+				: tag,
+		),
+	};
+}
+
 /**
  * A route's `head`, in the language the root route resolved for this request. Pass the
  * `matches` the route's `head` receives; the root match comes first.
@@ -333,9 +354,16 @@ const escapeXml = (value: string) =>
 		.replace(/"/g, "&quot;")
 		.replace(/'/g, "&apos;");
 
-/** `updated` adds dates known only on the server, such as a page's last data sync, by path. */
-export function sitemapXml(updated: Record<string, string> = {}): string {
+/**
+ * `updated` adds dates known only on the server, such as a page's last data sync, by path; `leaveOut`
+ * drops pages that are noindex for now, such as the trader page while it lists no one.
+ */
+export function sitemapXml(
+	updated: Record<string, string> = {},
+	leaveOut: readonly string[] = [],
+): string {
 	return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexablePages()
+		.filter((page) => !leaveOut.includes(page.path))
 		.map((page) => {
 			const lastmod = updated[page.path] ?? page.updated;
 			return `  <url><loc>${escapeXml(canonicalUrl(page.path))}</loc>${lastmod ? `<lastmod>${escapeXml(lastmod)}</lastmod>` : ""}</url>`;
@@ -347,26 +375,37 @@ const plainTitle = (page: SeoPage) => page.title.replace(/ \| Tradely$/, "");
 const llmsLink = (page: SeoPage, note = "") =>
 	`- [${plainTitle(page)}](${canonicalUrl(page.path)}): ${page.description}${note}`;
 
-/** A plain map of the indexable site for AI assistants (llmstxt.org), from the same page list as the sitemap. */
-export function llmsTxt(): string {
-	const pages = indexablePages();
+/**
+ * A plain map of the indexable site for AI assistants (llmstxt.org), from the same page list as the
+ * sitemap, and leaving out the same pages.
+ */
+export function llmsTxt(leaveOut: readonly string[] = []): string {
+	const pages = indexablePages().filter(
+		(page) => !leaveOut.includes(page.path),
+	);
 	const section = (test: (path: string) => boolean) =>
 		pages.filter((page) => test(page.path));
 	const start = section((path) => path === "/" || path.startsWith("/courses/"));
 	const directory = section((path) => path === "/options-traders");
+	const traderList = section((path) => path === "/options-traders/traders");
 	const guidePages = section((path) => path.startsWith("/guides"));
 	const lessons = section((path) => path.startsWith("/learn/"));
 	const blog = section((path) => path.startsWith("/blog"));
 	const other = pages.filter(
 		(page) =>
-			![...start, ...directory, ...guidePages, ...lessons, ...blog].includes(
-				page,
-			),
+			![
+				...start,
+				...directory,
+				...traderList,
+				...guidePages,
+				...lessons,
+				...blog,
+			].includes(page),
 	);
 	return [
 		"# Tradely",
 		"",
-		"> Tradely (www.tradely.ai) is a free resource hub for options traders: a visual course from a first stock quote to choosing, sizing and exiting a trade, interactive guides, and a directory of options traders to follow on X, YouTube and Reddit. It is educational and not financial advice.",
+		"> Tradely (www.tradely.ai) is a free resource hub for options traders: a visual course from a first stock quote to choosing, sizing and exiting a trade, interactive guides, and a directory of options traders to follow on X and Reddit. It is educational and not financial advice.",
 		"",
 		"## Start here",
 		...start.map((page) => llmsLink(page)),
@@ -375,7 +414,13 @@ export function llmsTxt(): string {
 		...directory.map((page) =>
 			llmsLink(
 				page,
-				" The Top 30 on X is ranked mainly by whether a trader's posts name something you can check against the tape, such as a strike and expiry, a large print or a level; it does not measure trading returns, and listing is not an endorsement. Follower counts and saved posts are re-read every week.",
+				" Recent public X posts on technicals, fundamentals and options flow, sorted by views; views measure attention, not trading returns, and listing is not an endorsement.",
+			),
+		),
+		...traderList.map((page) =>
+			llmsLink(
+				page,
+				" Counted from the same posts, Options Flow only; listing is not an endorsement.",
 			),
 		),
 		"",

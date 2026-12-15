@@ -1,56 +1,89 @@
 import { buttonVariants } from "@tradely/ui/components/button";
+import {
+	Empty,
+	EmptyDescription,
+	EmptyHeader,
+	EmptyTitle,
+} from "@tradely/ui/components/empty";
 import { ExternalLinkIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
 
 import { useAnalytics } from "@/analytics/context";
-import { formatRecordedTime, type SnapshotFreshness } from "./model";
+import { AppLink } from "@/components/app-link";
+import { useI18n } from "@/i18n/provider";
+import { formatDay, formatMoment, formatRange } from "./feed-ui";
+import type { SnapshotFreshness } from "./model";
+import { useUiText } from "./ui-text";
+
+/** After this long without a newer post, a page says the source has stopped adding them. */
+const STALE_AFTER_MS = 3 * 86_400_000;
 
 /**
- * A page renders its saved snapshot at once, then asks its feed once per load, so a slow or failing
- * read never delays or empties it. Filters are untouched by the swap.
+ * The newest post's time when it is more than three days older than the read that found it, so the
+ * page can say the list is old. Measured against the read, not the clock, so server and browser agree.
  */
-export function useLatestSnapshot<
-	Snapshot extends { freshness: SnapshotFreshness },
->(saved: Snapshot, feedPath: string): Snapshot {
-	const [snapshot, setSnapshot] = useState(saved);
-	useEffect(() => {
-		const controller = new AbortController();
-		async function checkForNewerPosts() {
-			try {
-				const response = await fetch(feedPath, { signal: controller.signal });
-				// No feed is configured here, so the saved snapshot is final and nothing is late.
-				if (response.status === 204) return;
-				if (!response.ok) throw new Error("Feed unavailable");
-				setSnapshot((await response.json()) as Snapshot);
-			} catch {
-				if (controller.signal.aborted) return;
-				setSnapshot((current) => ({
-					...current,
-					freshness: {
-						...current.freshness,
-						status: "failed",
-						lastAttemptedAt: new Date().toISOString(),
-					},
-				}));
-			}
-		}
-		void checkForNewerPosts();
-		return () => controller.abort();
-	}, [feedPath]);
-	return snapshot;
+export function noNewPostsSince(
+	freshness: SnapshotFreshness,
+	postsThrough: string | null,
+): string | null {
+	if (!postsThrough || !freshness.dataSyncedAt) return null;
+	return Date.parse(freshness.dataSyncedAt) - Date.parse(postsThrough) >
+		STALE_AFTER_MS
+		? postsThrough
+		: null;
 }
 
-type FreshnessDate = { label: string; dateTime: string | null; text: string };
+/**
+ * One short line at the head of the filter bar's note, just above the posts, so a reader knows the
+ * list is old before reading it and the first post still starts on a phone's first screen.
+ */
+export function NoNewPosts({ since }: { since: string }) {
+	const { t, lang } = useUiText();
+	const { locale } = useI18n();
+	return (
+		<span
+			role="status"
+			lang={lang}
+			className="block font-medium text-foreground"
+		>
+			{t("optionsTraders.noNewPostsSince", {
+				date: formatDay(since, locale),
+			})}
+		</span>
+	);
+}
 
-export const recordedDate = (
-	label: string,
-	dateTime: string | null,
-): FreshnessDate => ({
-	label,
-	dateTime,
-	text: formatRecordedTime(dateTime),
-});
+/** No read has passed yet, or there is no source here: the page says so rather than show nothing. */
+export function SourceUnavailableNotice({
+	state,
+}: {
+	state: "unavailable" | "unconfigured";
+}) {
+	return (
+		<Empty role="status" className="trader-surface">
+			<EmptyHeader>
+				<EmptyTitle>
+					{state === "unconfigured"
+						? "No source configured"
+						: "This list is unavailable right now"}
+				</EmptyTitle>
+				<EmptyDescription>
+					{state === "unconfigured"
+						? "This copy of the site can't read Tradely Posts, so there is nothing to list."
+						: "Tradely reads it live from its source and will try again within a minute."}
+				</EmptyDescription>
+			</EmptyHeader>
+		</Empty>
+	);
+}
+
+/**
+ * One date in the freshness panel, formatted in the page's language when it renders: a moment, or a
+ * range of days; null when none was recorded.
+ */
+export type FreshnessDate =
+	| { label: string; at: string | null }
+	| { label: string; range: { from: string; to: string } | null };
 
 export const isDelayed = ({ status }: SnapshotFreshness) =>
 	status === "failed" || status === "partial";
@@ -64,34 +97,47 @@ export function FreshnessPanel({
 	dates: readonly FreshnessDate[];
 	children: ReactNode;
 }) {
+	const { t, lang } = useUiText();
+	const { locale } = useI18n();
+	// Chinese sentences follow one another without a space.
+	const space = lang ? "" : " ";
 	return (
 		<div className="flex flex-col gap-2">
 			<dl
-				aria-label="Saved-post data freshness"
+				aria-label="Data freshness"
 				className="flex flex-wrap gap-x-10 gap-y-4"
 			>
-				{dates.map(({ label, dateTime, text }) => (
-					<div key={label} className="min-w-0">
-						<dt className="font-mono text-muted-foreground text-xs">{label}</dt>
-						<dd className="mt-1 font-medium text-sm">
-							{dateTime ? <time dateTime={dateTime}>{text}</time> : text}
+				{dates.map((date) => (
+					<div key={date.label} className="min-w-0">
+						<dt className="font-mono text-muted-foreground text-xs">
+							{date.label}
+						</dt>
+						<dd lang={lang} className="mt-1 font-medium text-sm">
+							{"range" in date ? (
+								date.range ? (
+									formatRange(date.range.from, date.range.to, locale)
+								) : (
+									t("optionsTraders.notRecorded")
+								)
+							) : date.at ? (
+								<time dateTime={date.at}>{formatMoment(date.at, locale)}</time>
+							) : (
+								t("optionsTraders.notRecorded")
+							)}
 						</dd>
 					</div>
 				))}
 			</dl>
 			{isDelayed(freshness) ? (
-				<p role="status" className="text-sm">
-					<strong>Refresh delayed.</strong> Showing the last saved data.
-					{freshness.lastAttemptedAt ? (
-						<>
-							{" "}
-							Last attempt:{" "}
-							<time dateTime={freshness.lastAttemptedAt}>
-								{formatRecordedTime(freshness.lastAttemptedAt)}
-							</time>
-							.
-						</>
-					) : null}
+				<p role="status" lang={lang} className="text-sm">
+					<strong>{t("optionsTraders.refreshDelayed")}</strong>
+					{space}
+					{t("optionsTraders.showingLastRead")}
+					{freshness.lastAttemptedAt
+						? `${space}${t("optionsTraders.lastAttempt", {
+								time: formatMoment(freshness.lastAttemptedAt, locale),
+							})}`
+						: null}
 				</p>
 			) : null}
 			<p className="text-muted-foreground text-xs leading-relaxed">
@@ -116,6 +162,23 @@ export function RemovalContact() {
 			</a>
 			.
 		</>
+	);
+}
+
+/** The X pages' closing note: what the list is and isn't, and how to be taken off it. */
+export function Disclaimer() {
+	return (
+		<p className="text-muted-foreground text-xs leading-relaxed">
+			Educational and informational only, not financial advice. Inclusion is not
+			an endorsement, and post metrics change over time. See the{" "}
+			<AppLink
+				to="/risk-disclosure"
+				className="trader-link underline underline-offset-4"
+			>
+				risk disclosure
+			</AppLink>
+			. <RemovalContact />
+		</p>
 	);
 }
 

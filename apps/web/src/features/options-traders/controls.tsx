@@ -6,10 +6,6 @@ import { Button } from "@ui-sdk/react/button";
 import { Field, FieldLabel } from "@ui-sdk/react/field";
 import { Input } from "@ui-sdk/react/input";
 import {
-	SegmentedControl,
-	SegmentedControlItem,
-} from "@ui-sdk/react/segmented-control";
-import {
 	Select,
 	SelectContent,
 	SelectItem,
@@ -32,6 +28,8 @@ type Option = {
 	/** The option's language when it differs from the page's, such as a language name. */
 	lang?: string;
 	icon?: ReactNode;
+	/** Posts the option would show, when the menu lists it beside the label. */
+	count?: number;
 };
 
 function FilterSelect({
@@ -40,17 +38,38 @@ function FilterSelect({
 	options,
 	onChange,
 	className,
+	lang,
+	inline,
 }: {
 	label: string;
 	value: string;
 	options: readonly Option[];
 	onChange: (value: string) => void;
 	className?: string;
+	/** The label's language when it differs from the page's. */
+	lang?: string;
+	/** The label sits beside the menu rather than above it, for a row of filters. */
+	inline?: boolean;
 }) {
 	const selected = options.find((option) => option.value === value);
 	return (
-		<Field className={cn("flex min-w-0 flex-col gap-2", className)}>
-			<FieldLabel className={fieldLabel}>{label}</FieldLabel>
+		<Field
+			className={cn(
+				"flex min-w-0 gap-2",
+				inline ? "flex-row items-center" : "flex-col",
+				className,
+			)}
+		>
+			<FieldLabel
+				lang={lang}
+				className={
+					inline
+						? "shrink-0 whitespace-nowrap text-muted-foreground text-xs"
+						: fieldLabel
+				}
+			>
+				{label}
+			</FieldLabel>
 			<Select
 				items={options.map(({ value, label }) => ({ value, label }))}
 				value={value}
@@ -66,7 +85,7 @@ function FilterSelect({
 					)}
 				>
 					{selected?.icon}
-					<SelectValue className="truncate" />
+					<SelectValue lang={selected?.lang} className="truncate" />
 					<ChevronDownIcon
 						aria-hidden="true"
 						size={16}
@@ -97,38 +116,79 @@ function FilterSelect({
 	);
 }
 
-// The checked item carries its own fill rather than a measured indicator, so the server-rendered
-// page already shows which view is on.
-function ViewSwitch<Value extends string>({
+/**
+ * A select drawn as one more chip in a row of chips, for the options that don't fit as chips. It
+ * shows its own label until one of its options is chosen, then that option.
+ */
+function ChipSelect({
 	label,
+	placeholder,
 	value,
 	options,
 	onChange,
+	lang,
 }: {
 	label: string;
-	value: Value;
-	options: readonly { value: Value; label: string }[];
-	onChange: (value: Value) => void;
+	/** What the chip says while none of its options is chosen. */
+	placeholder: string;
+	value: string | null;
+	options: readonly Option[];
+	onChange: (value: string) => void;
+	lang?: string;
 }) {
+	const selected = options.find((option) => option.value === value);
 	return (
-		<SegmentedControl
-			aria-label={label}
-			value={value}
-			onValueChange={(next) => {
-				if (next !== null) onChange(next as Value);
-			}}
-			className="inline-flex w-fit items-center rounded-3xl border border-border"
-		>
-			{options.map((option) => (
-				<SegmentedControlItem
-					key={option.value}
-					value={option.value}
-					className="focus-visible:status-focused inline-flex h-10 cursor-pointer items-center justify-center whitespace-nowrap rounded-3xl px-4 font-medium text-muted-foreground text-sm outline-none transition-colors duration-100 hover:bg-default data-checked:bg-primary data-checked:text-primary-foreground motion-reduce:transition-none md:h-9"
+		<Field className="flex shrink-0">
+			<FieldLabel className="sr-only" lang={lang}>
+				{label}
+			</FieldLabel>
+			<Select
+				items={options.map(({ value, label }) => ({ value, label }))}
+				value={selected ? selected.value : null}
+				onValueChange={(next) => {
+					if (typeof next === "string") onChange(next);
+				}}
+			>
+				<SelectTrigger
+					data-pressed={selected ? "" : undefined}
+					className="feed-chip cursor-pointer gap-1 pe-2"
 				>
-					{option.label}
-				</SegmentedControlItem>
-			))}
-		</SegmentedControl>
+					{selected ? (
+						<span className="font-mono">{selected.label}</span>
+					) : (
+						<span lang={lang}>{placeholder}</span>
+					)}
+					<ChevronDownIcon
+						aria-hidden="true"
+						size={14}
+						className="in-data-open:rotate-180 opacity-70 transition-transform duration-150"
+					/>
+				</SelectTrigger>
+				<SelectContent
+					sideOffset={6}
+					className="max-h-[min(22rem,var(--available-height))] min-w-40 overflow-y-auto overscroll-contain rounded-[min(32px,var(--radius-3xl))] bg-overlay p-1 text-overlay-foreground text-sm shadow-(--overlay-shadow) outline-none transition-[opacity,transform] duration-150 data-starting-style:scale-95 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none"
+				>
+					{options.map((option) => (
+						<SelectItem
+							key={option.value}
+							value={option.value}
+							label={option.label}
+							className="relative flex min-h-9 cursor-pointer items-center gap-2 rounded-2xl px-2 py-1.5 pe-8 font-mono outline-none data-highlighted:bg-default"
+						>
+							{option.label}
+							{option.count === undefined ? null : (
+								<span className="text-muted-foreground text-xs tabular-nums">
+									{option.count}
+								</span>
+							)}
+							<SelectItemIndicator className="absolute end-2 top-1/2 flex size-4 -translate-y-1/2 items-center justify-center text-default-foreground">
+								<CheckIcon aria-hidden="true" size={14} />
+							</SelectItemIndicator>
+						</SelectItem>
+					))}
+				</SelectContent>
+			</Select>
+		</Field>
 	);
 }
 
@@ -138,18 +198,24 @@ function SearchField({
 	placeholder,
 	onChange,
 	className,
+	lang,
 }: {
 	label: string;
 	value: string;
 	placeholder: string;
 	onChange: (value: string) => void;
 	className?: string;
+	/** The label's and placeholder's language when it differs from the page's. */
+	lang?: string;
 }) {
 	return (
 		<Field className={cn("flex min-w-0 flex-col gap-2", className)}>
-			<FieldLabel className={fieldLabel}>{label}</FieldLabel>
+			<FieldLabel lang={lang} className={fieldLabel}>
+				{label}
+			</FieldLabel>
 			<Input
 				type="search"
+				lang={lang}
 				value={value}
 				placeholder={placeholder}
 				onValueChange={(next) => onChange(next)}
@@ -184,9 +250,9 @@ function ActionButton({
 export type { Option as FilterOption };
 export {
 	ActionButton,
+	ChipSelect,
 	FilterSelect,
 	fieldLabel,
 	fieldSurface,
 	SearchField,
-	ViewSwitch,
 };

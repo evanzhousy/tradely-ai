@@ -41,18 +41,17 @@ export type BillingAction = "portal" | "course_pass_restore";
 export type VisualLessonPlaybackMode = "autoplay" | "manual";
 export type VisualLessonSurface = "film" | "walkthrough" | "playground";
 
-/** The public options-traders pages: the X and YouTube directory, and Reddit posts. */
+/** The public options-traders pages: the trader directory with saved X posts, and Reddit posts. */
 export type OptionsTradersSurface =
 	| "options_traders"
 	| "options_traders_reddit";
-export type OptionsTradersPlatform = "x" | "youtube" | "reddit";
+export type OptionsTradersPlatform = "x" | "reddit";
 export type OptionsListFilter =
-	| "view"
 	| "search"
+	| "ticker"
+	| "kind"
 	| "language"
-	| "platform"
 	| "topic"
-	| "activity"
 	| "clear"
 	| "subreddit"
 	| "sort";
@@ -69,6 +68,7 @@ export type AnalyticsRouteName =
 	| "guide"
 	| "options_traders"
 	| "options_traders_reddit"
+	| "options_traders_list"
 	| "home"
 	| "course"
 	| "lesson"
@@ -236,7 +236,7 @@ export type AnalyticsEventMap = {
 	/** A listed profile opened from an options-traders page; handles are public accounts shown there. */
 	options_profile_opened: {
 		surface: OptionsTradersSurface;
-		placement: "top_five" | "directory" | "post_author" | "contributors";
+		placement: "top_traders" | "directory" | "post_author" | "traders_page";
 		platform: OptionsTradersPlatform;
 		handle: string;
 		rank?: number;
@@ -244,7 +244,7 @@ export type AnalyticsEventMap = {
 	/** A saved X post or listed Reddit post opened; `position` is its 1-based place in that list. */
 	options_post_opened: {
 		surface: OptionsTradersSurface;
-		placement: "featured" | "posts_table";
+		placement: "feed" | "traders_page";
 		platform: "x" | "reddit";
 		post_id: string;
 		position: number;
@@ -597,6 +597,7 @@ export function analyticsRouteName(pathname: string): AnalyticsRouteName {
 	if (pathname === "/") return "home";
 	if (pathname === "/options-traders") return "options_traders";
 	if (pathname === "/options-traders/reddit") return "options_traders_reddit";
+	if (pathname === "/options-traders/traders") return "options_traders_list";
 	if (pathname === "/courses/tradingflow-foundations") return "course";
 	if (pathname.startsWith("/learn/")) return "lesson";
 	if (pathname === "/pricing") return "pricing";

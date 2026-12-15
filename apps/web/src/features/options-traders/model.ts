@@ -1,8 +1,8 @@
 import type { Tweet } from "react-tweet/api";
 
-/** The public directory: reviewed profiles, the X posts saved for them, and how a reader narrows both. */
+/** The public directory: traders built from their posts, the X posts saved, and how a reader narrows both. */
 
-export type TraderPlatform = "x.com" | "youtube.com" | "reddit.com";
+export type TraderPlatform = "x.com" | "reddit.com";
 
 export const PLATFORMS: readonly {
 	id: TraderPlatform;
@@ -19,13 +19,6 @@ export const PLATFORMS: readonly {
 		handlePrefix: "@",
 	},
 	{
-		id: "youtube.com",
-		anchor: "youtube",
-		label: "YouTube",
-		audience: "subscribers",
-		handlePrefix: "@",
-	},
-	{
 		id: "reddit.com",
 		anchor: "reddit",
 		label: "Reddit",
@@ -34,21 +27,53 @@ export const PLATFORMS: readonly {
 	},
 ];
 
+/** The three topics Tradely Posts files a post under. */
+export type PostTopic = "technicals" | "fundamentals" | "options_flow";
+export const POST_TOPICS: readonly PostTopic[] = [
+	"technicals",
+	"fundamentals",
+	"options_flow",
+];
+/** A topic tab: every post, or one topic's. */
+export type TopicFilter = "all" | PostTopic;
+export const TOPIC_FILTERS: readonly TopicFilter[] = ["all", ...POST_TOPICS];
+export const matchesTopic = (
+	topic: PostTopic | null | undefined,
+	filter: TopicFilter,
+) => filter === "all" || topic === filter;
+
+/**
+ * A trader is built from their visible posts: every author with one is listed. The fields after
+ * `topLikes` came from the retired roster; Tradely Posts has none of them today, so each is optional
+ * and a card hides it when it is missing.
+ */
 export type TraderProfile = {
 	platform: TraderPlatform;
 	handle: string;
 	name: string;
-	type: "individual" | "institutional";
-	description: string;
-	focus: string[];
-	cadence: string | null;
-	activity: string;
-	followers: number | null;
-	followersAsOf: string;
 	profileUrl: string;
+	/**
+	 * Tradely's own path for the trader's picture (`/api/options-traders/avatar/x/<handle>`), or
+	 * null for the initial. Never a link to the platform's own image host.
+	 */
 	avatar: string | null;
+	/** The newest avatar link Notion holds; kept on the server for the avatar route, never sent. */
+	avatarSource?: string;
 	languages: string[];
-	/** Present only on the ranked Top 30 on X. */
+	topics: PostTopic[];
+	/** Visible posts in the feed's window, not only the saved ones. */
+	postCount: number;
+	latestPostedAt: string;
+	/** The author's most-viewed post on X, and the most-liked (on Reddit, the top score). */
+	topViews: number | null;
+	topLikes: number | null;
+	type?: "individual" | "institutional";
+	description?: string;
+	focus?: string[];
+	cadence?: string | null;
+	activity?: string;
+	followers?: number | null;
+	followersAsOf?: string;
 	rank?: number;
 };
 
@@ -62,7 +87,7 @@ export type SavedPost = {
 	metricsCapturedAt: string | null;
 	text: string;
 	language: string;
-	authorLanguages: string[];
+	topic: PostTopic | null;
 	tickers: string[];
 	structure: string;
 	bias: string;
@@ -76,6 +101,8 @@ export type SnapshotFreshness = {
 	sourceUpdatedAt: string | null;
 	lastAttemptedAt: string | null;
 	status: "unrecorded" | "success" | "partial" | "failed";
+	/** Why the last read failed, such as `source_not_shared`, while the page shows older data. */
+	reason?: string;
 };
 
 export type PostSnapshot = {
@@ -83,85 +110,85 @@ export type PostSnapshot = {
 	digestWindow: { from: string; to: string };
 	freshness: SnapshotFreshness;
 	posts: SavedPost[];
+	/** The newest post the read found, shown or not: a page lists only the most-viewed. */
+	postsThrough: string | null;
 };
 
-/** The feed adds the trader list only when it came from Notion, so a copy of it is never a fallback. */
-/** `embeds` is X's own data for the featured posts, keyed by post id, for the page's X embeds. */
+/** The feed adds the trader list only when it read Notion, so a copy of it is never a fallback. */
+/** `embeds` is X's own data for the embedded posts, keyed by post id, for the page's X embeds. */
 export type LiveSnapshot = PostSnapshot & {
 	profiles?: TraderProfile[];
 	embeds?: Record<string, Tweet>;
 };
 
+/** What a page's loader returns: the store's data, or why there is none to show. */
+export type PageData<Snapshot, Extra = object> =
+	| ({ state: "ready"; snapshot: Snapshot } & Extra)
+	| {
+			state: "unavailable" | "unconfigured";
+			snapshot: null;
+			reason: string | null;
+	  };
+
+/** The structured data's list: the first screen's short list, so it names only what is on screen. */
+export type DirectoryListItem = { name: string; url: string };
+
+/** One prolific account can't fill the most-viewed list, and the saved list stays small. */
+export const MAX_POSTS_PER_AUTHOR = 3;
+export const MAX_SAVED_POSTS = 300;
+
+/** The posts the feed and the saved snapshot keep: most viewed first, a few per author. */
+export function topPostsByViews<
+	Post extends Pick<SavedPost, "id" | "handle" | "views">,
+>(posts: readonly Post[]): Post[] {
+	const perAuthor = new Map<string, number>();
+	return [...posts]
+		.sort(
+			(a, b) => (b.views ?? -1) - (a.views ?? -1) || a.id.localeCompare(b.id),
+		)
+		.filter((post) => {
+			const key = post.handle.toLowerCase();
+			const seen = perAuthor.get(key) ?? 0;
+			perAuthor.set(key, seen + 1);
+			return seen < MAX_POSTS_PER_AUTHOR;
+		})
+		.slice(0, MAX_SAVED_POSTS);
+}
+
+/** Platform first, then reach: views on X, score on Reddit; then post count, then handle. */
+export function compareTraders(a: TraderProfile, b: TraderProfile): number {
+	const platformOrder = (profile: TraderProfile) =>
+		PLATFORMS.findIndex((item) => item.id === profile.platform);
+	const reach = (profile: TraderProfile) =>
+		(profile.platform === "reddit.com" ? profile.topLikes : profile.topViews) ??
+		-1;
+	return (
+		platformOrder(a) - platformOrder(b) ||
+		reach(b) - reach(a) ||
+		b.postCount - a.postCount ||
+		a.handle.localeCompare(b.handle)
+	);
+}
+
 /**
- * Notion's list decides who is listed and how they are described and ranked, so an edit there shows
- * on the next load. Pictures, and any follower count read more recently, come from the saved list:
- * the weekly sync measures X followers but never writes them back to Notion.
+ * How many saved posts also appear as X embeds. A fixed number, not a view count: each embed's
+ * images load from X, so the page asks X for the same few however busy the window was.
  */
-export function withLiveRoster(
-	saved: readonly TraderProfile[],
-	live: readonly TraderProfile[] | undefined,
-): readonly TraderProfile[] {
-	if (!live) return saved;
-	const key = (profile: TraderProfile) =>
-		`${profile.platform}:${profile.handle.toLowerCase()}`;
-	const savedByKey = new Map(saved.map((profile) => [key(profile), profile]));
-	return live.map((profile) => {
-		const known = savedByKey.get(key(profile));
-		if (!known) return profile;
-		const newerCount = known.followersAsOf > profile.followersAsOf;
-		return {
-			...profile,
-			avatar: known.avatar,
-			followers: newerCount ? known.followers : profile.followers,
-			followersAsOf: newerCount ? known.followersAsOf : profile.followersAsOf,
-		};
-	});
-}
+export const MAX_EMBEDS = 12;
 
-export type PostWithAuthor = SavedPost & { author: TraderProfile };
-
-export type DirectoryFilters = {
-	view: "top" | "all";
-	query: string;
-	platform: string;
-	topic: string;
-	activity: string;
-	language: string;
-};
-
-export const DEFAULT_FILTERS: DirectoryFilters = {
-	view: "top",
-	query: "",
-	platform: "all",
-	topic: "all",
-	activity: "all",
-	language: "all",
-};
-
-/** Saved posts at or above this many measured views also appear as full cards. */
-export const FEATURED_VIEW_THRESHOLD = 10_000;
-
-export function platformOf(profile: Pick<TraderProfile, "platform">) {
-	return PLATFORMS.find((item) => item.id === profile.platform) ?? PLATFORMS[0];
-}
-
-export function formatHandle(
-	profile: Pick<TraderProfile, "platform" | "handle">,
-): string {
-	return `${platformOf(profile).handlePrefix}${profile.handle}`;
-}
-
-/** Stable across platforms, so the same handle on X and YouTube keeps separate anchors. */
-export function profileAnchor(
-	profile: Pick<TraderProfile, "platform" | "handle">,
-): string {
-	const prefix =
-		profile.platform === "x.com" ? "" : `${platformOf(profile).anchor}-`;
-	return `trader-${prefix}${profile.handle.toLowerCase()}`;
+/** The posts shown as X embeds: the {@link MAX_EMBEDS} most-viewed with a measured view count. */
+export function embeddedPosts<Post extends Pick<SavedPost, "id" | "views">>(
+	posts: readonly Post[],
+): Post[] {
+	return posts
+		.filter((post) => post.views !== null)
+		.sort((a, b) => (b.views ?? 0) - (a.views ?? 0) || a.id.localeCompare(b.id))
+		.slice(0, MAX_EMBEDS);
 }
 
 export function languageLabel(language: string): string {
-	if (language === "und") return "Not recorded";
+	// Tradely Posts files a language it can't name, and a missing one, as "other".
+	if (language === "other") return "Other or not recorded";
 	if (language === "zh") return "Chinese (中文)";
 	if (language === "es") return "Spanish (Español)";
 	return (
@@ -169,138 +196,6 @@ export function languageLabel(language: string): string {
 			language,
 		) ?? language
 	);
-}
-
-/** Observed in saved posts, so a later read can add a language to a known author. */
-export function withObservedLanguages(
-	profiles: readonly TraderProfile[],
-	posts: readonly SavedPost[],
-): TraderProfile[] {
-	return profiles.map((profile) => {
-		if (profile.platform !== "x.com") return profile;
-		const handle = profile.handle.toLowerCase();
-		const observed = posts
-			.filter((post) => post.handle.toLowerCase() === handle)
-			.flatMap((post) => [
-				...post.authorLanguages,
-				...(post.language === "und" ? [] : [post.language]),
-			]);
-		return {
-			...profile,
-			languages: [...new Set([...profile.languages, ...observed])],
-		};
-	});
-}
-
-/** A reviewed profile is the only authority for who a post's author is. */
-export function attachAuthors(
-	profiles: readonly TraderProfile[],
-	posts: readonly SavedPost[],
-): PostWithAuthor[] {
-	const authors = new Map(
-		profiles
-			.filter((profile) => profile.platform === "x.com")
-			.map((profile) => [profile.handle.toLowerCase(), profile]),
-	);
-	return posts
-		.flatMap((post) => {
-			const author = authors.get(post.handle.toLowerCase());
-			return author ? [{ ...post, author }] : [];
-		})
-		.sort(
-			(a, b) => (b.views ?? -1) - (a.views ?? -1) || a.id.localeCompare(b.id),
-		);
-}
-
-/**
- * One selection drives profiles, posts and counts. Platform, topic, activity and search choose
- * the authors; language then checks a profile's languages and a post's own text independently.
- */
-export function selectDirectory(
-	profiles: readonly TraderProfile[],
-	posts: readonly PostWithAuthor[],
-	filters: DirectoryFilters,
-): { profiles: TraderProfile[]; posts: PostWithAuthor[] } {
-	const query = filters.query.trim().toLowerCase();
-	const scoped = profiles.filter(
-		(profile) =>
-			(filters.view === "all" || profile.rank !== undefined) &&
-			(filters.platform === "all" || profile.platform === filters.platform) &&
-			(filters.topic === "all" || profile.focus.includes(filters.topic)) &&
-			(filters.activity === "all" || profile.activity === filters.activity) &&
-			(!query ||
-				[profile.name, profile.handle, profile.description, ...profile.focus]
-					.join(" ")
-					.toLowerCase()
-					.includes(query)),
-	);
-	const authors = new Set(scoped.map(profileAnchor));
-	return {
-		profiles: scoped.filter(
-			(profile) =>
-				filters.language === "all" ||
-				(filters.language === "und"
-					? profile.languages.length === 0
-					: profile.languages.includes(filters.language)),
-		),
-		posts: posts.filter(
-			(post) =>
-				authors.has(profileAnchor(post.author)) &&
-				(filters.language === "all" || post.language === filters.language),
-		),
-	};
-}
-
-/** Only languages a reader can actually find: English first, then codes, then "Not recorded". */
-export function availableLanguages(
-	profiles: readonly TraderProfile[],
-	posts: readonly SavedPost[],
-): string[] {
-	const known = new Set([
-		...profiles.flatMap((profile) => profile.languages),
-		...posts.map((post) => post.language),
-	]);
-	known.delete("und");
-	const hasUnknown =
-		profiles.some((profile) => profile.languages.length === 0) ||
-		posts.some((post) => post.language === "und");
-	return [
-		...(known.has("en") ? ["en"] : []),
-		...[...known].filter((code) => code !== "en").sort(),
-		...(hasUnknown ? ["und"] : []),
-	];
-}
-
-export type PostSummary = {
-	count: number;
-	topViews: number | null;
-	topPostId: string;
-};
-
-export function summarizePosts(
-	posts: readonly PostWithAuthor[],
-): Map<string, PostSummary> {
-	const summary = new Map<string, PostSummary>();
-	for (const post of posts) {
-		const current = summary.get(post.author.handle);
-		if (!current) {
-			summary.set(post.author.handle, {
-				count: 1,
-				topViews: post.views,
-				topPostId: post.id,
-			});
-			continue;
-		}
-		current.count += 1;
-		if (
-			post.views !== null &&
-			(current.topViews === null || post.views > current.topViews)
-		) {
-			current.topViews = post.views;
-			current.topPostId = post.id;
-		}
-	}
-	return summary;
 }
 
 const compactNumber = new Intl.NumberFormat("en-US", {
@@ -342,29 +237,3 @@ export function formatRecordedTime(value: string | null): string {
 
 export const formatDateRange = (from: string, to: string) =>
 	utcDate.formatRange(new Date(from), new Date(to)).replace(/\s/gu, " ");
-
-/** The days these posts' metrics were read, or null when any post has no recorded reading. */
-export function formatMetricsChecked(
-	posts: readonly Pick<SavedPost, "metricsCapturedAt">[],
-): string | null {
-	const readings = posts.flatMap((post) =>
-		post.metricsCapturedAt ? [Date.parse(post.metricsCapturedAt)] : [],
-	);
-	if (readings.length === 0 || readings.length < posts.length) return null;
-	return formatDateRange(
-		new Date(Math.min(...readings)).toISOString(),
-		new Date(Math.max(...readings)).toISOString(),
-	);
-}
-
-export function latestPostAt(
-	posts: readonly Pick<SavedPost, "postedAt">[],
-): string | null {
-	return posts.reduce<string | null>(
-		(latest, post) =>
-			!latest || Date.parse(post.postedAt) > Date.parse(latest)
-				? post.postedAt
-				: latest,
-		null,
-	);
-}

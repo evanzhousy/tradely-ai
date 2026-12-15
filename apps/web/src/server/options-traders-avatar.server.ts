@@ -1,0 +1,144 @@
+import {
+	forgetMissingAvatar,
+	loadStore,
+	rememberMissingAvatar,
+} from "./options-traders-store.server";
+
+const HANDLE = /^[A-Za-z0-9_]{1,15}$/;
+/** X's own image host; any other link in Tradely Posts is never fetched. */
+const AVATAR_HOST = "pbs.twimg.com";
+const SIZE_SUFFIX =
+	/_(?:normal|bigger|mini|x96|200x200|400x400)(\.[A-Za-z]+)?$/;
+const IMAGE_TYPES = new Set([
+	"image/jpeg",
+	"image/png",
+	"image/webp",
+	"image/gif",
+]);
+const MAX_BYTES = 256 * 1024;
+const FETCH_TIMEOUT_MS = 4_000;
+/** X's image host sometimes answers 404 for a picture it serves a moment later. */
+const RETRY_DELAY_MS = 300;
+/** A picture that isn't there is asked for again after this, in case X has it again. */
+const MISSING_S_MAXAGE = 300;
+
+const noImage = (status: number, sMaxAge: number) =>
+	new Response(null, {
+		status,
+		headers: {
+			"Cache-Control": `public, max-age=0, s-maxage=${sMaxAge}`,
+			"X-Content-Type-Options": "nosniff",
+		},
+	});
+
+type Fetched =
+	| { kind: "image"; type: string; image: Uint8Array<ArrayBuffer> }
+	| { kind: "missing" }
+	| { kind: "failed"; sMaxAge: number };
+
+/** One request to X's image host: the picture, a 404, or any other failure. */
+async function fetchImage(url: string): Promise<Fetched> {
+	let upstream: Response;
+	try {
+		upstream = await fetch(url, {
+			redirect: "error",
+			signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+			headers: { Accept: [...IMAGE_TYPES].join(", ") },
+		});
+	} catch {
+		return { kind: "failed", sMaxAge: 300 };
+	}
+	const type = upstream.headers.get("content-type")?.split(";")[0]?.trim();
+	const length = Number(upstream.headers.get("content-length") ?? 0);
+	if (
+		!upstream.ok ||
+		!upstream.body ||
+		!type ||
+		!IMAGE_TYPES.has(type) ||
+		length > MAX_BYTES
+	) {
+		await upstream.body?.cancel().catch(() => {});
+		return upstream.status === 404
+			? { kind: "missing" }
+			: { kind: "failed", sMaxAge: 3600 };
+	}
+
+	const chunks: Uint8Array[] = [];
+	let size = 0;
+	const reader = upstream.body.getReader();
+	try {
+		for (;;) {
+			const { done, value } = await reader.read();
+			if (done) break;
+			size += value.byteLength;
+			if (size > MAX_BYTES) {
+				await reader.cancel();
+				return { kind: "failed", sMaxAge: 3600 };
+			}
+			chunks.push(value);
+		}
+	} catch {
+		return { kind: "failed", sMaxAge: 300 };
+	}
+	const image = new Uint8Array(size);
+	let offset = 0;
+	for (const chunk of chunks) {
+		image.set(chunk, offset);
+		offset += chunk.byteLength;
+	}
+	return { kind: "image", type, image };
+}
+
+/**
+ * The 200 px picture X holds for this handle, fetched from the link Tradely Posts gave in the last
+ * read. A 404 is asked again once, then at the size the link names, before the route answers 404.
+ * The store records a 404 answer against the link, and a picture clears the link's 404s. A page shows
+ * the trader's initial when this answers anything but an image.
+ */
+export async function avatarResponse(handle: string): Promise<Response> {
+	if (!HANDLE.test(handle)) return noImage(404, 3600);
+	// Never waits and never starts a read: an image request only looks at what is stored.
+	const state = await loadStore({ wait: false });
+	if (state.kind !== "ready") return noImage(404, 60);
+	const source = state.data.avatars[handle.toLowerCase()];
+	if (!source || !URL.canParse(source)) return noImage(404, MISSING_S_MAXAGE);
+	const stored = new URL(source);
+	if (
+		stored.protocol !== "https:" ||
+		stored.hostname !== AVATAR_HOST ||
+		stored.port !== "" ||
+		stored.username !== "" ||
+		!stored.pathname.startsWith("/profile_images/")
+	) {
+		return noImage(404, 3600);
+	}
+	stored.search = "";
+	stored.hash = "";
+	const sized = new URL(stored);
+	sized.pathname = stored.pathname.replace(SIZE_SUFFIX, "_200x200$1");
+	const attempts = [sized.href, sized.href];
+	if (stored.href !== sized.href) attempts.push(stored.href);
+
+	for (const [index, url] of attempts.entries()) {
+		if (index > 0) {
+			await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+		}
+		const fetched = await fetchImage(url);
+		if (fetched.kind === "failed") return noImage(502, fetched.sMaxAge);
+		if (fetched.kind === "image") {
+			forgetMissingAvatar(source);
+			return new Response(fetched.image, {
+				headers: {
+					"Content-Type": fetched.type,
+					"Content-Length": String(fetched.image.byteLength),
+					"Cache-Control":
+						"public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800",
+					"X-Content-Type-Options": "nosniff",
+					"Content-Security-Policy": "default-src 'none'; sandbox",
+				},
+			});
+		}
+	}
+	await rememberMissingAvatar(source);
+	return noImage(404, MISSING_S_MAXAGE);
+}

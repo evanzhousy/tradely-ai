@@ -4,57 +4,58 @@ import { type ComponentProps, type MouseEvent, useMemo } from "react";
 import {
 	enrichTweet,
 	QuotedTweet,
-	TweetActions,
 	TweetBody,
 	TweetContainer,
 	TweetHeader,
 	TweetInReplyTo,
 	TweetMedia,
-	TweetReplies,
 } from "react-tweet";
 import type { Tweet } from "react-tweet/api";
 
 import { useAnalytics } from "@/analytics/context";
 
-import savedEmbeds from "./data/x-embeds.json";
-import { formatDate, type PostWithAuthor } from "./model";
+import type { EmbedTweet, FeedPost, FeedTrader } from "./feed-model";
+import { useFormatDay } from "./feed-ui";
+import { useUiText } from "./ui-text";
+import { PostMetrics } from "./x-post-card";
 
-// Saved by the weekly sync from X's own data, so the browser never asks X or a third party for
-// the post: only its images load from X's image servers.
-const embeds = (savedEmbeds as unknown as { tweets: Record<string, Tweet> })
-	.tweets;
-
-export function savedXEmbed(id: string): Tweet | undefined {
-	return embeds[id];
-}
+// The post comes from X's own data, read on Tradely's server, so the browser never asks X or a
+// third party for it: only its images load from X's image servers.
 
 export function XPostEmbed({
 	post,
+	author,
 	tweet,
 	position,
 }: {
-	post: PostWithAuthor;
-	tweet: Tweet;
+	post: FeedPost;
+	author: FeedTrader;
+	tweet: EmbedTweet;
 	position: number;
 }) {
 	const { capture } = useAnalytics();
-	const enriched = useMemo(() => enrichTweet(tweet), [tweet]);
-	// The author's picture comes from Tradely's own copy; quoted authors keep X's.
+	// enrichTweet only adds links and entities; it reads none of the counts this data leaves out.
+	const enriched = useMemo(() => enrichTweet(tweet as Tweet), [tweet]);
+	// The author's picture comes through Tradely's avatar route, or is a blank circle when there is
+	// none, so the author's own picture never loads from X. Quoted authors keep X's.
 	const components = useMemo(
 		() => ({
-			AvatarImg: (props: ComponentProps<"img">) => (
-				<img
-					{...props}
-					alt={props.alt ?? ""}
-					src={
-						props.alt === tweet.user.name && post.author.avatar
-							? post.author.avatar
-							: props.src
-					}
-				/>
-			),
+			AvatarImg: (props: ComponentProps<"img">) => {
+				if (props.alt !== tweet.user.name) {
+					return <img {...props} alt={props.alt ?? ""} />;
+				}
+				return author.avatar ? (
+					<img {...props} alt={props.alt ?? ""} src={author.avatar} />
+				) : (
+					<span
+						aria-hidden="true"
+						className={`${props.className ?? ""} block rounded-full bg-muted`}
+						style={{ width: props.width, height: props.height }}
+					/>
+				);
+			},
 		}),
-		[post.author.avatar, tweet.user.name],
+		[author.avatar, tweet.user.name],
 	);
 
 	function recordOpen(event: MouseEvent<HTMLDivElement>) {
@@ -64,11 +65,11 @@ export function XPostEmbed({
 		if (url.href.includes(post.id)) {
 			capture("options_post_opened", {
 				surface: "options_traders",
-				placement: "featured",
+				placement: "feed",
 				platform: "x",
 				post_id: post.id,
 				position,
-				handle: post.author.handle,
+				handle: author.handle,
 			});
 			return;
 		}
@@ -76,14 +77,13 @@ export function XPostEmbed({
 		const followed = url.searchParams.get("screen_name")?.toLowerCase();
 		if (
 			url.pathname === "/intent/follow" &&
-			followed === post.author.handle.toLowerCase()
+			followed === author.handle.toLowerCase()
 		) {
 			capture("options_profile_opened", {
 				surface: "options_traders",
 				placement: "post_author",
 				platform: "x",
-				handle: post.author.handle,
-				rank: post.author.rank,
+				handle: author.handle,
 			});
 		}
 	}
@@ -107,8 +107,10 @@ export function XPostEmbed({
 					<QuotedTweet tweet={enriched.quoted_tweet} components={components} />
 				) : null}
 				<PostedOn tweet={enriched} />
-				<TweetActions tweet={enriched} />
-				<TweetReplies tweet={enriched} />
+				{/* In place of X's likes and replies: the collector's numbers, as on every card. */}
+				<div className="mt-1 pt-2 [border-top:var(--tweet-border)]">
+					<PostMetrics post={post} />
+				</div>
 			</TweetContainer>
 		</div>
 	);
@@ -117,7 +119,8 @@ export function XPostEmbed({
 // react-tweet's own date line formats in the reader's time zone, which the server can't match on
 // hydration; this one uses Tradely's UTC date, keeping X's info link.
 function PostedOn({ tweet }: { tweet: ReturnType<typeof enrichTweet> }) {
-	const date = formatDate(tweet.created_at);
+	const { lang } = useUiText();
+	const date = useFormatDay()(tweet.created_at);
 	return (
 		<div className="text-(length:--tweet-info-font-size) mt-0.5 flex items-center overflow-hidden text-ellipsis whitespace-nowrap text-(--tweet-font-color-secondary) leading-(--tweet-info-line-height)">
 			<a
@@ -125,6 +128,7 @@ function PostedOn({ tweet }: { tweet: ReturnType<typeof enrichTweet> }) {
 				target="_blank"
 				rel="noopener noreferrer"
 				aria-label={date}
+				lang={lang}
 				className="text-inherit no-underline hover:underline"
 			>
 				<time dateTime={new Date(tweet.created_at).toISOString()}>{date}</time>

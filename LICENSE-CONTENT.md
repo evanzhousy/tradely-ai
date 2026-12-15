@@ -52,10 +52,10 @@ They stay with their owners.
   `apps/web/public/media/tradingflow/`, `videos/tradingflow-academy/`,
   `videos/tradingflow-concept-cards/`, `videos/market-recap/` and
   `videos/gex-screener-paper-collage/`.
-- **Third-party posts and profiles** shown on the options-traders pages:
-  `apps/web/src/features/options-traders/data/` and
-  `apps/web/public/options-traders/`. They belong to their authors and the
-  platforms they were posted on.
+- **Third-party posts and profiles** shown on the options-traders pages, which
+  Tradely reads from its source when a page is served; none is kept in this
+  repository. They belong to their authors and the platforms they were posted
+  on.
 - **Google's "G" logo**: `apps/web/public/google-g.png`.
 - **Side projects that are not part of Tradely**: the 3D house scene
   (`apps/web/src/features/house/`, `apps/web/src/routes/house.tsx`,

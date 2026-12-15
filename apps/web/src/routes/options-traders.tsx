@@ -1,22 +1,25 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { OptionsTradersPage } from "@/features/options-traders/options-traders-page";
-import { pageHead } from "@/seo/pages";
+import { pageHead, withNoindex } from "@/seo/pages";
 import { optionsTradersStructuredData } from "@/seo/structured-data";
+import { getTradersPage } from "@/server/options-traders";
+import { keepUnavailableStatus } from "@/server/unavailable-status";
 
 export const Route = createFileRoute("/options-traders")({
-	// `head` is not code-split, so importing the directory here would load it on every page.
-	loader: async () => {
-		const { directoryListItems } = await import(
-			"@/features/options-traders/saved-data"
-		);
-		return { listItems: directoryListItems() };
+	// The server reads the store, so the posts, traders and structured data are in the first HTML.
+	server: { middleware: [keepUnavailableStatus] },
+	loader: () => getTradersPage(),
+	head: ({ loaderData, matches }) => {
+		const head = pageHead("/options-traders", matches);
+		return loaderData?.state === "ready"
+			? {
+					...head,
+					scripts: [optionsTradersStructuredData(loaderData.listItems)],
+				}
+			: withNoindex(head);
 	},
-	head: ({ loaderData, matches }) => ({
-		...pageHead("/options-traders", matches),
-		scripts: loaderData
-			? [optionsTradersStructuredData(loaderData.listItems)]
-			: [],
-	}),
-	component: OptionsTradersPage,
+	component: function OptionsTradersRoute() {
+		return <OptionsTradersPage data={Route.useLoaderData()} />;
+	},
 });
