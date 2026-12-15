@@ -1290,6 +1290,16 @@
 	letter-spacing: 0.05em;
 	text-transform: uppercase;
 }
+/* The words under the posts: one meaning per kind of trade, in as many columns as fit. */
+.feed-words {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+	column-gap: 24px;
+}
+.feed-words-item {
+	padding-block: 10px;
+	border-top: 1px solid var(--border);
+}
 .feed-rail-item + .feed-rail-item {
 	border-top: 1px solid var(--border);
 }
@@ -1530,12 +1540,23 @@
 	padding-block: 2px;
 	margin-block: -2px;
 }
+/* The words' lesson links: 24px with a mouse, 44px with touch, inside their own row. */
+.feed-words .trader-link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 24px;
+}
 @media (pointer: coarse) {
 	#post-grid .trader-link {
 		min-width: 44px;
 		min-height: 44px;
 		padding-block: 12px;
 		margin-block: -12px;
+	}
+	.feed-words .trader-link {
+		min-height: 44px;
+		padding-block: 10px;
+		margin-block: -10px;
 	}
 	/* The kind chips' meaning buttons, which sit in a row that scrolls sideways on a phone. */
 	.feed-chip-pair .feed-chip-info {

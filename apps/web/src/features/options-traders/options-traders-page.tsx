@@ -9,10 +9,11 @@ import {
 	DEFAULT_FEED_FILTERS,
 	type FeedPost,
 	selectFeed,
+	TRADE_KINDS,
 	type XPage,
 	type XPageData,
 } from "./feed-model";
-import { FeedPanel, formatRange } from "./feed-ui";
+import { FeedPanel, formatRange, KindMeaning } from "./feed-ui";
 import { PostsTradersSwitch } from "./section-switch";
 import {
 	Disclaimer,
@@ -111,6 +112,29 @@ function TickerPanel({
 	);
 }
 
+/**
+ * Under the posts: the kinds of trade they are filed under, each with its meaning and the lesson
+ * that teaches it. It follows the feed's selection, which the server renders too.
+ */
+function WordsPanel({ posts }: { posts: readonly FeedPost[] }) {
+	const { t } = useUiText();
+	const kinds = TRADE_KINDS.filter((kind) =>
+		posts.some((post) => post.kind === kind),
+	);
+	if (kinds.length === 0) return null;
+	return (
+		<FeedPanel titleId="words-title" title={t("optionsTraders.wordsTitle")}>
+			<ul className="feed-words">
+				{kinds.map((kind) => (
+					<li key={kind} className="feed-words-item text-sm leading-snug">
+						<KindMeaning kind={kind} className="text-muted-foreground" />
+					</li>
+				))}
+			</ul>
+		</FeedPanel>
+	);
+}
+
 export function OptionsTradersPage({ data }: { data: XPageData }) {
 	if (data.state === "ready") {
 		return <TradersPage page={data.snapshot} listed={data.listedTraders} />;
@@ -197,6 +221,8 @@ function TradersPage({ page, listed }: { page: XPage; listed: number }) {
 				<FeedFilterBar feed={feed} />
 				<XFeed feed={feed} traders={traders} />
 			</section>
+
+			<WordsPanel posts={feed.selected} />
 
 			<section
 				id="method"

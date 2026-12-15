@@ -218,6 +218,7 @@ const messages = {
 		"optionsTraders.findTrader": "Find a trader",
 		"optionsTraders.searchTraders": "Search {count} traders on X",
 		"optionsTraders.searchTradersOne": "Search 1 trader on X",
+		"optionsTraders.wordsTitle": "Words in these posts",
 		"optionsTraders.noPostsTitle": "No posts match these filters",
 		"optionsTraders.noPostsDescription":
 			"Try another ticker, kind of trade or language, or clear the filters.",
@@ -692,6 +693,7 @@ const messages = {
 		"optionsTraders.findTrader": "查找交易者",
 		"optionsTraders.searchTraders": "在 X 上的 {count} 位交易者中搜索",
 		"optionsTraders.searchTradersOne": "在 X 上的 1 位交易者中搜索",
+		"optionsTraders.wordsTitle": "帖子里的术语",
 		"optionsTraders.noPostsTitle": "没有符合筛选条件的帖子",
 		"optionsTraders.noPostsDescription":
 			"换一个代码、交易类型或语言，或者清除筛选。",
