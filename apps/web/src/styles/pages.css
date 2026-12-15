@@ -1427,6 +1427,16 @@
 		padding: 16px;
 	}
 }
+/* These pages' buttons wrap their words with large text on a narrow screen instead of running past
+   it: never wider than their column, and at normal sizes the same 36px (44px with touch). */
+.options-traders-page .button--md {
+	max-width: 100%;
+	height: auto;
+	min-height: 36px;
+	padding-block: 4px;
+	white-space: normal;
+	text-align: center;
+}
 @media (pointer: coarse) {
 	.options-traders-page a.button,
 	.options-traders-page [data-trader-controls] button,
