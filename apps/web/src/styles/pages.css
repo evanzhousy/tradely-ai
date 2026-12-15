@@ -1552,6 +1552,17 @@
 	padding-block: 2px;
 	margin-block: -2px;
 }
+/* Focus on these pages' links (the cards' author and "Open on X", the lessons): the switch's solid
+   2px ring, at least 3:1 against the card in light and dark, instead of the site's fainter default.
+   A card's author name hugs its ring, which would otherwise cross the handle under it. */
+.options-traders-page .trader-link:focus-visible {
+	outline: 2px solid var(--ring);
+	outline-offset: 2px;
+	border-radius: 4px;
+}
+.options-traders-page .feed-card .trader-link.block:focus-visible {
+	outline-offset: 0;
+}
 /* The words' lesson links: 24px with a mouse, 44px with touch, inside their own row. */
 .feed-words .trader-link {
 	display: inline-flex;

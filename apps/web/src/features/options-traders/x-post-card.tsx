@@ -107,7 +107,7 @@ export function XPostCard({
 							{t("optionsTraders.opensXProfile")}
 						</span>
 					</a>
-					<p className="font-mono text-muted-foreground text-xs [overflow-wrap:anywhere]">
+					<p className="mt-0.5 font-mono text-muted-foreground text-xs [overflow-wrap:anywhere]">
 						@{author.handle} ·{" "}
 						<time lang={lang} dateTime={post.postedAt}>
 							{formatDay(post.postedAt)}
