@@ -216,7 +216,7 @@ export function KindMeaning({
 			<AppLink
 				to="/learn/$lessonSlug"
 				params={{ lessonSlug: text.lesson }}
-				className="trader-link whitespace-nowrap font-medium text-foreground underline underline-offset-4"
+				className="trader-link kind-lesson-link whitespace-nowrap font-medium text-foreground underline underline-offset-4"
 			>
 				{t("optionsTraders.lesson")} →
 			</AppLink>

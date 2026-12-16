@@ -1551,17 +1551,15 @@
 	}
 }
 @media (pointer: coarse) {
-	/* The post cards' links and the kind meaning's lesson link reach 44px without moving the lines
-	   around them: the link keeps its text's 20px, so its focus ring sits on the text as with a mouse,
-	   and an empty ::after 12px above and below takes the finger. The disclaimer's links sit on lines
-	   next to each other, so they keep 24px there: grown, one would cover the other. */
-	.trader-list-page .trader-card .trader-link,
-	.trader-list-page .feed-filters .trader-link {
+	/* The post cards' links reach 44px without moving the lines around them: the link keeps its
+	   text's 20px, so its focus ring sits on the text as with a mouse, and an empty ::after 12px above
+	   and below takes the finger. The disclaimer's links sit on lines next to each other, so they keep
+	   24px there: grown, one would cover the other. */
+	.trader-list-page .trader-card .trader-link {
 		position: relative;
 		min-height: 20px;
 	}
-	:where(.trader-list-page .trader-card, .trader-list-page .feed-filters)
-		.trader-link::after {
+	.trader-list-page .trader-card .trader-link::after {
 		content: "";
 		position: absolute;
 		inset: -12px 0;
@@ -1585,27 +1583,46 @@
 .options-traders-page .feed-card .trader-link.block:focus-visible {
 	outline-offset: 0;
 }
-/* The words' lesson links: 24px with a mouse, 44px with touch, inside their own row. */
-.feed-words .trader-link {
-	display: inline-flex;
-	align-items: center;
-	min-height: 24px;
+/* A kind's lesson link (in the words under the posts, and in both pages' filters): its box hugs its
+   words, so the 2px focus ring clears the line above. The box's top sits just above the capitals, or the
+   taller Chinese characters, and its bottom leaves room for the hover underline; the box doesn't make
+   its line taller. An empty ::after reaches 24px for a mouse and 44px for a finger. */
+.kind-lesson-link {
+	position: relative;
+	display: inline-block;
+	min-height: 0;
+	line-height: 0.725em;
+	padding-bottom: 5.5px;
+	margin-bottom: -2px;
+}
+.kind-lesson-link:lang(zh) {
+	line-height: 0.94em;
+	padding-bottom: 4px;
+}
+.kind-lesson-link::after {
+	content: "";
+	position: absolute;
+	inset: calc(50% - 12px) 0;
 }
 @media (pointer: coarse) {
-	/* With touch the links keep their mouse box (24px), so the focus ring sits on the text and
+	/* With touch a card's links keep their mouse box (24px), so the focus ring sits on the text and
 	   crosses no line around it; an empty ::after 10px above and below reaches 44px for the finger. */
-	#post-grid .trader-link,
-	.feed-words .trader-link {
-		position: relative;
-	}
 	#post-grid .trader-link {
+		position: relative;
 		min-width: 44px;
 	}
-	/* :where() gives these reach rules one specificity, so their order needs no care. */
-	:where(#post-grid, .feed-words) .trader-link::after {
+	#post-grid .trader-link::after {
 		content: "";
 		position: absolute;
 		inset: -10px 0;
+	}
+	.feed-words .kind-lesson-link::after {
+		inset-block: calc(50% - 22px);
+	}
+	/* In the filters the chips sit just above the meaning, so the reach goes down, not into them. On
+	   the posts page the selects 9px below take the rest: there the link reaches about 29px. */
+	.feed-filters .kind-lesson-link::after {
+		inset-block: calc(50% - 12px) calc(50% - 32px);
 	}
 	/* The kind chips' meaning buttons, which sit in a row that scrolls sideways on a phone. */
 	.feed-chip-pair .feed-chip-info {

@@ -130,7 +130,7 @@ function WordsPanel({ posts }: { posts: readonly FeedPost[] }) {
 				className="feed-words"
 			>
 				{kinds.map((kind) => (
-					<li key={kind} className="feed-words-item text-sm leading-snug">
+					<li key={kind} className="feed-words-item text-sm leading-normal">
 						<KindMeaning kind={kind} className="text-muted-foreground" />
 					</li>
 				))}
