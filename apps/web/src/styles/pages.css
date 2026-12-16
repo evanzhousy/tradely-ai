@@ -1572,6 +1572,13 @@
 	padding-block: 2px;
 	margin-block: -2px;
 }
+/* With that 2px the author's focus ring reaches the top of the line under it (the handle and the
+   date, whose Chinese characters stand taller than digits). That line's words sit 2px lower, so the
+   ring clears them by at least 1px; the card is no taller. */
+#post-grid .trader-link.block + p {
+	padding-top: 2px;
+	margin-bottom: -2px;
+}
 /* Focus on these pages' links (the cards' author and "Open on X", the lessons): the switch's solid
    2px ring, at least 3:1 against the card in light and dark, instead of the site's fainter default.
    A card's author name hugs its ring, which would otherwise cross the handle under it. */
