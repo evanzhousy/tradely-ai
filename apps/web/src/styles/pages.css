@@ -1619,10 +1619,11 @@
 	.feed-words .kind-lesson-link::after {
 		inset-block: calc(50% - 22px);
 	}
-	/* In the filters the chips sit just above the meaning, so the reach goes down, not into them. On
-	   the posts page the selects 9px below take the rest: there the link reaches about 29px. */
+	/* In the filters the reach stops short of every control, label and chip around it: the chips
+	   at least 11px above the link and the controls below at least 8.5px under it. So it reaches 6px up
+	   and 7.5px down, about 29px (31px in Chinese). */
 	.feed-filters .kind-lesson-link::after {
-		inset-block: calc(50% - 12px) calc(50% - 32px);
+		inset-block: -6px -7.5px;
 	}
 	/* The kind chips' meaning buttons, which sit in a row that scrolls sideways on a phone. */
 	.feed-chip-pair .feed-chip-info {
