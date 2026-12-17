@@ -159,10 +159,8 @@ const messages = {
 		"nav.guides": "Guides",
 		"nav.optionsTraders": "Traders to follow",
 		"optionsTraders.mostViewed": "Most-viewed this window",
-		"optionsTraders.topPostViews": "{count} views on the top post",
 		"optionsTraders.showMoreTraders": "Show {count} more traders",
 		"optionsTraders.showMorePosts": "Show {count} more posts",
-		"optionsTraders.embedsTitle": "Most-viewed on X",
 		"optionsTraders.topics": "Topic",
 		"optionsTraders.topicAll": "All",
 		"optionsTraders.topicTechnicals": "Technicals",
@@ -217,15 +215,9 @@ const messages = {
 		"optionsTraders.windowOnX": "Last 21 days on X",
 		"optionsTraders.windowSummary":
 			"{posts} posts from {traders} traders · {range}",
-		"optionsTraders.tradersToFollow": "Traders to follow",
-		"optionsTraders.rankedByViews":
-			"Ranked by their most-viewed post in this list",
-		"optionsTraders.follow": "Follow",
 		"optionsTraders.findTrader": "Find a trader",
 		"optionsTraders.searchTraders": "Search {count} traders on X",
 		"optionsTraders.searchTradersOne": "Search 1 trader on X",
-		"optionsTraders.searchMatches": "Matching traders: {count}",
-		"optionsTraders.searchNone": "No trader on X matches that name or handle.",
 		"optionsTraders.wordsTitle": "Words in these posts",
 		"optionsTraders.noPostsTitle": "No posts match these filters",
 		"optionsTraders.noPostsDescription":
@@ -260,10 +252,8 @@ const messages = {
 		"optionsTraders.postCountOne": "1 post.",
 		"optionsTraders.subredditPosts": "{count} posts",
 		"optionsTraders.subredditPostsOne": "1 post",
-		"optionsTraders.seeAllTraders": "See all {count} traders",
 		"optionsTraders.noscriptTraders":
 			"The first {count} traders are shown, most viewed first. Enable JavaScript to filter them, see the rest and open their posts.",
-		"optionsTraders.seeOneTrader": "See the 1 listed trader",
 		"optionsTraders.traderList": "Traders",
 		"optionsTraders.listRule":
 			"{count} traders with at least {min} options posts on X · {range}",
@@ -646,10 +636,8 @@ const messages = {
 		"nav.guides": "知识指南",
 		"nav.optionsTraders": "值得关注的交易者",
 		"optionsTraders.mostViewed": "本期浏览最多",
-		"optionsTraders.topPostViews": "最高一帖 {count} 次浏览",
 		"optionsTraders.showMoreTraders": "再显示 {count} 位交易者",
 		"optionsTraders.showMorePosts": "再显示 {count} 条帖子",
-		"optionsTraders.embedsTitle": "X 上浏览最多",
 		"optionsTraders.topics": "主题",
 		"optionsTraders.topicAll": "全部",
 		"optionsTraders.topicTechnicals": "技术面",
@@ -702,14 +690,9 @@ const messages = {
 		"optionsTraders.windowOnX": "X 上最近 21 天",
 		"optionsTraders.windowSummary":
 			"{traders} 位交易者的 {posts} 条帖子 · {range}",
-		"optionsTraders.tradersToFollow": "值得关注的交易者",
-		"optionsTraders.rankedByViews": "按其在本列表中浏览最多的帖子排序",
-		"optionsTraders.follow": "关注",
 		"optionsTraders.findTrader": "查找交易者",
 		"optionsTraders.searchTraders": "在 X 上的 {count} 位交易者中搜索",
 		"optionsTraders.searchTradersOne": "在 X 上的 1 位交易者中搜索",
-		"optionsTraders.searchMatches": "匹配的交易者：{count} 位",
-		"optionsTraders.searchNone": "没有名称或账号与之匹配的 X 交易者。",
 		"optionsTraders.wordsTitle": "帖子里的术语",
 		"optionsTraders.noPostsTitle": "没有符合筛选条件的帖子",
 		"optionsTraders.noPostsDescription":
@@ -741,10 +724,8 @@ const messages = {
 		"optionsTraders.postCountOne": "1 条帖子。",
 		"optionsTraders.subredditPosts": "{count} 条帖子",
 		"optionsTraders.subredditPostsOne": "1 条帖子",
-		"optionsTraders.seeAllTraders": "查看全部 {count} 位交易者",
 		"optionsTraders.noscriptTraders":
 			"这里按浏览量显示前 {count} 位交易者。启用 JavaScript 后可以筛选、查看其余交易者并打开他们的帖子。",
-		"optionsTraders.seeOneTrader": "查看列出的 1 位交易者",
 		"optionsTraders.traderList": "交易者",
 		"optionsTraders.listRule":
 			"在 X 上发布至少 {min} 条期权帖子的交易者 {count} 位 · {range}",

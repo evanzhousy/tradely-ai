@@ -4,7 +4,7 @@ import { useAnalytics } from "@/analytics/context";
 import { PlatformIcon } from "./brand-icons";
 import {
 	type FeedPost,
-	type FeedTrader,
+	type PostAuthor,
 	postUrl,
 	traderUrl,
 } from "./feed-model";
@@ -74,7 +74,7 @@ export function XPostCard({
 	placement = "feed",
 }: {
 	post: FeedPost;
-	author: FeedTrader;
+	author: PostAuthor;
 	position: number;
 	/** Where the card's Open on X counts: the feed, or an opened trader on the trader page. */
 	placement?: "feed" | "traders_page";
@@ -91,7 +91,7 @@ export function XPostCard({
 						href={traderUrl(author)}
 						target="_blank"
 						rel="noopener noreferrer"
-						className="trader-link relative block truncate font-semibold leading-tight"
+						className="trader-link relative block font-semibold leading-tight [overflow-wrap:anywhere]"
 						onClick={() =>
 							capture("options_profile_opened", {
 								surface: "options_traders",
@@ -107,7 +107,7 @@ export function XPostCard({
 							{t("optionsTraders.opensXProfile")}
 						</span>
 					</a>
-					<p className="truncate font-mono text-muted-foreground text-xs">
+					<p className="mt-0.5 font-mono text-muted-foreground text-xs [overflow-wrap:anywhere]">
 						@{author.handle} ·{" "}
 						<time lang={lang} dateTime={post.postedAt}>
 							{formatDay(post.postedAt)}

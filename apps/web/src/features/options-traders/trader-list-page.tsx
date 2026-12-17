@@ -7,7 +7,7 @@ import {
 	EmptyTitle,
 } from "@tradely/ui/components/empty";
 import { cn } from "@tradely/ui/lib/utils";
-import { ArrowLeftIcon, ArrowUpRightIcon, ChevronDownIcon } from "lucide-react";
+import { ArrowUpRightIcon, ChevronDownIcon } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
 
 import { useAnalytics } from "@/analytics/context";
@@ -26,6 +26,7 @@ import {
 	useFormatDay,
 } from "./feed-ui";
 import { formatCompact } from "./model";
+import { PostsTradersSwitch } from "./section-switch";
 import {
 	Disclaimer,
 	FreshnessPanel,
@@ -55,21 +56,13 @@ const TITLE = "Options traders on X";
 const DESCRIPTION = `Everyone who posted about options on X at least ${MIN_TRADER_POSTS} times in the last 21 days, counting only posts filed under Options Flow, with their most-viewed one, the tickers they name most and the kinds of trade they post about. Views measure attention, not accuracy.`;
 
 /** The intro's links; the method link only where the method section is on the page. */
-function IntroLinks({ method }: { method: boolean }) {
+/** The way to the method section; the switch above the intro is the way back to the posts. */
+function MethodLink() {
 	return (
 		<div className="flex flex-wrap gap-2 sm:gap-3">
-			<AppLink
-				to="/options-traders"
-				className={buttonVariants({ variant: "default" })}
-			>
-				<ArrowLeftIcon aria-hidden="true" size={16} className="me-1.5" />
-				Back to the posts
-			</AppLink>
-			{method ? (
-				<a href="#method" className={buttonVariants({ variant: "outline" })}>
-					How this list is built
-				</a>
-			) : null}
+			<a href="#method" className={buttonVariants({ variant: "outline" })}>
+				How this list is built
+			</a>
 		</div>
 	);
 }
@@ -82,9 +75,12 @@ export function TraderListPage({ data }: { data: TraderListData }) {
 			className="page-shell options-traders-page trader-list-page"
 		>
 			<EnglishOnlyNote />
-			<PageIntro eyebrow="Who to read" title={TITLE} description={DESCRIPTION}>
-				<IntroLinks method={false} />
-			</PageIntro>
+			<PostsTradersSwitch />
+			<PageIntro
+				eyebrow="Who to read"
+				title={TITLE}
+				description={DESCRIPTION}
+			/>
 			<SourceUnavailableNotice state={data.state} />
 			<Disclaimer />
 		</main>
@@ -142,8 +138,9 @@ function ListedTraders({ list }: { list: TraderList }) {
 			className="page-shell options-traders-page trader-list-page"
 		>
 			<EnglishOnlyNote />
+			<PostsTradersSwitch traders={total} />
 			<PageIntro eyebrow="Who to read" title={TITLE} description={DESCRIPTION}>
-				<IntroLinks method />
+				<MethodLink />
 			</PageIntro>
 
 			<section
@@ -222,6 +219,8 @@ function ListedTraders({ list }: { list: TraderList }) {
 						{shown.length > 0 ? (
 							<ol
 								aria-label={t("optionsTraders.traderList")}
+								// biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role of a list styled list-style: none.
+								role="list"
 								className="flex min-w-0 flex-col gap-4"
 							>
 								{shown.map((trader) => (
@@ -602,6 +601,8 @@ function TraderPosts({
 		<>
 			<ol
 				aria-label={t("optionsTraders.postsBy", { name: trader.name })}
+				// biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role of a list styled list-style: none.
+				role="list"
 				className="trader-card-post-list"
 			>
 				{shown.map((post, index) => (

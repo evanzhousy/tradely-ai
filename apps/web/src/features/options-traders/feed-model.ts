@@ -1,5 +1,3 @@
-import type { QuotedTweet, Tweet } from "react-tweet/api";
-
 import type { Locale } from "@/i18n/messages";
 import type {
 	DirectoryListItem,
@@ -11,9 +9,9 @@ import type {
 } from "./model";
 
 /**
- * The X page leads with posts: one feed narrowed by ticker, kind of trade and the post's language,
- * beside the traders who drew the most views in it. Everything here is a pure function of the
- * page's data, so the server's first HTML and the browser always agree.
+ * The X page is its posts: one grid narrowed by ticker, kind of trade and the post's language.
+ * Everything here is a pure function of the page's data, so the server's first HTML and the
+ * browser always agree.
  */
 
 /** The kinds of trade the collection files a post under (its Structure), in the order the chips show. */
@@ -45,50 +43,7 @@ export type FeedPost = {
 	reposts: number | null;
 };
 
-/**
- * X's data for an embed without X's own counts, so the only numbers on the page are the
- * collector's, each with the date it read them. No react-tweet part Tradely draws reads these.
- */
-export type EmbedTweet = Omit<
-	Tweet,
-	| "favorite_count"
-	| "conversation_count"
-	| "news_action_type"
-	| "parent"
-	| "quoted_tweet"
-> & {
-	quoted_tweet?: Omit<
-		QuotedTweet,
-		"reply_count" | "retweet_count" | "favorite_count"
-	>;
-};
-
-/** X also sends an edited post's counts from before the edit, outside react-tweet's types. */
-type WithEditCounts<T> = T & { previous_counts?: unknown };
-
-export function withoutCounts(tweet: Tweet): EmbedTweet {
-	const {
-		favorite_count: _likes,
-		conversation_count: _replies,
-		news_action_type: _action,
-		previous_counts: _edited,
-		// The post a reply answers: no part shown reads it, and it carries that post's counts.
-		parent: _parent,
-		quoted_tweet,
-		...rest
-	} = tweet as WithEditCounts<Tweet>;
-	if (!quoted_tweet) return rest;
-	const {
-		reply_count: _quotedReplies,
-		retweet_count: _quotedReposts,
-		favorite_count: _quotedLikes,
-		previous_counts: _quotedEdited,
-		...quoted
-	} = quoted_tweet as WithEditCounts<QuotedTweet>;
-	return { ...rest, quoted_tweet: quoted };
-}
-
-/** Every X author with a visible post in the window, for the search and each card's byline. */
+/** An X author with a visible post in the window, as the trader page's list and search use them. */
 export type FeedTrader = {
 	handle: string;
 	name: string;
@@ -97,6 +52,9 @@ export type FeedTrader = {
 	/** The most views any of their visible posts in the window drew, listed here or not. */
 	topViews: number | null;
 };
+
+/** A post's author as its card's byline shows them. */
+export type PostAuthor = Pick<FeedTrader, "handle" | "name" | "avatar">;
 
 export type XPage = {
 	version: 1;
@@ -107,9 +65,8 @@ export type XPage = {
 	metricsChecked: { from: string; to: string } | null;
 	/** Most viewed first. */
 	posts: FeedPost[];
-	traders: FeedTrader[];
-	/** X's own data for the most-viewed posts, keyed by post id, without X's counts. */
-	embeds: Record<string, EmbedTweet>;
+	/** The authors of those posts, and no one else. */
+	authors: PostAuthor[];
 };
 
 /**
@@ -124,10 +81,10 @@ export type XPageData = PageData<
 
 export const postUrl = (post: Pick<FeedPost, "handle" | "id">) =>
 	`https://x.com/${post.handle}/status/${post.id}`;
-export const traderUrl = (trader: Pick<FeedTrader, "handle">) =>
+export const traderUrl = (trader: Pick<PostAuthor, "handle">) =>
 	`https://x.com/${trader.handle}`;
 
-/** About six lines of a card at its widest; the twelve embeds show the whole post. */
+/** About six lines of a card at its widest; the card links to X for the whole post. */
 export const PREVIEW_LENGTH = 500;
 /** X shows a post's media, not the t.co links that stand for it at the end of the text. */
 const TRAILING_LINKS = /(?:\s*https:\/\/t\.co\/\w+)+\s*$/u;
@@ -185,21 +142,24 @@ export function metricsRange(
 		: null;
 }
 
-/** The page's data from the store's X snapshot. A post shows only with its author, from the same read. */
+/**
+ * The page's data from the store's X snapshot. A post shows only with its author, from the same read,
+ * and the page gets only the authors its posts need, each as the byline shows them.
+ */
 export function toXPage(snapshot: LiveSnapshot): XPage {
-	const traders = (snapshot.profiles ?? [])
-		.filter((profile) => profile.platform === "x.com")
-		.map(({ handle, name, avatar, topViews }) => ({
-			handle,
-			name,
-			avatar,
-			topViews,
-		}));
-	const known = new Set(traders.map((trader) => trader.handle.toLowerCase()));
+	const profiles = byHandle(
+		(snapshot.profiles ?? []).filter((profile) => profile.platform === "x.com"),
+	);
 	const posts = snapshot.posts
-		.filter((post) => known.has(post.handle.toLowerCase()))
+		.filter((post) => profiles.has(post.handle.toLowerCase()))
 		.map(toFeedPost)
 		.sort(byViews);
+	const authors = [...byHandle(posts).keys()].flatMap((key) => {
+		const profile = profiles.get(key);
+		return profile
+			? [{ handle: profile.handle, name: profile.name, avatar: profile.avatar }]
+			: [];
+	});
 	return {
 		version: 1,
 		digestWindow: snapshot.digestWindow,
@@ -207,13 +167,7 @@ export function toXPage(snapshot: LiveSnapshot): XPage {
 		postsThrough: snapshot.postsThrough,
 		metricsChecked: metricsRange(snapshot.posts),
 		posts,
-		traders,
-		embeds: Object.fromEntries(
-			Object.entries(snapshot.embeds ?? {}).map(([id, tweet]) => [
-				id,
-				withoutCounts(tweet),
-			]),
-		),
+		authors,
 	};
 }
 
@@ -311,71 +265,32 @@ export function feedFacets(
 	};
 }
 
-/** How many traders the rail lists, and the first screen's structured data names. */
-export const TOP_TRADERS = 8;
+export const byHandle = <Author extends Pick<PostAuthor, "handle">>(
+	authors: readonly Author[],
+) => new Map(authors.map((author) => [author.handle.toLowerCase(), author]));
 
-export type TopTrader = FeedTrader & {
-	/** Their most-viewed post among the posts shown. */
-	best: FeedPost;
-	/** What their posts here are about, most often first. */
-	tickers: string[];
-	/** The kind of trade they post about most here, if any. */
-	kind: TradeKind | null;
-};
+/** Posts the grid shows before a reader asks for more, and how many more each time. */
+export const FEED_STEP = 20;
 
-/** The traders whose best post among `posts` drew the most views. Views measure attention, not accuracy. */
-export function topTraders(
-	posts: readonly FeedPost[],
-	traders: ReadonlyMap<string, FeedTrader>,
-	limit = TOP_TRADERS,
-): TopTrader[] {
-	const byAuthor = new Map<string, FeedPost[]>();
-	for (const post of posts) {
-		if (post.views === null) continue;
-		const key = post.handle.toLowerCase();
-		byAuthor.set(key, [...(byAuthor.get(key) ?? []), post]);
-	}
-	return [...byAuthor]
-		.flatMap(([key, authored]) => {
-			const trader = traders.get(key);
-			const best = [...authored].sort(byViews)[0];
-			if (!trader || !best) return [];
-			const tickers = countValues(authored.flatMap((post) => post.tickers))
-				.slice(0, 2)
-				.map(({ value }) => value);
-			const kind = countValues(authored.flatMap((post) => post.kind ?? []))[0];
-			return [
-				{
-					...trader,
-					best,
-					tickers,
-					kind: kind && isTradeKind(kind.value) ? kind.value : null,
-				},
-			];
-		})
-		.sort(
-			(a, b) =>
-				(b.best.views ?? 0) - (a.best.views ?? 0) ||
-				a.handle.localeCompare(b.handle),
-		)
-		.slice(0, limit);
-}
-
-export const tradersByHandle = (traders: readonly FeedTrader[]) =>
-	new Map(traders.map((trader) => [trader.handle.toLowerCase(), trader]));
-
-/** The structured data's list: the traders the rail shows on a first visit in this locale. */
-export function firstScreenTraders(
+/** The structured data's list: the posts a first visit in this locale shows, in their order. */
+export function firstScreenPosts(
 	page: XPage,
 	locale: Locale,
 ): DirectoryListItem[] {
-	return topTraders(
-		selectFeed(page.posts, DEFAULT_FEED_FILTERS, locale),
-		tradersByHandle(page.traders),
-	).map((trader) => ({
-		name: `${trader.name} (@${trader.handle})`,
-		url: traderUrl(trader),
-	}));
+	const authors = byHandle(page.authors);
+	return selectFeed(page.posts, DEFAULT_FEED_FILTERS, locale)
+		.slice(0, FEED_STEP)
+		.flatMap((post) => {
+			const author = authors.get(post.handle.toLowerCase());
+			return author
+				? [
+						{
+							name: `Post by ${author.name} (@${author.handle}), ${post.postedAt.slice(0, 10)}`,
+							url: postUrl(post),
+						},
+					]
+				: [];
+		});
 }
 
 /** Matching traders for the search, most viewed first; the text is matched on name and handle. */

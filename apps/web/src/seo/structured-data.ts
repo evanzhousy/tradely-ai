@@ -100,8 +100,9 @@ export function blogPostStructuredData(post: BlogPost) {
 	};
 }
 
+/** `posts` are the posts a first visit shows, in their order: the most viewed in the reader's language. */
 export function optionsTradersStructuredData(
-	profiles: readonly { name: string; url: string }[],
+	posts: readonly { name: string; url: string }[],
 ) {
 	const url = canonicalUrl("/options-traders");
 	return {
@@ -129,14 +130,14 @@ export function optionsTradersStructuredData(
 				},
 				{
 					"@type": "ItemList",
-					name: "Options traders to follow on X, ranked by their most-viewed post this window",
+					name: "The most-viewed X posts by options traders in the last 21 days",
 					url,
-					numberOfItems: profiles.length,
-					itemListElement: profiles.map((profile, index) => ({
+					numberOfItems: posts.length,
+					itemListElement: posts.map((post, index) => ({
 						"@type": "ListItem",
 						position: index + 1,
-						name: profile.name,
-						url: profile.url,
+						name: post.name,
+						url: post.url,
 					})),
 				},
 			],

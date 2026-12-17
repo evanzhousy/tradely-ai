@@ -5,22 +5,22 @@ import { EnglishOnlyNote } from "@/components/english-only-note";
 import { PageIntro } from "@/components/page-intro";
 import { useI18n } from "@/i18n/provider";
 import {
+	byHandle,
 	DEFAULT_FEED_FILTERS,
 	type FeedPost,
 	selectFeed,
-	topTraders,
-	tradersByHandle,
+	TRADE_KINDS,
 	type XPage,
 	type XPageData,
 } from "./feed-model";
-import { FeedPanel, formatRange } from "./feed-ui";
+import { FeedPanel, formatRange, KindMeaning } from "./feed-ui";
+import { PostsTradersSwitch } from "./section-switch";
 import {
 	Disclaimer,
 	FreshnessPanel,
 	OpenOptionTrades,
 	SourceUnavailableNotice,
 } from "./snapshot-ui";
-import { TraderRail } from "./trader-rail";
 import { useUiText } from "./ui-text";
 import { FeedFilterBar, useFeed, XFeed } from "./x-feed";
 
@@ -112,6 +112,33 @@ function TickerPanel({
 	);
 }
 
+/**
+ * Under the posts: the kinds of trade they are filed under, each with its meaning and the lesson
+ * that teaches it. It follows the feed's selection, which the server renders too.
+ */
+function WordsPanel({ posts }: { posts: readonly FeedPost[] }) {
+	const { t } = useUiText();
+	const kinds = TRADE_KINDS.filter((kind) =>
+		posts.some((post) => post.kind === kind),
+	);
+	if (kinds.length === 0) return null;
+	return (
+		<FeedPanel titleId="words-title" title={t("optionsTraders.wordsTitle")}>
+			<ul
+				// biome-ignore lint/a11y/noRedundantRoles: Safari drops the list role of a list styled list-style: none.
+				role="list"
+				className="feed-words"
+			>
+				{kinds.map((kind) => (
+					<li key={kind} className="feed-words-item text-sm leading-normal">
+						<KindMeaning kind={kind} className="text-muted-foreground" />
+					</li>
+				))}
+			</ul>
+		</FeedPanel>
+	);
+}
+
 export function OptionsTradersPage({ data }: { data: XPageData }) {
 	if (data.state === "ready") {
 		return <TradersPage page={data.snapshot} listed={data.listedTraders} />;
@@ -119,6 +146,7 @@ export function OptionsTradersPage({ data }: { data: XPageData }) {
 	return (
 		<main lang="en" className="page-shell options-traders-page">
 			<EnglishOnlyNote />
+			<PostsTradersSwitch />
 			<PageIntro
 				eyebrow="Who to read"
 				title={TITLE}
@@ -138,11 +166,7 @@ export function OptionsTradersPage({ data }: { data: XPageData }) {
 function TradersPage({ page, listed }: { page: XPage; listed: number }) {
 	const { t } = useUiText();
 	const feed = useFeed(page);
-	const traders = useMemo(() => tradersByHandle(page.traders), [page.traders]);
-	const top = useMemo(
-		() => topTraders(feed.selected, traders),
-		[feed.selected, traders],
-	);
+	const traders = useMemo(() => byHandle(page.authors), [page.authors]);
 	// The panel follows the language filter only, so it doesn't change with every chip.
 	const inLanguage = useMemo(
 		() =>
@@ -172,6 +196,7 @@ function TradersPage({ page, listed }: { page: XPage; listed: number }) {
 	return (
 		<main lang="en" className="page-shell options-traders-page">
 			<EnglishOnlyNote />
+			<PostsTradersSwitch traders={listed} />
 			<PageIntro
 				eyebrow="Who to read"
 				title={TITLE}
@@ -194,21 +219,14 @@ function TradersPage({ page, listed }: { page: XPage; listed: number }) {
 
 			<section
 				id="posts"
-				aria-label={t("optionsTraders.postsAndTraders")}
+				aria-label={t("optionsTraders.postList")}
 				className="flex scroll-mt-24 flex-col gap-5"
 			>
 				<FeedFilterBar feed={feed} />
-				<div className="feed-layout">
-					<XFeed feed={feed} traders={traders} top={top} listed={listed} />
-					<TraderRail
-						top={top}
-						listed={listed}
-						traders={page.traders}
-						allPosts={page.posts}
-						shownPosts={feed.selected}
-					/>
-				</div>
+				<XFeed feed={feed} traders={traders} />
 			</section>
+
+			<WordsPanel posts={feed.selected} />
 
 			<section
 				id="method"

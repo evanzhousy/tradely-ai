@@ -115,7 +115,10 @@ export type PostSnapshot = {
 };
 
 /** The feed adds the trader list only when it read Notion, so a copy of it is never a fallback. */
-/** `embeds` is X's own data for the embedded posts, keyed by post id, for the page's X embeds. */
+/**
+ * `embeds` is X's own data for the most-viewed posts, keyed by post id. The store keeps it to confirm
+ * with X that those posts still exist; no page shows it.
+ */
 export type LiveSnapshot = PostSnapshot & {
 	profiles?: TraderProfile[];
 	embeds?: Record<string, Tweet>;
@@ -171,12 +174,13 @@ export function compareTraders(a: TraderProfile, b: TraderProfile): number {
 }
 
 /**
- * How many saved posts also appear as X embeds. A fixed number, not a view count: each embed's
- * images load from X, so the page asks X for the same few however busy the window was.
+ * How many of the most-viewed posts the store checks with X each day, so a deleted one leaves the
+ * page. A fixed number, not a view count: the store asks X about the same few however busy the
+ * window was.
  */
 export const MAX_EMBEDS = 12;
 
-/** The posts shown as X embeds: the {@link MAX_EMBEDS} most-viewed with a measured view count. */
+/** The posts the store checks with X: the {@link MAX_EMBEDS} most-viewed with a measured view count. */
 export function embeddedPosts<Post extends Pick<SavedPost, "id" | "views">>(
 	posts: readonly Post[],
 ): Post[] {

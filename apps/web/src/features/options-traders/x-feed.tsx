@@ -6,7 +6,7 @@ import {
 	EmptyTitle,
 } from "@tradely/ui/components/empty";
 import { InfoIcon } from "lucide-react";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { useAnalytics } from "@/analytics/context";
 import type { OptionsListFilter } from "@/analytics/events";
@@ -15,13 +15,12 @@ import { useI18n } from "@/i18n/provider";
 import { ActionButton, ChipSelect, FilterSelect } from "./controls";
 import {
 	DEFAULT_FEED_FILTERS,
+	FEED_STEP,
 	type FeedFilters,
-	type FeedPost,
-	type FeedTrader,
 	feedFacets,
+	type PostAuthor,
 	readerLanguages,
 	selectFeed,
-	type TopTrader,
 	type TradeKind,
 	type XPage,
 } from "./feed-model";
@@ -34,18 +33,13 @@ import {
 	NoScriptNote,
 } from "./feed-ui";
 import { languageLabel } from "./model";
+import { PostGrid } from "./post-grid";
 import { NoNewPosts, noNewPostsSince } from "./snapshot-ui";
-import { TraderStrip } from "./trader-rail";
 import { useUiText } from "./ui-text";
-import { XPostEmbed } from "./x-embed";
 import { XPostCard } from "./x-post-card";
 
-/** Posts the feed shows before a reader asks for more, and how many more each time. */
-export const FEED_STEP = 20;
 /** Tickers shown as chips; the rest are in More. */
 const TICKER_CHIPS = 7;
-/** The strip of traders follows this many posts on a phone. */
-const STRIP_AFTER = 3;
 
 const limitFor = (index: number) =>
 	Math.ceil((index + 1) / FEED_STEP) * FEED_STEP;
@@ -67,7 +61,7 @@ export function useLanguageName() {
 	}, [t, locale]);
 }
 
-/** One selection drives the chips' counts, the feed, the hero and the rail. */
+/** One selection drives the chips' counts and the grid. */
 export function useFeed(page: XPage) {
 	const { locale } = useI18n();
 	const { capture } = useAnalytics();
@@ -130,7 +124,7 @@ function isOnlyDefault(language: string, locale: Locale): boolean {
 	return languages.length === 1 && languages[0] === language;
 }
 
-/** Ticker and kind-of-trade chips, the post language and the order, over the feed and its rail. */
+/** Ticker and kind-of-trade chips, the post language and the order, over the grid. */
 export function FeedFilterBar({ feed }: { feed: Feed }) {
 	const { t, lang } = useUiText();
 	const languageName = useLanguageName();
@@ -326,18 +320,13 @@ export function FeedFilterBar({ feed }: { feed: Feed }) {
 	);
 }
 
-/** The posts the filters select, most viewed first; the top posts appear as X embeds. */
+/** The posts the filters select, in the chosen order, as a grid of Tradely's own cards. */
 export function XFeed({
 	feed,
 	traders,
-	top,
-	listed,
 }: {
 	feed: Feed;
-	traders: ReadonlyMap<string, FeedTrader>;
-	top: readonly TopTrader[];
-	/** How many traders the trader page lists, for the strip's link to it. */
-	listed: number;
+	traders: ReadonlyMap<string, PostAuthor>;
 }) {
 	const { t, lang } = useUiText();
 	const { page, selected, limit, setLimit, setFilters, locale } = feed;
@@ -356,40 +345,42 @@ export function XFeed({
 		setFilters(next);
 		setLimit(Math.max(FEED_STEP, limitFor(index)));
 	}, [hash, page.posts, locale, setFilters, setLimit]);
-	// Scroll once the change has committed, when a target that was left out has layout.
+	// Scroll once the change has committed and the grid has placed the target.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: the selection and limit decide what can be scrolled to.
 	useEffect(() => {
 		if (hash.startsWith("post-"))
 			document.getElementById(hash)?.scrollIntoView();
 	}, [hash, selected, limit]);
 
-	const shown = selected.slice(0, limit);
-	const more = Math.min(FEED_STEP, selected.length - shown.length);
-	const stripAt = Math.min(STRIP_AFTER, shown.length) - 1;
+	// A card shows only with its author, from the same read.
+	const shown = selected.slice(0, limit).flatMap((post) => {
+		const author = traders.get(post.handle.toLowerCase());
+		return author ? [{ post, author }] : [];
+	});
+	const more = Math.min(
+		FEED_STEP,
+		selected.length - Math.min(limit, selected.length),
+	);
 
 	return (
 		<div className="flex min-w-0 flex-col gap-4">
 			{shown.length > 0 ? (
-				<ol
-					aria-label={t("optionsTraders.postList")}
-					className="flex min-w-0 flex-col gap-4"
+				<PostGrid
+					label={t("optionsTraders.postList")}
+					layoutKey={shown.map(({ post }) => post.id).join(" ")}
 				>
-					{shown.map((post, index) => (
-						<Fragment key={post.id}>
-							<FeedItem
-								post={post}
-								author={traders.get(post.handle.toLowerCase())}
-								tweet={page.embeds[post.id]}
-								position={index + 1}
-							/>
-							{index === stripAt ? (
-								<li className="min-w-0 lg:hidden">
-									<TraderStrip traders={top} listed={listed} />
-								</li>
-							) : null}
-						</Fragment>
+					{shown.map(({ post, author }, index) => (
+						// The grid places each card with its own style, before hydration too.
+						<li
+							key={post.id}
+							id={`post-${post.id}`}
+							className="min-w-0 scroll-mt-24"
+							suppressHydrationWarning
+						>
+							<XPostCard post={post} author={author} position={index + 1} />
+						</li>
 					))}
-				</ol>
+				</PostGrid>
 			) : (
 				<Empty lang={lang} className="trader-surface">
 					<EmptyHeader>
@@ -409,38 +400,12 @@ export function XFeed({
 						lang={lang}
 						onClick={() => setLimit((current) => current + FEED_STEP)}
 					>
-						{t("optionsTraders.showMorePosts", { count: more })}
+						{more === 1
+							? t("optionsTraders.showOneMorePost")
+							: t("optionsTraders.showMorePosts", { count: more })}
 					</ActionButton>
 				</div>
 			) : null}
 		</div>
-	);
-}
-
-function FeedItem({
-	post,
-	author,
-	tweet,
-	position,
-}: {
-	post: FeedPost;
-	author: FeedTrader | undefined;
-	tweet: XPage["embeds"][string] | undefined;
-	position: number;
-}) {
-	if (!author) return null;
-	return (
-		<li id={`post-${post.id}`} className="min-w-0 scroll-mt-24">
-			{tweet ? (
-				<XPostEmbed
-					post={post}
-					author={author}
-					tweet={tweet}
-					position={position}
-				/>
-			) : (
-				<XPostCard post={post} author={author} position={position} />
-			)}
-		</li>
 	);
 }
