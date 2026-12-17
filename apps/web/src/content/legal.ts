@@ -28,7 +28,7 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 			title: "Privacy policy",
 			intro:
 				"This policy explains how Tradely collects, uses, and protects information when you use the Tradely learning hub at tradely.ai.",
-			lastUpdated: "Last updated: December 15, 2026",
+			lastUpdated: "Last updated: December 16, 2026",
 			sections: [
 				{
 					heading: "Information we collect",
@@ -219,7 +219,7 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 			title: "隐私政策",
 			intro:
 				"本政策说明你使用 tradely.ai 学习中心时，Tradely 如何收集、使用和保护信息。",
-			lastUpdated: "最后更新：2026 年 12 月 15 日",
+			lastUpdated: "最后更新：2026 年 12 月 16 日",
 			sections: [
 				{
 					heading: "我们收集的信息",
