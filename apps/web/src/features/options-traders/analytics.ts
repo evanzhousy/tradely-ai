@@ -5,6 +5,7 @@ import type { TraderPlatform } from "./model";
 const PLATFORM_KEYS = {
 	"x.com": "x",
 	"reddit.com": "reddit",
+	"youtube.com": "youtube",
 } as const satisfies Record<TraderPlatform, OptionsTradersPlatform>;
 
 /** The short platform name analytics events use. */

@@ -16,6 +16,7 @@ function pageViewProperties(path: string, locale: Locale) {
 			path.startsWith("/guides/") ||
 			path === "/options-traders" ||
 			path === "/options-traders/reddit" ||
+			path === "/options-traders/youtube" ||
 			path === "/options-traders/traders"
 				? "en"
 				: locale,

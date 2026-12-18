@@ -9,6 +9,7 @@ import { ExternalLinkIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { useAnalytics } from "@/analytics/context";
+import type { OptionsTradersSurface } from "@/analytics/events";
 import { AppLink } from "@/components/app-link";
 import { useI18n } from "@/i18n/provider";
 import { formatDay, formatMoment, formatRange } from "./feed-ui";
@@ -186,7 +187,7 @@ export function OpenOptionTrades({
 	surface,
 	variant,
 }: {
-	surface: "options_traders" | "options_traders_reddit";
+	surface: OptionsTradersSurface;
 	variant: "default" | "outline";
 }) {
 	const { capture } = useAnalytics();
