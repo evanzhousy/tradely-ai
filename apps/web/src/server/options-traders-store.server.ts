@@ -23,6 +23,7 @@ import {
 	listedPosts,
 	type TraderPostsResponse,
 } from "@/features/options-traders/trader-list-model";
+import type { YouTubeSnapshot } from "@/features/options-traders/youtube-model";
 import { resolveLocale } from "@/i18n/locale";
 import { SourceUnavailable } from "./notion.server";
 import {
@@ -31,6 +32,7 @@ import {
 	tradersFor,
 } from "./options-traders.server";
 import { createRedditReader, redditSnapshot } from "./reddit-options.server";
+import { createYouTubeReader, youtubeSnapshot } from "./youtube-options.server";
 
 /**
  * The one store the options-traders pages read: Tradely Posts, read straight from Notion, kept as
@@ -53,7 +55,7 @@ const READ_TIMEOUT_MS = 60_000;
 const RETRY_MS = 60_000;
 
 /** The record's shape is in the key, so a deploy that changes it starts from Notion, not a stale shape. */
-const CACHE_KEY = "options-traders/snapshot/v4";
+const CACHE_KEY = "options-traders/snapshot/v5";
 /** Set while one instance reads, so another doesn't start a second read against Notion's rate. */
 const READING_KEY = "options-traders/reading/v1";
 const CACHE_TTL_SECONDS = 14 * 86_400;
@@ -93,6 +95,7 @@ export type StoreData = {
 	readAt: string;
 	x: LiveSnapshot;
 	reddit: RedditSnapshot;
+	youtube: YouTubeSnapshot;
 	/** X avatar links by lower-case handle, for Tradely's avatar route; never sent to a page. */
 	avatars: Record<string, string>;
 	/** When each embed was last confirmed with X. */
@@ -127,6 +130,10 @@ const recordSchema = z.object({
 				postsThrough: z.string().nullable(),
 			}),
 			reddit: z.looseObject({
+				posts: z.array(z.unknown()),
+				postsThrough: z.string().nullable(),
+			}),
+			youtube: z.looseObject({
 				posts: z.array(z.unknown()),
 				postsThrough: z.string().nullable(),
 			}),
@@ -380,7 +387,12 @@ async function readNotion(
 	if (reddit.posts.length === 0 && (previous?.reddit.posts.length ?? 0) > 0) {
 		throw new SourceUnavailable("partial", "too_few_rows");
 	}
-	const authors = [...x.authors, ...reddit.authors].filter(
+	// After the Reddit read, not beside it, so Notion still gets one request at a time.
+	const youtube = await createYouTubeReader(token)(signal);
+	if (youtube.posts.length === 0 && (previous?.youtube.posts.length ?? 0) > 0) {
+		throw new SourceUnavailable("partial", "too_few_rows");
+	}
+	const authors = [...x.authors, ...reddit.authors, ...youtube.authors].filter(
 		(row) => !gone.has(row.postId),
 	);
 	// The link stays in the store for the avatar route; a page only gets Tradely's own path.
@@ -401,7 +413,7 @@ async function readNotion(
 			(a, b) => (b.views ?? -1) - (a.views ?? -1) || a.id.localeCompare(b.id),
 		);
 	console.info(
-		`Options traders read X posts in ${xMs} ms, then Reddit posts and X embeds in ${Date.now() - started - xMs} ms; ${listedCount(traderPosts)} traders listed with ${traderPosts.length} options posts`,
+		`Options traders read X posts in ${xMs} ms, then Reddit posts, YouTube videos and X embeds in ${Date.now() - started - xMs} ms (${youtube.posts.length} videos); ${listedCount(traderPosts)} traders listed with ${traderPosts.length} options posts`,
 	);
 	if (gone.size > 0) {
 		console.warn(
@@ -417,6 +429,7 @@ async function readNotion(
 			embeds,
 		},
 		reddit: redditSnapshot(reddit, attemptedAt),
+		youtube: youtubeSnapshot(youtube, attemptedAt),
 		avatars,
 		embedsCheckedAt: checkedAt,
 		traderPosts,
@@ -571,7 +584,9 @@ const DELAYED_CACHE = "public, max-age=0, s-maxage=300";
 const UNAVAILABLE_CACHE = "public, max-age=0, s-maxage=60";
 
 /** The JSON view of one page's data, for anything that links the feed rather than the page. */
-export async function feedResponse(page: "x" | "reddit"): Promise<Response> {
+export async function feedResponse(
+	page: "x" | "reddit" | "youtube",
+): Promise<Response> {
 	const state = await loadStore({ wait: true });
 	if (state.kind === "unconfigured") {
 		return new Response(null, {
@@ -588,7 +603,12 @@ export async function feedResponse(page: "x" | "reddit"): Promise<Response> {
 			},
 		);
 	}
-	const snapshot = page === "x" ? state.data.x : state.data.reddit;
+	const snapshot =
+		page === "x"
+			? state.data.x
+			: page === "reddit"
+				? state.data.reddit
+				: state.data.youtube;
 	const freshness = withAttempt(snapshot.freshness, state.attempt);
 	return Response.json(
 		{ ...snapshot, freshness },
@@ -704,6 +724,21 @@ export async function loadTraderListPage(): Promise<
 /** The summaries are Chinese, so only a reader in Chinese is sent them. */
 export async function loadRedditPage(): Promise<PageData<RedditSnapshot>> {
 	const result = await pageData((data) => data.reddit);
+	if (result.state !== "ready" || resolveLocale() === "zh") return result;
+	return {
+		...result,
+		snapshot: {
+			...result.snapshot,
+			posts: result.snapshot.posts.map(
+				({ summary: _summary, ...post }) => post,
+			),
+		},
+	};
+}
+
+/** The summaries are Chinese, so only a reader in Chinese is sent them. */
+export async function loadYouTubePage(): Promise<PageData<YouTubeSnapshot>> {
+	const result = await pageData((data) => data.youtube);
 	if (result.state !== "ready" || resolveLocale() === "zh") return result;
 	return {
 		...result,

@@ -258,6 +258,12 @@ export function RedditOptionsPage({
 					<AppLink to="/options-traders" className={buttonVariants()}>
 						See traders on X
 					</AppLink>
+					<AppLink
+						to="/options-traders/youtube"
+						className={buttonVariants({ variant: "outline" })}
+					>
+						See videos on YouTube
+					</AppLink>
 					<OpenOptionTrades
 						surface="options_traders_reddit"
 						variant="outline"

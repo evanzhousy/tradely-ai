@@ -79,6 +79,15 @@ const staticPages: SeoPage[] = [
 		sitemap: false,
 	},
 	{
+		// Stays out of search until it has a few weeks of videos and YouTube's terms have been read.
+		path: "/options-traders/youtube",
+		title: "YouTube Options Videos Worth Checking | Tradely",
+		description:
+			"Recent YouTube videos on technicals, fundamentals and options flow, each checked against its own link.",
+		index: false,
+		sitemap: false,
+	},
+	{
 		path: "/courses/tradingflow-foundations",
 		title: "Free Options Trading Course for Beginners | Tradely",
 		description:

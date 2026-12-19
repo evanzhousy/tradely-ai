@@ -58,3 +58,10 @@ export const getRedditPage = createServerFn({ method: "GET" }).handler(
 		return loadRedditPage();
 	},
 );
+
+export const getYouTubePage = createServerFn({ method: "GET" }).handler(
+	async () => {
+		const { loadYouTubePage } = await import("./options-traders-store.server");
+		return loadYouTubePage();
+	},
+);

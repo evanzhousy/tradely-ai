@@ -14,8 +14,8 @@ import {
 } from "./notion.server";
 
 /**
- * Tradely Posts, the one Notion database both options-traders feeds read: one row per public X or
- * Reddit post, split by `Source`, with `Hidden` keeping a row off the site. The site only reads it.
+ * Tradely Posts, the one Notion database the options-traders feeds read: one row per public X post,
+ * Reddit post or YouTube video, split by `Source`, with `Hidden` keeping a row off the site. The site only reads it.
  */
 
 /** Fixed ID: nothing in a request can choose a database. */
@@ -99,7 +99,7 @@ export async function queryPosts(
 		fields,
 		sort,
 	}: {
-		source: "X" | "Reddit";
+		source: "X" | "Reddit" | "YouTube";
 		windowDays: number;
 		now: number;
 		fields: readonly PropertyName[];
@@ -150,8 +150,11 @@ export async function queryPosts(
 	return { rows, from };
 }
 
-/** `Post ID` is `x:<id>` or `reddit:<id>`; an unprefixed id is accepted, another source's is not. */
-export function postIdOf(value: string, prefix: "x" | "reddit"): string {
+/** `Post ID` is `x:<id>`, `reddit:<id>` or `youtube:<id>`; an unprefixed id is accepted, another source's is not. */
+export function postIdOf(
+	value: string,
+	prefix: "x" | "reddit" | "youtube",
+): string {
 	const id = value.trim();
 	const separator = id.indexOf(":");
 	if (separator === -1) return id;
@@ -230,15 +233,32 @@ export type AuthorRow = {
 const PROFILE_URLS: Record<TraderPlatform, (handle: string) => string> = {
 	"x.com": (handle) => `https://x.com/${handle}`,
 	"reddit.com": (handle) => `https://www.reddit.com/user/${handle}/`,
+	"youtube.com": (handle) => youtubeChannelUrl(handle) ?? "",
 };
 const HANDLES: Record<TraderPlatform, RegExp> = {
 	"x.com": /^[a-zA-Z0-9_]{1,15}$/,
 	"reddit.com": /^[a-zA-Z0-9_-]{3,20}$/,
+	"youtube.com": /^(?:UC[A-Za-z0-9_-]{22}|@[A-Za-z0-9._-]{3,30})$/,
 };
+
+/**
+ * A YouTube channel's page from its `Author handle`: a channel ID (`UC` and 22 characters) or an
+ * `@handle`. Channel IDs are case-sensitive, so one stored lower-cased can't be linked and gets null.
+ */
+export function youtubeChannelUrl(handle: string): string | null {
+	const value = handle.trim();
+	if (/^UC[A-Za-z0-9_-]{22}$/.test(value)) {
+		return `https://www.youtube.com/channel/${value}`;
+	}
+	if (/^@[A-Za-z0-9._-]{3,30}$/.test(value)) {
+		return `https://www.youtube.com/${value}`;
+	}
+	return null;
+}
 
 const metric = z.number().int().nonnegative().nullable();
 const traderSchema = z.object({
-	platform: z.enum(["x.com", "reddit.com"]),
+	platform: z.enum(["x.com", "reddit.com", "youtube.com"]),
 	handle: z.string(),
 	name: z.string().trim().min(1).max(100),
 	profileUrl: z.url(),
