@@ -6,18 +6,23 @@ import {
 	EmptyTitle,
 } from "@tradely/ui/components/empty";
 import { InfoIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAnalytics } from "@/analytics/context";
 import type { OptionsListFilter } from "@/analytics/events";
 import type { Locale } from "@/i18n/messages";
 import { useI18n } from "@/i18n/provider";
+import { getOlderPosts } from "@/server/options-traders";
 import { ActionButton, ChipSelect, FilterSelect } from "./controls";
 import {
+	byHandle,
 	DEFAULT_FEED_FILTERS,
-	FEED_STEP,
 	type FeedFilters,
+	type FeedPost,
 	feedFacets,
+	filterLanguages,
+	OLDER_MAX_DAYS,
+	type OlderCursor,
 	type PostAuthor,
 	readerLanguages,
 	selectFeed,
@@ -41,8 +46,23 @@ import { XPostCard } from "./x-post-card";
 /** Tickers shown as chips; the rest are in More. */
 const TICKER_CHIPS = 7;
 
-const limitFor = (index: number) =>
-	Math.ceil((index + 1) / FEED_STEP) * FEED_STEP;
+/** Older posts the reader has loaded for the current filters, and where the next page starts. */
+type Older = {
+	/** False until the reader asks for older posts; after that, scrolling loads the next page. */
+	open: boolean;
+	posts: FeedPost[];
+	authors: PostAuthor[];
+	/** The oldest loaded post, so the first page starts just before the latest posts. */
+	next: OlderCursor | null;
+	status: "idle" | "loading" | "error" | "done";
+};
+const CLOSED: Older = {
+	open: false,
+	posts: [],
+	authors: [],
+	next: null,
+	status: "idle",
+};
 
 /** A language's name in the reader's language; "other" is the source's word for one it can't name. */
 export function useLanguageName() {
@@ -61,20 +81,74 @@ export function useLanguageName() {
 	}, [t, locale]);
 }
 
-/** One selection drives the chips' counts and the grid. */
+/**
+ * One selection drives the chips' counts and the grid: the latest posts, newest first, then the
+ * older ones the reader loaded with the same filters. A change of filter starts again at the latest.
+ */
 export function useFeed(page: XPage) {
 	const { locale } = useI18n();
 	const { capture } = useAnalytics();
 	const [filters, setFilters] = useState(DEFAULT_FEED_FILTERS);
-	const [limit, setLimit] = useState(FEED_STEP);
+	const [older, setOlder] = useState<Older>(CLOSED);
+	// The filters a request was made with, so an answer for older filters is dropped.
+	const request = useRef(0);
+	const posts = useMemo(() => {
+		const seen = new Set(page.posts.map((post) => post.id));
+		return [...page.posts, ...older.posts.filter((post) => !seen.has(post.id))];
+	}, [page.posts, older.posts]);
+	const authors = useMemo(
+		() => byHandle([...page.authors, ...older.authors]),
+		[page.authors, older.authors],
+	);
 	const selected = useMemo(
-		() => selectFeed(page.posts, filters, locale),
-		[page.posts, filters, locale],
+		() => selectFeed(posts, filters, locale),
+		[posts, filters, locale],
 	);
 	const facets = useMemo(
-		() => feedFacets(page.posts, filters, locale),
-		[page.posts, filters, locale],
+		() => feedFacets(posts, filters, locale),
+		[posts, filters, locale],
 	);
+
+	const loadOlder = useCallback(() => {
+		if (older.status === "loading" || older.status === "done") return;
+		const oldest = older.next ?? oldestOf(page.posts);
+		if (!oldest) {
+			setOlder((current) => ({ ...current, open: true, status: "done" }));
+			return;
+		}
+		const id = ++request.current;
+		setOlder((current) => ({ ...current, open: true, status: "loading" }));
+		getOlderPosts({
+			data: {
+				before: oldest,
+				ticker: filters.ticker === "all" ? null : filters.ticker,
+				kind: filters.kind === "all" ? null : filters.kind,
+				languages: filterLanguages(filters.language, locale),
+			},
+		})
+			.then((result) => {
+				if (id !== request.current) return;
+				setOlder((current) => ({
+					open: true,
+					posts: [...current.posts, ...result.posts],
+					authors: [...current.authors, ...result.authors],
+					next: result.next,
+					status: result.next ? "idle" : "done",
+				}));
+			})
+			.catch(() => {
+				if (id !== request.current) return;
+				setOlder((current) => ({ ...current, status: "error" }));
+			});
+		if (older.posts.length === 0) {
+			capture("options_list_filtered", {
+				surface: "options_traders",
+				filter: "older",
+				matching_profiles: new Set(selected.map((post) => post.handle)).size,
+				matching_posts: selected.length,
+			});
+		}
+	}, [older, page.posts, filters, locale, capture, selected]);
 
 	/** A reader's change of filter, counted with what it leaves; the feed starts again at the top. */
 	function change(
@@ -83,7 +157,8 @@ export function useFeed(page: XPage) {
 		value?: string,
 	) {
 		setFilters(next);
-		setLimit(FEED_STEP);
+		request.current += 1;
+		setOlder(CLOSED);
 		const matching = selectFeed(page.posts, next, locale);
 		capture("options_list_filtered", {
 			surface: "options_traders",
@@ -106,14 +181,29 @@ export function useFeed(page: XPage) {
 		page,
 		filters,
 		setFilters,
-		limit,
-		setLimit,
 		selected,
+		authors,
 		facets,
 		locale,
+		older,
+		loadOlder,
 		change,
 		clear: () => change(DEFAULT_FEED_FILTERS, "clear"),
 	};
+}
+
+/** The oldest of the latest posts, where the first page of older posts starts. */
+function oldestOf(posts: readonly FeedPost[]): OlderCursor | null {
+	let oldest: FeedPost | undefined;
+	for (const post of posts) {
+		if (
+			!oldest ||
+			post.postedAt < oldest.postedAt ||
+			(post.postedAt === oldest.postedAt && post.id < oldest.id)
+		)
+			oldest = post;
+	}
+	return oldest ? { postedAt: oldest.postedAt, id: oldest.id } : null;
 }
 
 type Feed = ReturnType<typeof useFeed>;
@@ -300,7 +390,7 @@ export function FeedFilterBar({ feed }: { feed: Feed }) {
 					}
 				/>
 			</div>
-			<NoScriptNote count={FEED_STEP} />
+			<NoScriptNote count={feed.page.posts.length} />
 			<p lang={lang} className="text-muted-foreground text-xs leading-relaxed">
 				{staleSince ? <NoNewPosts since={staleSince} /> : null}
 				{t("optionsTraders.filedHint")}
@@ -320,47 +410,51 @@ export function FeedFilterBar({ feed }: { feed: Feed }) {
 	);
 }
 
-/** The posts the filters select, in the chosen order, as a grid of Tradely's own cards. */
-export function XFeed({
-	feed,
-	traders,
-}: {
-	feed: Feed;
-	traders: ReadonlyMap<string, PostAuthor>;
-}) {
+/**
+ * The posts the filters select, in the chosen order, as a grid of Tradely's own cards: the latest
+ * 24 hours first, then "Show older posts", after which scrolling to the end loads the next page.
+ */
+export function XFeed({ feed }: { feed: Feed }) {
 	const { t, lang } = useUiText();
-	const { page, selected, limit, setLimit, setFilters, locale } = feed;
+	const { page, selected, authors, setFilters, older, loadOlder } = feed;
 	const hash = useLocation({
 		select: (location) => location.hash.toLowerCase(),
 	});
+	const end = useRef<HTMLDivElement>(null);
 
-	// A link to a post reveals it even when the filters or "Show more" left it out.
+	// A link to a post reveals it even when the filters left it out.
 	useEffect(() => {
 		if (!hash.startsWith("post-")) return;
 		if (document.getElementById(hash)) return;
-		const target = page.posts.find((post) => `post-${post.id}` === hash);
-		if (!target) return;
-		const next = { ...DEFAULT_FEED_FILTERS, language: "all" };
-		const index = selectFeed(page.posts, next, locale).indexOf(target);
-		setFilters(next);
-		setLimit(Math.max(FEED_STEP, limitFor(index)));
-	}, [hash, page.posts, locale, setFilters, setLimit]);
+		if (!page.posts.some((post) => `post-${post.id}` === hash)) return;
+		setFilters({ ...DEFAULT_FEED_FILTERS, language: "all" });
+	}, [hash, page.posts, setFilters]);
 	// Scroll once the change has committed and the grid has placed the target.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: the selection and limit decide what can be scrolled to.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: the selection decides what can be scrolled to.
 	useEffect(() => {
 		if (hash.startsWith("post-"))
 			document.getElementById(hash)?.scrollIntoView();
-	}, [hash, selected, limit]);
+	}, [hash, selected]);
+
+	// Once the reader has asked for older posts, reaching the end of the grid loads the next page.
+	useEffect(() => {
+		const target = end.current;
+		if (!older.open || older.status !== "idle" || !target) return;
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((entry) => entry.isIntersecting)) loadOlder();
+			},
+			{ rootMargin: "800px 0px" },
+		);
+		observer.observe(target);
+		return () => observer.disconnect();
+	}, [older.open, older.status, loadOlder]);
 
 	// A card shows only with its author, from the same read.
-	const shown = selected.slice(0, limit).flatMap((post) => {
-		const author = traders.get(post.handle.toLowerCase());
+	const shown = selected.flatMap((post) => {
+		const author = authors.get(post.handle.toLowerCase());
 		return author ? [{ post, author }] : [];
 	});
-	const more = Math.min(
-		FEED_STEP,
-		selected.length - Math.min(limit, selected.length),
-	);
 
 	return (
 		<div className="flex min-w-0 flex-col gap-4">
@@ -381,31 +475,52 @@ export function XFeed({
 						</li>
 					))}
 				</PostGrid>
-			) : (
+			) : older.status === "loading" ? null : (
 				<Empty lang={lang} className="trader-surface">
 					<EmptyHeader>
 						<EmptyTitle>{t("optionsTraders.noPostsTitle")}</EmptyTitle>
 						<EmptyDescription>
-							{t("optionsTraders.noPostsDescription")}
+							{t("optionsTraders.noLatestPostsDescription")}
 						</EmptyDescription>
 					</EmptyHeader>
-					<ActionButton onClick={feed.clear}>
-						{t("optionsTraders.clearFilters")}
-					</ActionButton>
+					<div className="flex flex-wrap justify-center gap-2">
+						{older.status === "done" ? null : (
+							<ActionButton onClick={loadOlder}>
+								{t("optionsTraders.showOlderPosts")}
+							</ActionButton>
+						)}
+						<ActionButton variant="outline" onClick={feed.clear}>
+							{t("optionsTraders.clearFilters")}
+						</ActionButton>
+					</div>
 				</Empty>
 			)}
-			{more > 0 ? (
-				<div data-trader-controls>
-					<ActionButton
-						lang={lang}
-						onClick={() => setLimit((current) => current + FEED_STEP)}
-					>
-						{more === 1
-							? t("optionsTraders.showOneMorePost")
-							: t("optionsTraders.showMorePosts", { count: more })}
+			<div ref={end} data-trader-controls lang={lang}>
+				{older.status === "loading" ? (
+					<p role="status" className="text-muted-foreground text-sm">
+						{t("optionsTraders.loadingOlderPosts")}
+					</p>
+				) : older.status === "error" ? (
+					<div className="flex flex-wrap items-center gap-3">
+						<p role="status" className="text-muted-foreground text-sm">
+							{t("optionsTraders.olderPostsFailed")}
+						</p>
+						<ActionButton onClick={loadOlder}>
+							{t("optionsTraders.tryAgain")}
+						</ActionButton>
+					</div>
+				) : older.status === "done" ? (
+					shown.length > 0 ? (
+						<p className="text-muted-foreground text-sm">
+							{t("optionsTraders.noOlderPosts", { days: OLDER_MAX_DAYS })}
+						</p>
+					) : null
+				) : !older.open && shown.length > 0 ? (
+					<ActionButton onClick={loadOlder}>
+						{t("optionsTraders.showOlderPosts")}
 					</ActionButton>
-				</div>
-			) : null}
+				) : null}
+			</div>
 		</div>
 	);
 }

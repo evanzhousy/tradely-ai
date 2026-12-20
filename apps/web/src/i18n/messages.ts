@@ -211,7 +211,7 @@ const messages = {
 		"optionsTraders.notRecorded": "Not recorded",
 		"optionsTraders.metricsUnread":
 			"No views, likes or reposts have been read yet.",
-		"optionsTraders.windowOnX": "Last 21 days on X",
+		"optionsTraders.windowOnX": "Latest 24 hours on X",
 		"optionsTraders.windowSummary":
 			"{posts} posts from {traders} traders · {range}",
 		"optionsTraders.findTrader": "Find a trader",
@@ -277,6 +277,13 @@ const messages = {
 		"optionsTraders.loadingPosts": "Loading posts…",
 		"optionsTraders.postsFailed": "The posts didn't load.",
 		"optionsTraders.tryAgain": "Try again",
+		"optionsTraders.showOlderPosts": "Show older posts",
+		"optionsTraders.loadingOlderPosts": "Loading older posts…",
+		"optionsTraders.olderPostsFailed": "Older posts didn't load.",
+		"optionsTraders.noOlderPosts":
+			"That's every post from the last {days} days.",
+		"optionsTraders.noLatestPostsDescription":
+			"None of the latest posts match. Load older posts, or clear the filters.",
 		"optionsTraders.postsLeft":
 			"These posts left the list with a newer read. Reload the page to see the current list.",
 		"optionsTraders.showOneMorePost": "Show 1 more post",
@@ -660,7 +667,7 @@ const messages = {
 		"optionsTraders.lastAttempt": "上次尝试：{time}。",
 		"optionsTraders.notRecorded": "未记录",
 		"optionsTraders.metricsUnread": "还没有读取浏览、点赞和转发数。",
-		"optionsTraders.windowOnX": "X 上最近 21 天",
+		"optionsTraders.windowOnX": "X 上最新 24 小时",
 		"optionsTraders.windowSummary":
 			"{traders} 位交易者的 {posts} 条帖子 · {range}",
 		"optionsTraders.findTrader": "查找交易者",
@@ -723,6 +730,12 @@ const messages = {
 		"optionsTraders.loadingPosts": "正在载入帖子…",
 		"optionsTraders.postsFailed": "帖子未能载入。",
 		"optionsTraders.tryAgain": "重试",
+		"optionsTraders.showOlderPosts": "查看更早的帖子",
+		"optionsTraders.loadingOlderPosts": "正在加载更早的帖子…",
+		"optionsTraders.olderPostsFailed": "更早的帖子没有加载出来。",
+		"optionsTraders.noOlderPosts": "这是最近 {days} 天的全部帖子。",
+		"optionsTraders.noLatestPostsDescription":
+			"最新的帖子里没有符合条件的。可以加载更早的帖子，或者清除筛选。",
 		"optionsTraders.postsLeft":
 			"较新的一次读取后，这些帖子已不在列表中。刷新页面即可查看当前列表。",
 		"optionsTraders.showOneMorePost": "再显示 1 条帖子",

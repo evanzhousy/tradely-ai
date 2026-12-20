@@ -5,7 +5,6 @@ import { EnglishOnlyNote } from "@/components/english-only-note";
 import { PageIntro } from "@/components/page-intro";
 import { useI18n } from "@/i18n/provider";
 import {
-	byHandle,
 	DEFAULT_FEED_FILTERS,
 	type FeedPost,
 	selectFeed,
@@ -26,7 +25,7 @@ import { FeedFilterBar, useFeed, XFeed } from "./x-feed";
 
 const TITLE = "What options traders are saying";
 const DESCRIPTION =
-	"What options traders on X posted in the last 21 days, and who wrote it. Most viewed first: views measure attention, not accuracy. Ask about any ticker in Claude or ChatGPT with the Tradely connector.";
+	"What options traders on X posted in the latest 24 hours, newest first, and who wrote it. Scroll back through older posts, or ask about any ticker in Claude or ChatGPT with the Tradely connector.";
 /** Tickers the first screen's panel ranks. */
 const HERO_TICKERS = 6;
 
@@ -81,11 +80,9 @@ function TickerPanel({
 			subtitle={t("optionsTraders.windowSummary", {
 				posts: posts.length,
 				traders: authors,
-				range: formatRange(
-					page.digestWindow.from,
-					page.digestWindow.to,
-					locale,
-				),
+				range: page.latest
+					? formatRange(page.latest.from, page.latest.to, locale)
+					: formatRange(page.digestWindow.from, page.digestWindow.to, locale),
 			})}
 		>
 			<ol lang="en" className="mt-2 flex flex-col gap-2.5">
@@ -172,7 +169,6 @@ export function OptionsTradersPage({ data }: { data: XPageData }) {
 function TradersPage({ page, listed }: { page: XPage; listed: number }) {
 	const { t } = useUiText();
 	const feed = useFeed(page);
-	const traders = useMemo(() => byHandle(page.authors), [page.authors]);
 	// The panel follows the language filter only, so it doesn't change with every chip.
 	const inLanguage = useMemo(
 		() =>
@@ -187,7 +183,7 @@ function TradersPage({ page, listed }: { page: XPage; listed: number }) {
 	const method = [
 		{
 			title: "What's here",
-			body: "Public X posts from the last 21 days, most viewed first, at most three per trader. Replies, hidden rows and posts that don't match their X link are left out.",
+			body: "Public X posts, newest first: the latest 24 hours of collection, then older posts back to 90 days as you scroll. Replies, hidden rows and posts that don't match their X link are left out.",
 		},
 		{
 			title: "What the labels mean",
@@ -235,7 +231,7 @@ function TradersPage({ page, listed }: { page: XPage; listed: number }) {
 				className="flex scroll-mt-24 flex-col gap-5"
 			>
 				<FeedFilterBar feed={feed} />
-				<XFeed feed={feed} traders={traders} />
+				<XFeed feed={feed} />
 			</section>
 
 			<WordsPanel posts={feed.selected} />
