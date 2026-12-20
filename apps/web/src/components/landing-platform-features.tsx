@@ -66,9 +66,9 @@ export function LandingPlatformFeatures() {
 				>
 					<ol className="platform-learning-steps">
 						{[
-							l("Not started", "尚未开始"),
-							l("In progress", "学习中"),
-							l("Studied", "已学习"),
+							l("Watch the film", "观看动画"),
+							l("Try the practice", "动手练习"),
+							l("Go again any time", "随时再来"),
 						].map((step, i) => (
 							<li key={step}>
 								<span>0{i + 1}</span>

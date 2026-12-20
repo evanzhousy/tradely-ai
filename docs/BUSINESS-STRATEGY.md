@@ -1,5 +1,7 @@
 # Tradely business strategy
 
+> **December 20, 2026: superseded.** Tradely's main product is now the options-trader posts and trader list, on the site and through the MCP. Options education stays free and stateless (no saved progress, attempts or AI coaching). The rest of this document is the September strategy, kept for reference.
+
 Written 11 September 2026 from the live product, billing contract, course review, SEO notes, EASY Residency Season 5 brief, and public Reddit/X learning complaints. This is a working strategy, not a forecast. No customer, revenue, or win-rate claims are invented.
 
 ## Thesis

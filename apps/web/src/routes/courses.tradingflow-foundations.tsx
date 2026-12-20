@@ -4,12 +4,10 @@ import { InteractiveHoverLink } from "@tradely/ui/components/interactive-hover-b
 import { AppLink } from "@/components/app-link";
 import { BrandOwl } from "@/components/brand-owl";
 import { CourseCatalog } from "@/components/course-catalog";
-import { CourseProgress } from "@/components/course-progress";
 import { PageIntro } from "@/components/page-intro";
 import { PlacementCheck } from "@/components/placement-check";
 import { TradingFlowLabs } from "@/components/tradingflow-lab";
 import { courseModules } from "@/content/syllabus";
-import { useCourseProgress } from "@/features/learning/course-progress";
 import { getLocalizedCourse } from "@/i18n/course";
 import { useI18n } from "@/i18n/provider";
 import { pageHead } from "@/seo/pages";
@@ -20,19 +18,10 @@ export const Route = createFileRoute("/courses/tradingflow-foundations")({
 });
 
 function CoursePage() {
-	const progress = useCourseProgress();
 	const { locale, t } = useI18n();
 	const course = getLocalizedCourse(locale);
 	const freeLessons = course.lessons;
-	const studiedIds = new Set(
-		progress.records
-			.filter((record) => record.completedAt)
-			.map((record) => record.lessonId),
-	);
-	const nextUnstudied = course.lessons.find(
-		(lesson) => !studiedIds.has(lesson.id),
-	);
-	const startLesson = nextUnstudied ?? course.lessons[0];
+	const startLesson = course.lessons[0];
 	// Lesson numbers per path, derived from the ordered catalog so copy never goes stale.
 	const pathRange = (path: "start" | "core") => {
 		const numbers = course.lessons.flatMap((lesson, index) =>
@@ -45,11 +34,6 @@ function CoursePage() {
 	};
 	const startRange = pathRange("start");
 	const coreRange = pathRange("core");
-	const continuing =
-		!progress.unavailable &&
-		progress.signedIn &&
-		studiedIds.size > 0 &&
-		Boolean(nextUnstudied);
 	return (
 		<main className="page-shell">
 			<PageIntro
@@ -60,28 +44,12 @@ function CoursePage() {
 					<div className="course-progress-card">
 						<div className="mb-5 flex items-center justify-between gap-3 font-medium text-sm">
 							<BrandOwl pose="welcome" size={80} />
-							{t("course.yourProgress")}
+							{locale === "zh" ? "免费课程" : "Free course"}
 						</div>
-						<CourseProgress
-							learning={progress.learning}
-							pending={progress.pending}
-							onRetry={progress.retry}
-							unavailable={progress.unavailable}
-							completed={progress.completed}
-							total={progress.total}
-							percentage={progress.percentage}
-						/>
-						{progress.pending || progress.unavailable ? null : (
-							<p className="text-muted-foreground text-xs leading-6">
-								{progress.signedIn
-									? t("progress.accountCurrent")
-									: t("progress.signInToRecord")}
-							</p>
-						)}
-						<p className="text-muted-foreground text-xs leading-5">
+						<p className="text-muted-foreground text-sm leading-6">
 							{locale === "zh"
-								? "旧课完成记录已保留。新增课程会扩大总课数，不代表旧记录丢失。"
-								: "Earlier completions are retained. Added lessons expand the total; they do not erase completed work."}
+								? "全部课程免费开放，无需注册。练习随做随查，不保存记录。"
+								: "Every lesson is free with no sign-up. Practice is checked as you go and nothing is saved."}
 						</p>
 					</div>
 				}
@@ -97,17 +65,8 @@ function CoursePage() {
 								/>
 							}
 						>
-							{continuing
-								? locale === "zh"
-									? "继续学习"
-									: "Continue learning"
-								: t("home.startFree")}
+							{t("home.startFree")}
 						</InteractiveHoverLink>
-					) : null}
-					{continuing ? (
-						<span className="text-muted-foreground text-sm">
-							{startLesson?.title}
-						</span>
 					) : null}
 					<Badge variant="secondary">
 						{t("course.freeLessons", { count: freeLessons.length })}
@@ -138,14 +97,9 @@ function CoursePage() {
 			</div>
 			<PlacementCheck />
 			<CourseCatalog
-				progressStatus={progress.status}
-				learning={progress.learning}
 				groupByModule
 				caption={t("course.curriculumDescription")}
 				lessons={course.lessons}
-				completedIds={progress.records
-					.filter((record) => record.completedAt)
-					.map((record) => record.lessonId)}
 			/>
 			<TradingFlowLabs />
 		</main>

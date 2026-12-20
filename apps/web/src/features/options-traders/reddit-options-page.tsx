@@ -255,7 +255,7 @@ export function RedditOptionsPage({
 				className="options-traders-intro"
 			>
 				<div className="flex flex-wrap gap-2 sm:gap-3">
-					<AppLink to="/options-traders" className={buttonVariants()}>
+					<AppLink to="/" className={buttonVariants()}>
 						See traders on X
 					</AppLink>
 					<OpenOptionTrades

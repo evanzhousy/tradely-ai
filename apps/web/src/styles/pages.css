@@ -859,15 +859,6 @@
 .learning-save-status[data-saving="true"]::before {
 	background: var(--primary);
 }
-.coaching-feedback > section {
-	padding: 16px;
-	border: 1px solid var(--border);
-	border-radius: 12px;
-}
-.coaching-feedback li + li {
-	padding-top: 12px;
-	border-top: 1px solid var(--border);
-}
 .consent-surface {
 	max-height: calc(100svh - 24px);
 	overflow-y: auto;
@@ -895,9 +886,6 @@
 	.lesson-sections-label {
 		flex-basis: 100%;
 		padding-top: 4px;
-	}
-	.coaching-feedback > section {
-		padding: 12px;
 	}
 }
 

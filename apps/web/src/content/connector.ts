@@ -30,14 +30,14 @@ const pages: Record<Locale, ConnectorPage> = {
 		eyebrow: "AI assistants",
 		title: "Tradely in Claude and ChatGPT",
 		intro:
-			"Tradely's connector lets Claude, ChatGPT and other assistants that support MCP play Tradely's free options lessons in the conversation: a short animated film with worked numbers, then a practice task. It is read-only and needs no account.",
+			"Tradely's connector lets Claude, ChatGPT and other assistants that support MCP answer what options traders on X and Reddit are saying, by ticker and by trader, with links to the original posts. It can also play Tradely's free options lessons in the conversation. It is read-only and needs no account.",
 		addressLabel: "Connector address",
 		sections: [
 			{
 				heading: "Add it to Claude",
 				paragraphs: [
 					"Tradely is in Claude's connector directory. Open its listing and choose Connect. There is nothing to sign in to.",
-					"In a chat, open the + menu in the message box and check that Tradely is on under Connectors. Then ask about an options concept.",
+					"In a chat, open the + menu in the message box and check that Tradely is on under Connectors. Then ask what traders are saying about a ticker, or about an options concept.",
 				],
 				link: {
 					href: CLAUDE_DIRECTORY_URL,
@@ -75,6 +75,10 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "Tools",
 				bullets: [
+					"get_trader_posts (read-only): recent options-trader posts from X and Reddit, filtered by ticker, topic, bias, platform or trader, each with a short excerpt and a link to the original.",
+					"get_ticker_sentiment (read-only): how many traders mention a ticker, their bullish and bearish counts, its mindshare and the most-engaged posts.",
+					"list_traders (read-only): the options traders Tradely tracks, by posts, views or latest, with the tickers they post about most.",
+					"get_trader (read-only): one trader's summary and recent posts.",
 					"list_lessons (read-only): every lesson in the course, in order, with its summary and link, in English or Chinese.",
 					"show_lesson (read-only): plays one of the five lessons above in the conversation. Assistants that can't show it get the lesson's title, summary and link.",
 				],
@@ -82,6 +86,9 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "Things to ask",
 				bullets: [
+					"What are options traders saying about NVDA today?",
+					"Which options traders are bearish on SPY this week?",
+					"Who are the most active options-flow traders on X?",
 					"Explain calls vs puts with the Tradely lesson.",
 					"Show me how premium, payoff and profit work.",
 					"What is delta? Show me the lesson.",
@@ -92,7 +99,7 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "Privacy and limits",
 				paragraphs: [
-					"The connector receives only the lesson or list asked for and, if the assistant gives one, a language. It receives no account, name or conversation, and the lesson records no analytics. Lessons are educational, not investment advice.",
+					"The connector receives only what the assistant asks for: a lesson, a ticker, a trader handle or filters, and a language if given. It receives no account, name or conversation, and records no analytics. Posts are traders' public opinions and lessons are educational; neither is investment advice.",
 				],
 				link: { href: "/privacy", label: "Read the privacy policy" },
 			},
@@ -108,14 +115,14 @@ const pages: Record<Locale, ConnectorPage> = {
 		eyebrow: "AI 助手",
 		title: "在 Claude 和 ChatGPT 中使用 Tradely",
 		intro:
-			"通过 Tradely 连接器，Claude、ChatGPT 以及其他支持 MCP 的助手可以在对话中播放 Tradely 的免费期权课程：先看一段带有实际数字推演的短动画，再做一道练习。连接器只读，无需账户。",
+			"通过 Tradely 连接器，Claude、ChatGPT 以及其他支持 MCP 的助手可以按股票代码或交易者，回答 X 和 Reddit 上的期权交易者在说什么，并附原帖链接；也可以在对话中播放 Tradely 的免费期权课程。连接器只读，无需账户。",
 		addressLabel: "连接器地址",
 		sections: [
 			{
 				heading: "添加到 Claude",
 				paragraphs: [
 					"Tradely 已收录在 Claude 的连接器目录中。打开它的目录页并点击“Connect”（连接），无需登录。",
-					"在对话中，打开输入框的“+”菜单，在“Connectors”（连接器）下确认 Tradely 已开启，然后提问期权概念即可。",
+					"在对话中，打开输入框的“+”菜单，在“Connectors”（连接器）下确认 Tradely 已开启，然后问问交易者对某只股票怎么看，或提问期权概念。",
 				],
 				link: {
 					href: CLAUDE_DIRECTORY_URL,
@@ -153,6 +160,10 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "工具",
 				bullets: [
+					"get_trader_posts（只读）：X 和 Reddit 上期权交易者的近期帖子，可按代码、主题、观点、平台或交易者筛选，附简短摘录和原帖链接。",
+					"get_ticker_sentiment（只读）：提及某代码的交易者数量、看多与看空数量、关注度份额及互动最多的帖子。",
+					"list_traders（只读）：Tradely 跟踪的期权交易者，可按帖子数、浏览量或最新排序，并列出他们最常提到的代码。",
+					"get_trader（只读）：单个交易者的概况和近期帖子。",
 					"list_lessons（只读）：按顺序列出全部课程及其简介和链接，可选英文或中文。",
 					"show_lesson（只读）：在对话中播放上面五节课之一；无法显示的助手会收到课程标题、简介和链接。",
 				],
@@ -160,6 +171,9 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "可以这样问",
 				bullets: [
+					"期权交易者今天怎么看 NVDA？",
+					"这周哪些期权交易者看空 SPY？",
+					"X 上最活跃的期权流交易者有哪些？",
 					"用 Tradely 的课程讲讲看涨期权和看跌期权的区别。",
 					"给我看看权利金、到期价值和盈亏是怎么回事。",
 					"Delta 是什么？给我看这节课。",
@@ -170,7 +184,7 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "隐私与限制",
 				paragraphs: [
-					"连接器只收到请求的课程或列表，以及助手提供的语言（如有）；不会收到账户、姓名或对话内容，课程也不记录分析数据。课程仅供学习，不构成投资建议。",
+					"连接器只收到助手请求的内容：课程、股票代码、交易者账号或筛选条件，以及语言（如有）；不会收到账户、姓名或对话内容，也不记录分析数据。帖子是交易者的公开观点，课程仅供学习，均不构成投资建议。",
 				],
 				link: { href: "/privacy", label: "阅读隐私政策" },
 			},

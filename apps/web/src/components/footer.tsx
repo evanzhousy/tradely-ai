@@ -37,7 +37,7 @@ function FooterGroup({
 export function Footer() {
 	const { t, locale } = useI18n();
 	const isHome = useRouterState({
-		select: (state) => state.location.pathname === "/",
+		select: (state) => state.location.pathname === "/learn",
 	});
 	const { isConfigured, openPreferences } = useAnalytics();
 	const year = new Date().getFullYear();
@@ -77,8 +77,8 @@ export function Footer() {
 						</AppLink>
 					</li>
 					<li>
-						<AppLink to="/options-traders" className={footerLink}>
-							{t("nav.optionsTraders")}
+						<AppLink to="/" className={footerLink}>
+							{t("nav.posts")}
 							{inEnglish}
 						</AppLink>
 					</li>

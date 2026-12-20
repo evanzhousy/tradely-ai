@@ -31,9 +31,15 @@ import {
 	tradersFor,
 } from "./options-traders.server";
 import { createRedditReader, redditSnapshot } from "./reddit-options.server";
+import {
+	neonStore,
+	notionStore,
+	type PostsStore,
+} from "./tradely-posts.server";
 
 /**
- * The one store the options-traders pages read: Tradely Posts, read straight from Notion, kept as
+ * The one store the options-traders pages read: Tradely Posts, read from Neon (or, as a fallback,
+ * the Notion database it started in), kept as
  * the last good snapshot in this instance's memory and in Vercel's Runtime Cache, which outlives
  * cold starts and deploys. Nothing is committed to the repository and no job copies it.
  *
@@ -44,6 +50,20 @@ import { createRedditReader, redditSnapshot } from "./reddit-options.server";
  * every check or changes only the status, so a page shows the last good data with an honest note,
  * or, before any read has passed, an honest "unavailable".
  */
+
+/**
+ * Where Tradely Posts are read: `TRADELY_POSTS_STORE` when set, otherwise Neon wherever there is a
+ * database, otherwise Notion wherever there is its token. Null when neither is configured.
+ */
+function postsStore(): PostsStore | null {
+	const choice =
+		env.TRADELY_POSTS_STORE ??
+		(env.DATABASE_URL ? "neon" : env.NOTION_API_TOKEN ? "notion" : null);
+	if (choice === "neon" && env.DATABASE_URL) return neonStore();
+	if (choice === "notion" && env.NOTION_API_TOKEN)
+		return notionStore(env.NOTION_API_TOKEN);
+	return null;
+}
 
 const FRESH_MS = 15 * 60_000;
 /** A cold read takes 10–15 s; past this, that one visitor gets the empty state. */
@@ -355,14 +375,14 @@ export function forgetMissingAvatar(source: string): void {
 const xAvatarPath = (handle: string) =>
 	`/api/options-traders/avatar/x/${handle}`;
 
-async function readNotion(
-	token: string,
+async function readPosts(
+	store: PostsStore,
 	previous: StoreData | null,
 	attemptedAt: string,
 ): Promise<StoreData> {
 	const signal = AbortSignal.timeout(READ_TIMEOUT_MS);
 	const started = Date.now();
-	const x = await createXReader(token)(signal);
+	const x = await createXReader(store)(signal);
 	const xMs = Date.now() - started;
 	const snapshot = buildLiveSnapshot(x, attemptedAt);
 	if (
@@ -374,7 +394,7 @@ async function readNotion(
 	// Notion is read one request at a time, so the two reads together stay under its rate; the X
 	// lookups go to X, so they run while Notion answers the Reddit read.
 	const [reddit, { embeds, checkedAt, gone }] = await Promise.all([
-		createRedditReader(token)(signal),
+		createRedditReader(store)(signal),
 		checkEmbeds(snapshot.posts, previous, attemptedAt),
 	]);
 	if (reddit.posts.length === 0 && (previous?.reddit.posts.length ?? 0) > 0) {
@@ -423,11 +443,11 @@ async function readNotion(
 	};
 }
 
-async function read(token: string) {
+async function read(store: PostsStore) {
 	const attemptedAt = new Date().toISOString();
 	const previous = memory.data;
 	try {
-		const data = await readNotion(token, previous, attemptedAt);
+		const data = await readPosts(store, previous, attemptedAt);
 		memory = newer({ version: 1, data, attempt: null }, memory);
 	} catch (error) {
 		const unavailable = error instanceof SourceUnavailable ? error : undefined;
@@ -460,7 +480,7 @@ async function read(token: string) {
  * One read at a time on this instance, and none while another instance holds the reading mark. An
  * instance removes only a mark it set itself, so one that found another's mark leaves it in place.
  */
-function startRead(token: string, force: boolean): Promise<void> {
+function startRead(store: PostsStore, force: boolean): Promise<void> {
 	if (reading) return reading;
 	reading = (async () => {
 		const mark = crypto.randomUUID();
@@ -471,7 +491,7 @@ function startRead(token: string, force: boolean): Promise<void> {
 				.set(READING_KEY, mark, { ttl: READING_TTL_SECONDS })
 				.catch(() => undefined);
 			marked = true;
-			await read(token);
+			await read(store);
 		} finally {
 			if (marked && (await cache.get(READING_KEY).catch(() => null)) === mark) {
 				await cache.delete(READING_KEY).catch(() => undefined);
@@ -483,7 +503,7 @@ function startRead(token: string, force: boolean): Promise<void> {
 }
 
 export type StoreState =
-	/** No token here, so nothing can be read: local work without Notion. */
+	/** No store configured here, so nothing can be read: local work without a database. */
 	| { kind: "unconfigured" }
 	/** No read has passed yet, or the last good data expired. */
 	| { kind: "unavailable"; attempt: Attempt | null }
@@ -520,9 +540,9 @@ export async function loadStore({
 }: {
 	wait: boolean;
 }): Promise<StoreState> {
-	const token = env.NOTION_API_TOKEN;
+	const store = postsStore();
 	let record = await current();
-	if (!token) {
+	if (!store) {
 		return record.data
 			? { kind: "ready", data: record.data, attempt: record.attempt }
 			: { kind: "unconfigured" };
@@ -531,7 +551,7 @@ export async function loadStore({
 	const retryLater = Date.now() < time(record.attempt?.retryAt);
 	if (wait && age >= FRESH_MS && !retryLater) {
 		const blocking = !record.data;
-		const pending = startRead(token, blocking);
+		const pending = startRead(store, blocking);
 		if (blocking) {
 			const finished = await Promise.race([
 				pending.then(() => true),

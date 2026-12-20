@@ -19,7 +19,6 @@ import {
 	FieldLegend,
 	FieldSet,
 } from "@tradely/ui/components/field";
-import { Link as HeroLink } from "@tradely/ui/components/link";
 import { RadioGroup, RadioGroupItem } from "@tradely/ui/components/radio-group";
 import { Separator } from "@tradely/ui/components/separator";
 import { StepIndicator } from "@tradely/ui/components/step-indicator";
@@ -38,9 +37,7 @@ import {
 	ScanSearchIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { getLessonById } from "@/content/course";
 import { learningRollout } from "@/content/learning-rollout";
-import { isCoachingLesson } from "@/domain/coaching/policy";
 import type {
 	LearningAction,
 	LearningCopy,
@@ -51,11 +48,6 @@ import type {
 } from "@/domain/learning/types";
 import { responseComplete } from "@/domain/learning/types";
 import type { Locale } from "@/i18n/messages";
-import {
-	type CoachingEvent,
-	CoachingPanel,
-	type CoachingTransport,
-} from "./coaching-panel";
 import {
 	ContractExplorer,
 	type ContractRenderer,
@@ -194,18 +186,9 @@ const conceptLabs = {
 	"execution-conditions": ExecutionConditionsWalkthrough,
 };
 
-import {
-	GuestSaveControl,
-	type GuestSaveControlProps,
-} from "./guest-save-control";
-
 export type LearningScreenProps = {
-	guestSave?: GuestSaveControlProps;
-	coachingTransport?: CoachingTransport;
-	onCoachingEvent?: (event: CoachingEvent) => void;
 	lessonId?: string;
 	initialRenderer?: ContractRenderer;
-	persistence?: "account" | "preview";
 	/** "check" follows a visual walkthrough, so it skips repeating the concept lab. */
 	mode?: "practice" | "check";
 	onRendererChange?: RendererChange;
@@ -305,12 +288,8 @@ function QuoteComparison({
 }
 
 function LearningScreenContent({
-	guestSave,
-	coachingTransport,
-	onCoachingEvent,
 	lessonId,
 	initialRenderer,
-	persistence = "account",
 	mode = "practice",
 	onRendererChange,
 	locale,
@@ -338,7 +317,6 @@ function LearningScreenContent({
 			? conceptLabs[view.step.conceptLab]
 			: null;
 	const [drafts, setDrafts] = useState<Record<string, boolean>>({});
-	const [coachingDraft, setCoachingDraft] = useState(false);
 	const onDraftChange = useCallback(
 		(id: string, dirty: boolean) =>
 			setDrafts((previous) =>
@@ -356,18 +334,6 @@ function LearningScreenContent({
 			(evidence) => !evidence.required || evidence.detail,
 		);
 	const locked = busy || error !== null;
-	const showResultSave = view?.phase === "complete" && guestSave?.prominent;
-	const guestSaveControl =
-		guestSave && view ? (
-			<GuestSaveControl
-				control={guestSave}
-				locale={locale}
-				complete={view.phase === "complete"}
-				research={getLessonById(view.lessonId)?.moduleId === "production"}
-				disabled={locked}
-				dirty={Object.values(drafts).some(Boolean) || coachingDraft}
-			/>
-		) : null;
 	const focusKey = view
 		? `${view.attemptId}:${view.stepIndex}:${view.phase}`
 		: "";
@@ -393,7 +359,7 @@ function LearningScreenContent({
 			id="interactive-practice"
 			className="learning-workspace"
 			data-started={Boolean(view || error)}
-			data-learning-persistence={persistence}
+			data-learning-persistence="none"
 			aria-labelledby={`${id}-title`}
 		>
 			<CardHeader>
@@ -472,7 +438,6 @@ function LearningScreenContent({
 										? text(view.result.status)
 										: text("debrief")}
 							</h3>
-							{showResultSave ? guestSaveControl : null}
 							<p className="whitespace-pre-line text-muted-foreground text-sm leading-relaxed">
 								{checkIntro ? (
 									text("checkReady")
@@ -721,18 +686,6 @@ function LearningScreenContent({
 								))}
 							</section>
 						)}
-						{coachingTransport && isCoachingLesson(view.lessonId) ? (
-							<CoachingPanel
-								key={view.attemptId}
-								view={view}
-								locale={locale}
-								transport={coachingTransport}
-								onDraftChange={setCoachingDraft}
-								onEvent={onCoachingEvent}
-								blocked={locked || !ready}
-								onHint={() => onAction({ type: "hint" })}
-							/>
-						) : null}
 						{view.step.hint ? (
 							<Alert>
 								<CircleHelpIcon />
@@ -781,24 +734,10 @@ function LearningScreenContent({
 									{view.result.repeated ? <p>{text("repeated")}</p> : null}
 									<p>{text("completeNote")}</p>
 									<p>
-										{persistence === "preview"
-											? locale === "zh"
-												? "这是访客结果，尚未保存到账户。保存到免费账户后才能同步练习与学习标记。"
-												: "This is a guest result, not saved to an account. Save it to a free account to sync your practice and study marks."
-											: locale === "zh"
-												? "练习结果已保存到账户；学习标记不会自动改变。"
-												: "Your practice result is saved to your account. Your study mark does not change automatically."}
+										{locale === "zh"
+											? "结果不会保存。随时可以重新练习。"
+											: "Results aren't saved. You can practise again any time."}
 									</p>
-									{persistence === "account" && !view.archived ? (
-										<HeroLink
-											href="#study-mark"
-											className="underline underline-offset-4"
-										>
-											{locale === "zh"
-												? "查看或记录学习标记"
-												: "View or record your study mark"}
-										</HeroLink>
-									) : null}
 								</AlertDescription>
 							</Alert>
 						) : null}
@@ -806,7 +745,6 @@ function LearningScreenContent({
 				) : null}
 			</CardContent>
 			<CardFooter className="learning-actions flex-col items-stretch gap-3">
-				{!showResultSave ? guestSaveControl : null}
 				<div className="flex flex-wrap items-center gap-3">
 					{!view ? (
 						<Button onClick={() => onOpen()} disabled={locked}>
@@ -816,7 +754,7 @@ function LearningScreenContent({
 					) : answering ? (
 						<>
 							<Button
-								disabled={locked || !ready || coachingDraft}
+								disabled={locked || !ready}
 								onClick={() =>
 									onAction({
 										type:
@@ -832,12 +770,7 @@ function LearningScreenContent({
 											: "Continue to practice"
 									: view.step.kind === "prediction"
 										? text("commit")
-										: view.step.kind === "guided" &&
-												isCoachingLesson(view.lessonId)
-											? locale === "zh"
-												? "提交引导答案"
-												: "Submit guided answers"
-											: text("submit")}
+										: text("submit")}
 								<ArrowRightIcon data-icon="inline-end" />
 							</Button>
 							{!view.step.hint && view.step.questions.length > 0 ? (
@@ -892,7 +825,7 @@ function LearningScreenContent({
 							? text("saving")
 							: error
 								? ""
-								: text(persistence === "preview" ? "previewOnly" : "saved")
+								: text("previewOnly")
 						: busy
 							? text("loading")
 							: ""}

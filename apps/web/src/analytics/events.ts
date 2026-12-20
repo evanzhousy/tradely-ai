@@ -3,27 +3,8 @@ import type {
 	TradingFlowLab,
 	TradingFlowLabId,
 } from "@/content/tradingflow-labs";
-import type { CoachingFailure } from "@/domain/coaching/types";
-import type { LearningFailure } from "@/domain/learning/types";
 import type { Locale } from "@/i18n/messages";
 import { redactAnalyticsPersonProperties } from "./redaction";
-
-type CoachingEventProperties = {
-	lesson_id: string;
-	scenario_id: string;
-	scenario_version: number;
-	locale: Locale;
-	round?: "initial" | "revision";
-	reason?: CoachingFailure;
-};
-const coachingPropertyKeys = [
-	"lesson_id",
-	"scenario_id",
-	"scenario_version",
-	"locale",
-	"round",
-	"reason",
-] as const;
 
 export type AnalyticsEnvironment = "production" | "preview" | "local";
 
@@ -69,6 +50,7 @@ export type AnalyticsRouteName =
 	| "options_traders_reddit"
 	| "options_traders_list"
 	| "home"
+	| "learn"
 	| "course"
 	| "lesson"
 	| "pricing"
@@ -109,26 +91,6 @@ export type AnalyticsEventMap = {
 	};
 	tradingflow_lab_viewed: LabEventProperties;
 	tradingflow_lab_sample_viewed: LabEventProperties;
-	guest_signup_prompt_shown: { lesson_id: string };
-	guest_signup_prompt_dismissed: { lesson_id: string };
-	guest_work_save_requested: {
-		lesson_id: string;
-		intent: "result" | "place" | "research";
-	};
-	guest_work_import_succeeded: {
-		lesson_id: string;
-		intent: "result" | "place" | "research";
-		completed: boolean;
-	};
-	guest_work_import_failed: {
-		lesson_id: string;
-		reason: import("@/domain/guest-learning").GuestImportFailure;
-	};
-	lesson_coach_started: CoachingEventProperties;
-	lesson_coach_feedback_viewed: CoachingEventProperties;
-	lesson_coach_revision_saved: CoachingEventProperties;
-	lesson_coach_cycle_completed: CoachingEventProperties;
-	lesson_coach_failed: CoachingEventProperties;
 	guide_demo_started: { guide_id: string; demo_id: string; locale: Locale };
 	guide_demo_completed: { guide_id: string; demo_id: string; locale: Locale };
 	guide_next_step_clicked: {
@@ -147,33 +109,6 @@ export type AnalyticsEventMap = {
 		scenario_version: number;
 		result: "practiced" | "demonstrated";
 	};
-	lesson_renderer_changed: {
-		lesson_id: string;
-		scenario_id: string;
-		scenario_version: number;
-		renderer: "2d" | "3d";
-		reason: "selected" | "unavailable";
-	};
-	lesson_exercise_started: {
-		lesson_id: string;
-		scenario_id: string;
-		scenario_version: number;
-	};
-	lesson_exercise_submitted: {
-		lesson_id: string;
-		scenario_id: string;
-		scenario_version: number;
-		criteria_met: number;
-		criteria_total: number;
-		result: "practiced" | "demonstrated";
-	};
-	lesson_hint_opened: {
-		lesson_id: string;
-		scenario_id: string;
-		scenario_version: number;
-		stage: "prediction" | "guided" | "independent";
-	};
-	lesson_exercise_save_failed: { lesson_id: string; reason: LearningFailure };
 	page_viewed: {
 		route_name: AnalyticsRouteName;
 		path: string;
@@ -292,10 +227,6 @@ export type AnalyticsEventMap = {
 		lesson_id: string;
 		lesson_order: number;
 	};
-	lesson_progress_save_failed: {
-		lesson_id: string;
-		reason: "signed_out" | "access_denied" | "unavailable";
-	};
 	billing_action_started: {
 		action: BillingAction;
 	};
@@ -328,26 +259,11 @@ export const ANALYTICS_EVENT_NAMES = {
 	learning_read_finished: true,
 	tradingflow_lab_viewed: true,
 	tradingflow_lab_sample_viewed: true,
-	guest_signup_prompt_shown: true,
-	guest_signup_prompt_dismissed: true,
-	guest_work_save_requested: true,
-	guest_work_import_succeeded: true,
-	guest_work_import_failed: true,
-	lesson_coach_started: true,
-	lesson_coach_feedback_viewed: true,
-	lesson_coach_revision_saved: true,
-	lesson_coach_cycle_completed: true,
-	lesson_coach_failed: true,
 	guide_demo_started: true,
 	guide_demo_completed: true,
 	guide_next_step_clicked: true,
 	preview_exercise_started: true,
 	preview_exercise_submitted: true,
-	lesson_renderer_changed: true,
-	lesson_exercise_started: true,
-	lesson_exercise_submitted: true,
-	lesson_hint_opened: true,
-	lesson_exercise_save_failed: true,
 	page_viewed: true,
 	locale_changed: true,
 	auth_sign_in_opened: true,
@@ -372,7 +288,6 @@ export const ANALYTICS_EVENT_NAMES = {
 	lesson_video_started: true,
 	lesson_video_completed: true,
 	lesson_completed: true,
-	lesson_progress_save_failed: true,
 	billing_action_started: true,
 	billing_action_redirected: true,
 	billing_action_failed: true,
@@ -392,16 +307,6 @@ export const ANALYTICS_EVENT_PROPERTY_KEYS = {
 	],
 	tradingflow_lab_viewed: labPropertyKeys,
 	tradingflow_lab_sample_viewed: labPropertyKeys,
-	guest_signup_prompt_shown: ["lesson_id"],
-	guest_signup_prompt_dismissed: ["lesson_id"],
-	guest_work_save_requested: ["lesson_id", "intent"],
-	guest_work_import_succeeded: ["lesson_id", "intent", "completed"],
-	guest_work_import_failed: ["lesson_id", "reason"],
-	lesson_coach_started: coachingPropertyKeys,
-	lesson_coach_feedback_viewed: coachingPropertyKeys,
-	lesson_coach_revision_saved: coachingPropertyKeys,
-	lesson_coach_cycle_completed: coachingPropertyKeys,
-	lesson_coach_failed: coachingPropertyKeys,
 	guide_demo_started: ["guide_id", "demo_id", "locale"],
 	guide_demo_completed: ["guide_id", "demo_id", "locale"],
 	guide_next_step_clicked: ["guide_id", "destination_kind", "lesson_id"],
@@ -412,24 +317,6 @@ export const ANALYTICS_EVENT_PROPERTY_KEYS = {
 		"scenario_version",
 		"result",
 	],
-	lesson_renderer_changed: [
-		"lesson_id",
-		"scenario_id",
-		"scenario_version",
-		"renderer",
-		"reason",
-	],
-	lesson_exercise_started: ["lesson_id", "scenario_id", "scenario_version"],
-	lesson_exercise_submitted: [
-		"lesson_id",
-		"scenario_id",
-		"scenario_version",
-		"criteria_met",
-		"criteria_total",
-		"result",
-	],
-	lesson_hint_opened: ["lesson_id", "scenario_id", "scenario_version", "stage"],
-	lesson_exercise_save_failed: ["lesson_id", "reason"],
 	page_viewed: ["route_name", "path", "locale"],
 	locale_changed: ["from_locale", "to_locale"],
 	auth_sign_in_opened: ["surface"],
@@ -526,7 +413,6 @@ export const ANALYTICS_EVENT_PROPERTY_KEYS = {
 	lesson_video_started: ["lesson_id", "position_seconds"],
 	lesson_video_completed: ["lesson_id", "duration_seconds"],
 	lesson_completed: ["lesson_id", "lesson_order"],
-	lesson_progress_save_failed: ["lesson_id", "reason"],
 	billing_action_started: ["action"],
 	billing_action_redirected: ["action"],
 	billing_action_failed: ["action", "reason"],
@@ -594,6 +480,7 @@ export function analyticsRouteName(pathname: string): AnalyticsRouteName {
 	if (pathname === "/guides" || pathname === "/guides/") return "guides";
 	if (pathname.startsWith("/guides/")) return "guide";
 	if (pathname === "/") return "home";
+	if (pathname === "/learn" || pathname === "/learn/") return "learn";
 	if (pathname === "/options-traders") return "options_traders";
 	if (pathname === "/options-traders/reddit") return "options_traders_reddit";
 	if (pathname === "/options-traders/traders") return "options_traders_list";

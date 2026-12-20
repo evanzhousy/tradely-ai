@@ -1,0 +1,328 @@
+import "@tanstack/react-start/server-only";
+import type {
+	PostTopic,
+	SavedPost,
+	TraderProfile,
+} from "@/features/options-traders/model";
+import type { RedditPost } from "@/features/options-traders/reddit-model";
+import type { StoreData } from "./options-traders-store.server";
+
+/**
+ * Tradely's trader data for the MCP tools and the ticker pages: the same stored read the options-traders pages show, so
+ * a tool call never reads Notion itself. Posts go out as short excerpts with a link to the original,
+ * never as whole texts, and each answer says which window of posts it covers.
+ */
+
+export const SITE = "https://www.tradely.ai";
+export const POSTS_URL = `${SITE}/options-traders`;
+export const TRADERS_URL = `${SITE}/options-traders/traders`;
+export const REDDIT_URL = `${SITE}/options-traders/reddit`;
+export const NOT_ADVICE =
+	"Posts are traders' public opinions, collected by Tradely. They are not investment advice.";
+
+export type Source = "x" | "reddit";
+export type Bias = "bullish" | "bearish" | "neutral" | "mixed";
+export const BIASES: readonly Bias[] = [
+	"bullish",
+	"bearish",
+	"neutral",
+	"mixed",
+];
+export const TOPICS: readonly PostTopic[] = [
+	"fundamentals",
+	"technicals",
+	"options_flow",
+];
+
+/** One post, from either platform, as a tool returns it. */
+export type ToolPost = {
+	source: Source;
+	id: string;
+	url: string;
+	author: string;
+	authorUrl: string;
+	postedAt: string;
+	topic: PostTopic | null;
+	tickers: string[];
+	/** The trader's stated view; Reddit posts carry none. */
+	bias: Bias | null;
+	structure: string | null;
+	excerpt: string;
+	subreddit?: string;
+	views?: number | null;
+	likes?: number | null;
+	score?: number | null;
+	comments?: number | null;
+};
+
+const EXCERPT = 240;
+const TRAILING_LINKS = /(?:\s*https:\/\/t\.co\/\w+)+\s*$/u;
+
+export function excerpt(text: string, length = EXCERPT): string {
+	const clean = text.replace(TRAILING_LINKS, "").replace(/\s+/gu, " ").trim();
+	if (clean.length <= length) return clean;
+	const cut = clean.slice(0, length);
+	const space = cut.lastIndexOf(" ");
+	return `${(space > length * 0.6 ? cut.slice(0, space) : cut).trimEnd()}…`;
+}
+
+export const normalTicker = (value: string) =>
+	value.trim().replace(/^\$/u, "").toUpperCase();
+
+const realTickers = (tickers: readonly string[]) =>
+	[...new Set(tickers.map(normalTicker))].filter(
+		(ticker) => ticker && ticker !== "OTHER",
+	);
+
+export function biasOf(value: string | null | undefined): Bias | null {
+	const lower = value?.trim().toLowerCase();
+	return BIASES.find((bias) => bias === lower) ?? null;
+}
+
+function fromX(post: SavedPost): ToolPost {
+	return {
+		source: "x",
+		id: post.id,
+		url: post.url || `https://x.com/${post.handle}/status/${post.id}`,
+		author: post.handle,
+		authorUrl: `https://x.com/${post.handle}`,
+		postedAt: post.postedAt,
+		topic: post.topic,
+		tickers: realTickers(post.tickers),
+		bias: biasOf(post.bias),
+		structure: post.structure || null,
+		excerpt: excerpt(post.text),
+		views: post.views,
+		likes: post.likes,
+	};
+}
+
+function fromReddit(post: RedditPost): ToolPost {
+	return {
+		source: "reddit",
+		id: post.id,
+		url: post.url,
+		author: post.author,
+		authorUrl: `https://www.reddit.com/user/${post.author}`,
+		postedAt: post.postedAt,
+		topic: post.topic,
+		tickers: realTickers(post.tickers),
+		bias: null,
+		structure: post.structure || null,
+		excerpt: excerpt(post.title),
+		subreddit: post.subreddit,
+		score: post.score,
+		comments: post.comments,
+	};
+}
+
+/** Every post the stored read holds, newest first: X's most-viewed plus the listed traders' posts, and Reddit. */
+export function allPosts(data: StoreData): ToolPost[] {
+	const x = new Map<string, SavedPost>();
+	for (const post of [...data.x.posts, ...data.traderPosts])
+		x.set(post.id, post);
+	return [
+		...[...x.values()].map(fromX),
+		...data.reddit.posts.map(fromReddit),
+	].sort((a, b) => Date.parse(b.postedAt) - Date.parse(a.postedAt));
+}
+
+/** The window the answer covers, so an assistant never presents a few days as all of history. */
+export function coverage(data: StoreData) {
+	return {
+		from: data.x.digestWindow.from,
+		to: data.x.digestWindow.to,
+		readAt: data.readAt,
+	};
+}
+
+export type PostFilters = {
+	ticker?: string;
+	topic?: PostTopic;
+	bias?: Bias;
+	source?: Source;
+	trader?: string;
+	days?: number;
+};
+
+export function filterPosts(
+	posts: readonly ToolPost[],
+	filters: PostFilters,
+	now = Date.now(),
+): ToolPost[] {
+	const ticker = filters.ticker ? normalTicker(filters.ticker) : null;
+	const trader = filters.trader?.replace(/^[@/]|^u\//u, "").toLowerCase();
+	const since = filters.days ? now - filters.days * 86_400_000 : null;
+	return posts.filter(
+		(post) =>
+			(!ticker || post.tickers.includes(ticker)) &&
+			(!filters.topic || post.topic === filters.topic) &&
+			(!filters.bias || post.bias === filters.bias) &&
+			(!filters.source || post.source === filters.source) &&
+			(!trader || post.author.toLowerCase() === trader) &&
+			(since === null || Date.parse(post.postedAt) >= since),
+	);
+}
+
+/** Bullish, bearish, neutral and mixed counts, and the ticker's share of all ticker mentions (its mindshare). */
+export function tickerSentiment(posts: readonly ToolPost[], ticker: string) {
+	const symbol = normalTicker(ticker);
+	const mentioning = posts.filter((post) => post.tickers.includes(symbol));
+	const bias = Object.fromEntries(BIASES.map((value) => [value, 0])) as Record<
+		Bias,
+		number
+	>;
+	for (const post of mentioning) if (post.bias) bias[post.bias] += 1;
+	const mentions = posts.reduce((sum, post) => sum + post.tickers.length, 0);
+	const leaders = new Map<string, number>();
+	for (const post of posts)
+		for (const item of post.tickers)
+			leaders.set(item, (leaders.get(item) ?? 0) + 1);
+	const rank =
+		[...leaders]
+			.sort((a, b) => b[1] - a[1])
+			.findIndex(([item]) => item === symbol) + 1;
+	const directional = bias.bullish + bias.bearish;
+	return {
+		ticker: symbol,
+		posts: mentioning.length,
+		traders: new Set(mentioning.map((post) => `${post.source}:${post.author}`))
+			.size,
+		bias,
+		bullishShare: directional ? bias.bullish / directional : null,
+		mindshare: mentions ? mentioning.length / mentions : 0,
+		mindshareRank: rank || null,
+		top: [...mentioning]
+			.sort((a, b) => engagement(b) - engagement(a))
+			.slice(0, 5),
+	};
+}
+
+export function topTickers(posts: readonly ToolPost[], limit: number) {
+	const counts = new Map<string, number>();
+	for (const post of posts)
+		for (const item of post.tickers)
+			counts.set(item, (counts.get(item) ?? 0) + 1);
+	return [...counts]
+		.sort((a, b) => b[1] - a[1])
+		.slice(0, limit)
+		.map(([ticker, posts]) => ({ ticker, posts }));
+}
+
+const engagement = (post: ToolPost) =>
+	post.views ?? (post.likes ?? 0) * 50 + (post.score ?? 0) * 20;
+
+/** A trader as a tool lists them, summed up from their posts in the window. */
+export type ToolTrader = {
+	source: Source;
+	handle: string;
+	name: string;
+	url: string;
+	posts: number;
+	latestPostedAt: string;
+	topics: PostTopic[];
+	tickers: string[];
+	bias: Record<Bias, number>;
+	topViews: number | null;
+	followers: number | null;
+};
+
+export type TraderSort = "posts" | "views" | "latest";
+
+export function tradersFrom(
+	posts: readonly ToolPost[],
+	profiles: readonly TraderProfile[] = [],
+): ToolTrader[] {
+	const names = new Map(
+		profiles.map((profile) => [
+			`${profile.platform === "x.com" ? "x" : "reddit"}:${profile.handle.toLowerCase()}`,
+			profile,
+		]),
+	);
+	const byAuthor = new Map<string, ToolPost[]>();
+	for (const post of posts) {
+		const key = `${post.source}:${post.author.toLowerCase()}`;
+		byAuthor.set(key, [...(byAuthor.get(key) ?? []), post]);
+	}
+	return [...byAuthor].flatMap(([key, authored]) => {
+		const first = authored[0];
+		if (!first) return [];
+		const profile = names.get(key);
+		const bias = Object.fromEntries(
+			BIASES.map((value) => [value, 0]),
+		) as Record<Bias, number>;
+		for (const post of authored) if (post.bias) bias[post.bias] += 1;
+		const views = authored.flatMap((post) =>
+			typeof post.views === "number" ? [post.views] : [],
+		);
+		return [
+			{
+				source: first.source,
+				handle: profile?.handle ?? first.author,
+				name: profile?.name ?? first.author,
+				url: profile?.profileUrl ?? first.authorUrl,
+				posts: authored.length,
+				latestPostedAt: authored[0]?.postedAt ?? first.postedAt,
+				topics: TOPICS.filter((topic) =>
+					authored.some((post) => post.topic === topic),
+				),
+				tickers: topTickers(authored, 5).map(({ ticker }) => ticker),
+				bias,
+				topViews: views.length ? Math.max(...views) : null,
+				followers: profile?.followers ?? null,
+			},
+		];
+	});
+}
+
+export function sortTraders(traders: ToolTrader[], sort: TraderSort) {
+	const by = {
+		posts: (a: ToolTrader, b: ToolTrader) => b.posts - a.posts,
+		views: (a: ToolTrader, b: ToolTrader) =>
+			(b.topViews ?? -1) - (a.topViews ?? -1),
+		latest: (a: ToolTrader, b: ToolTrader) =>
+			Date.parse(b.latestPostedAt) - Date.parse(a.latestPostedAt),
+	}[sort];
+	return [...traders].sort((a, b) => by(a, b) || b.posts - a.posts);
+}
+
+const number = (value: number | null | undefined) =>
+	typeof value === "number" ? value.toLocaleString("en-US") : null;
+
+/** One line per post, for hosts that show only text. */
+export function postLine(post: ToolPost): string {
+	const where =
+		post.source === "x"
+			? `@${post.author} on X`
+			: `u/${post.author} in r/${post.subreddit}`;
+	const facts = [
+		post.postedAt.slice(0, 10),
+		post.topic?.replace("_", " "),
+		post.bias,
+		post.tickers.length ? post.tickers.map((t) => `$${t}`).join(" ") : null,
+		post.source === "x" && number(post.views)
+			? `${number(post.views)} views`
+			: null,
+		post.source === "reddit" && number(post.score)
+			? `${number(post.score)} upvotes`
+			: null,
+	].filter(Boolean);
+	return `- ${where} (${facts.join(", ")}): "${post.excerpt}" ${post.url}`;
+}
+
+export function traderLine(trader: ToolTrader): string {
+	const prefix = trader.source === "x" ? "@" : "u/";
+	const directional = trader.bias.bullish + trader.bias.bearish;
+	const facts = [
+		`${trader.posts} post${trader.posts === 1 ? "" : "s"}`,
+		trader.tickers.length
+			? `mostly ${trader.tickers.map((t) => `$${t}`).join(" ")}`
+			: null,
+		directional
+			? `${trader.bias.bullish} bullish / ${trader.bias.bearish} bearish`
+			: null,
+		trader.topViews ? `top post ${number(trader.topViews)} views` : null,
+		`last posted ${trader.latestPostedAt.slice(0, 10)}`,
+	].filter(Boolean);
+	return `- ${trader.name} (${prefix}${trader.handle}, ${trader.source === "x" ? "X" : "Reddit"}): ${facts.join(", ")}. ${trader.url}`;
+}

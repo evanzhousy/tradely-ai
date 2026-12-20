@@ -29,7 +29,7 @@ const staticPages: SeoPage[] = [
 		sitemap: true,
 	},
 	{
-		path: "/",
+		path: "/learn",
 		title: "Learn Options Trading for Free | Tradely",
 		description:
 			"A free, visual path from your first stock quote to choosing, sizing and exiting an options trade. Animated lessons and worked examples. No experience needed.",
@@ -53,10 +53,10 @@ const staticPages: SeoPage[] = [
 		sitemap: true,
 	},
 	{
-		path: "/options-traders",
-		title: "Traders to Follow: X & Reddit | Tradely",
+		path: "/",
+		title: "What Options Traders Are Saying Today | Tradely",
 		description:
-			"Public X and Reddit posts on technicals, fundamentals and options flow from the last few weeks, and the traders who wrote them.",
+			"Today's posts from options traders on X and Reddit: technicals, fundamentals and options flow, by ticker and by trader, each linked to the original. Free, and not investment advice.",
 		index: true,
 		sitemap: true,
 		image: "/brand/share/options-traders.png",
@@ -98,7 +98,7 @@ const staticPages: SeoPage[] = [
 		path: "/pricing",
 		title: "Free Learning & Previous Purchases | Tradely",
 		description:
-			"All current Tradely lessons and exercises are free. Save progress with a free account, or manage previous purchases.",
+			"All current Tradely lessons and exercises are free, with no account needed. Manage previous purchases here.",
 		index: true,
 		sitemap: true,
 	},
@@ -106,7 +106,7 @@ const staticPages: SeoPage[] = [
 		path: "/privacy",
 		title: "Privacy Policy | Tradely",
 		description:
-			"How Tradely handles account, learning progress, billing and analytics information.",
+			"How Tradely handles account, billing and analytics information.",
 		index: true,
 		sitemap: false,
 	},
@@ -155,6 +155,11 @@ const chineseStaticMetadata: Record<
 	Pick<SeoPage, "title" | "description">
 > = {
 	"/": {
+		title: "期权交易者今天在说什么 | Tradely",
+		description:
+			"X 和 Reddit 上期权交易者今天的帖子：技术面、基本面与期权流，可按股票代码和交易者查看，并附原帖链接。免费，不构成投资建议。",
+	},
+	"/learn": {
 		title: "免费学习期权交易 | Tradely",
 		description:
 			"从第一个股票报价开始，一步步学会期权如何运作、什么推动价格，以及如何为一笔交易选择合约、决定张数并计划离场。动画课程与完整示例，无需任何经验。",
@@ -175,12 +180,11 @@ const chineseStaticMetadata: Record<
 	},
 	"/pricing": {
 		title: "免费学习与历史购买 | Tradely",
-		description:
-			"Tradely 当前全部课程与练习均免费开放；免费账户可跨设备保存学习标记。",
+		description: "Tradely 当前全部课程与练习均免费开放；无需账户。",
 	},
 	"/privacy": {
 		title: "隐私政策 | Tradely",
-		description: "了解 Tradely 如何处理账户、学习进度、账单与分析数据。",
+		description: "了解 Tradely 如何处理账户、账单与分析数据。",
 	},
 	"/terms": {
 		title: "服务条款 | Tradely",
@@ -232,6 +236,19 @@ export function seoPage(path: string): SeoPage | undefined {
 				updated: post.updated ?? post.published,
 				article: true,
 				image: post.image.src,
+			};
+	}
+	if (normalized.startsWith("/tickers/")) {
+		const symbol = normalized.slice("/tickers/".length);
+		if (/^[A-Z0-9.]{1,10}$/.test(symbol))
+			return {
+				path: normalized,
+				title: `$${symbol}: What Options Traders Are Saying | Tradely`,
+				description: `What options traders on X and Reddit are posting about $${symbol}: their bullish and bearish calls, its share of the conversation, and the posts behind it, each linked to the original. Not investment advice.`,
+				index: true,
+				// Listed in the sitemap from the stored read, only while it has enough posts.
+				sitemap: false,
+				image: "/brand/share/options-traders.png",
 			};
 	}
 	if (normalized.startsWith("/learn/")) {
@@ -361,9 +378,14 @@ const escapeXml = (value: string) =>
 export function sitemapXml(
 	updated: Record<string, string> = {},
 	leaveOut: readonly string[] = [],
+	/** Pages that come from data, such as ticker pages, with their own date. */
+	extra: readonly { path: string; updated?: string }[] = [],
 ): string {
-	return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexablePages()
-		.filter((page) => !leaveOut.includes(page.path))
+	const pages = [
+		...indexablePages().filter((page) => !leaveOut.includes(page.path)),
+		...extra,
+	];
+	return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages
 		.map((page) => {
 			const lastmod = updated[page.path] ?? page.updated;
 			return `  <url><loc>${escapeXml(canonicalUrl(page.path))}</loc>${lastmod ? `<lastmod>${escapeXml(lastmod)}</lastmod>` : ""}</url>`;
@@ -385,8 +407,10 @@ export function llmsTxt(leaveOut: readonly string[] = []): string {
 	);
 	const section = (test: (path: string) => boolean) =>
 		pages.filter((page) => test(page.path));
-	const start = section((path) => path === "/" || path.startsWith("/courses/"));
-	const directory = section((path) => path === "/options-traders");
+	const start = section(
+		(path) => path === "/learn" || path.startsWith("/courses/"),
+	);
+	const directory = section((path) => path === "/");
 	const traderList = section((path) => path === "/options-traders/traders");
 	const guidePages = section((path) => path.startsWith("/guides"));
 	const lessons = section((path) => path.startsWith("/learn/"));
@@ -405,12 +429,9 @@ export function llmsTxt(leaveOut: readonly string[] = []): string {
 	return [
 		"# Tradely",
 		"",
-		"> Tradely (www.tradely.ai) is a free resource hub for options traders: a visual course from a first stock quote to choosing, sizing and exiting a trade, interactive guides, and a directory of options traders to follow on X and Reddit. It is educational and not financial advice.",
+		"> Tradely (www.tradely.ai) shows what options traders on X and Reddit are saying, by ticker and by trader, with links to the original posts. It also has a free visual options course and interactive guides. It is not financial advice.",
 		"",
-		"## Start here",
-		...start.map((page) => llmsLink(page)),
-		"",
-		"## Options traders directory",
+		"## Options traders",
 		...directory.map((page) =>
 			llmsLink(
 				page,
@@ -423,6 +444,9 @@ export function llmsTxt(leaveOut: readonly string[] = []): string {
 				" Counted from the same posts, Options Flow only; listing is not an endorsement.",
 			),
 		),
+		"",
+		"## Learn options",
+		...start.map((page) => llmsLink(page)),
 		"",
 		"## Guides",
 		...guidePages.map((page) => llmsLink(page)),

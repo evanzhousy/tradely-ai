@@ -17,7 +17,7 @@ export function LegalPage({ page }: { page: LegalPageId }) {
 				label={locale === "zh" ? "阅读进度" : "Reading progress"}
 			/>
 			<Breadcrumb aria-label={locale === "zh" ? "页面路径" : "Breadcrumb"}>
-				<BreadcrumbItem href="/">{t("nav.learn")}</BreadcrumbItem>
+				<BreadcrumbItem href="/">Tradely</BreadcrumbItem>
 				<BreadcrumbItem>{document.title}</BreadcrumbItem>
 			</Breadcrumb>
 			<article ref={article} className="legal-prose">

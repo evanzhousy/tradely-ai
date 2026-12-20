@@ -1,5 +1,7 @@
 # Tradely architecture
 
+> **December 2026: learning is stateless.** Lessons, practice, video and AI coaching no longer read or write the database. Practice is graded on each request by `server/preview-learning.server.ts` from the actions the browser sends, and nothing is saved. Migration `0008_stateless_learning` drops `lesson_progress`, `lesson_attempt` and the coaching tables; `app_user` stays for sign-in and historical billing. Sections below that describe progress, attempts, guest import or coaching are historical.
+
 The free-learning implementation supersedes the paid-access descriptions below. Public lesson reads and guest exercises no longer consult identity, grants, or Stripe. Account mutations require verified identity and ownership. Media delivery uses `mediaDelivery` independently of price and still requires `mediaCurrent: true`. Historical purchase support remains isolated in billing. Migration `0005_coaching_daily_budget` preserves global reservations across account deletion and blocks new coaching admissions on its migration UTC date; the pilot then allows one session per account per UTC day.
 
 ## Product boundary

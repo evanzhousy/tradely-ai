@@ -24,9 +24,9 @@ import {
 import { useUiText } from "./ui-text";
 import { FeedFilterBar, useFeed, XFeed } from "./x-feed";
 
-const TITLE = "Traders to follow";
+const TITLE = "What options traders are saying";
 const DESCRIPTION =
-	"What options traders on X posted in the last 21 days, and who wrote it. Most viewed first: views measure attention, not accuracy.";
+	"What options traders on X posted in the last 21 days, and who wrote it. Most viewed first: views measure attention, not accuracy. Ask about any ticker in Claude or ChatGPT with the Tradely connector.";
 /** Tickers the first screen's panel ranks. */
 const HERO_TICKERS = 6;
 
@@ -91,7 +91,13 @@ function TickerPanel({
 			<ol lang="en" className="mt-2 flex flex-col gap-2.5">
 				{counts.map(([ticker, count]) => (
 					<li key={ticker} className="feed-bar">
-						<span className="font-mono font-semibold text-sm">{ticker}</span>
+						<AppLink
+							to="/tickers/$symbol"
+							params={{ symbol: ticker }}
+							className="trader-link font-mono font-semibold text-sm"
+						>
+							{ticker}
+						</AppLink>
 						<span aria-hidden="true" className="feed-bar-track">
 							<span
 								className="feed-bar-fill"
@@ -198,7 +204,7 @@ function TradersPage({ page, listed }: { page: XPage; listed: number }) {
 			<EnglishOnlyNote />
 			<PostsTradersSwitch traders={listed} />
 			<PageIntro
-				eyebrow="Who to read"
+				eyebrow="Options traders on X and Reddit"
 				title={TITLE}
 				description={DESCRIPTION}
 				aside={<TickerPanel posts={inLanguage} page={page} />}
@@ -206,7 +212,13 @@ function TradersPage({ page, listed }: { page: XPage; listed: number }) {
 			>
 				<div className="flex flex-wrap gap-2 sm:gap-3">
 					<OpenOptionTrades surface="options_traders" variant="default" />
-					<a href="#method" className={buttonVariants({ variant: "outline" })}>
+					<AppLink
+						to="/connector"
+						className={buttonVariants({ variant: "outline" })}
+					>
+						Ask in Claude or ChatGPT
+					</AppLink>
+					<a href="#method" className={buttonVariants({ variant: "ghost" })}>
 						How this list is built
 					</a>
 				</div>
@@ -263,10 +275,10 @@ function TradersPage({ page, listed }: { page: XPage; listed: number }) {
 				</p>
 				<div className="flex flex-wrap gap-3">
 					<AppLink
-						to="/courses/tradingflow-foundations"
+						to="/learn"
 						className={buttonVariants({ variant: "outline" })}
 					>
-						Explore the curriculum
+						Learn options for free
 					</AppLink>
 					<OpenOptionTrades surface="options_traders" variant="outline" />
 				</div>

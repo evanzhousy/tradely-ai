@@ -2,12 +2,10 @@ import { Link } from "@tanstack/react-router";
 import { Badge } from "@tradely/ui/components/badge";
 import { Item } from "@tradely/ui/components/item";
 import { Separator } from "@tradely/ui/components/separator";
-import { CheckCircle2Icon } from "lucide-react";
 import { useEffect, useRef } from "react";
 import type { Lesson } from "@/content/course";
 import { courseModules, coursePaths } from "@/content/syllabus";
 import { getTradingFlowLab } from "@/content/tradingflow-labs";
-import type { CourseEvidenceProgress } from "@/domain/learning-progress";
 import { useVisualProgress } from "@/features/learning/visual-bookmark";
 import { useI18n } from "@/i18n/provider";
 
@@ -22,18 +20,12 @@ const startsPath = (moduleId: string) => {
 
 export function CourseList({
 	lessons,
-	completedIds = [],
-	progressStatus = "ready",
 	currentLessonId,
 }: {
 	lessons: readonly Lesson[];
-	completedIds?: string[];
-	progressStatus?: "loading" | "unavailable" | "ready";
 	currentLessonId?: string;
-	learning?: CourseEvidenceProgress;
 }) {
 	const { t, locale } = useI18n();
-	const completed = new Set(completedIds);
 	const visualProgress = useVisualProgress();
 	const list = useRef<HTMLOListElement>(null);
 	useEffect(() => {
@@ -61,18 +53,9 @@ export function CourseList({
 			aria-label={t("course.curriculum")}
 		>
 			{lessons.map((lesson, index) => {
-				const isCompleted = completed.has(lesson.id);
-				const statusLabel = isCompleted
-					? t("progress.studied")
-					: visualProgress[lesson.id]
-						? t("progress.viewedOnDevice")
-						: progressStatus === "loading"
-							? locale === "zh"
-								? "正在加载进度…"
-								: "Loading progress…"
-							: progressStatus === "unavailable"
-								? t("complete.unavailable")
-								: t("progress.notStarted");
+				const statusLabel = visualProgress[lesson.id]
+					? t("progress.viewedOnDevice")
+					: t("progress.notStarted");
 				return (
 					<li
 						key={lesson.id}
@@ -106,18 +89,11 @@ export function CourseList({
 									}
 								</h3>
 								<span className="font-mono text-muted-foreground text-xs">
-									{progressStatus !== "ready"
-										? "—"
-										: lessons.filter(
-												(item) =>
-													item.moduleId === lesson.moduleId &&
-													completed.has(item.id),
-											).length}
-									/
 									{
 										lessons.filter((item) => item.moduleId === lesson.moduleId)
 											.length
-									}
+									}{" "}
+									{locale === "zh" ? "节课" : "lessons"}
 								</span>
 							</div>
 						) : null}
@@ -134,14 +110,7 @@ export function CourseList({
 							aria-label={`${lesson.title}. ${statusLabel}.`}
 						>
 							<span className="flex size-9 shrink-0 items-center justify-center rounded-3xl bg-muted font-mono text-muted-foreground text-xs group-hover:text-foreground">
-								{isCompleted ? (
-									<CheckCircle2Icon
-										className="text-success"
-										aria-hidden="true"
-									/>
-								) : (
-									String(lesson.order + 1).padStart(2, "0")
-								)}
+								{String(lesson.order + 1).padStart(2, "0")}
 							</span>
 							<span className="flex min-w-0 flex-1 flex-col gap-1">
 								<span className="flex flex-wrap items-center gap-2">

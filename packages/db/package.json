@@ -16,8 +16,7 @@
 		"db:generate": "drizzle-kit generate",
 		"db:migrate:deploy": "drizzle-kit migrate",
 		"db:studio": "drizzle-kit studio",
-		"db:migrate": "drizzle-kit migrate",
-		"coaching:purge": "node scripts/purge-coaching.mjs"
+		"db:migrate": "drizzle-kit migrate"
 	},
 	"devDependencies": {
 		"typescript": "catalog:",

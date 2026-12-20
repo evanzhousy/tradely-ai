@@ -1,5 +1,6 @@
+import { createDb, type TradelyPostRow, tradelyPost } from "@tradely/db";
+import { and, asc, desc, eq, gte, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
-
 import {
 	compareTraders,
 	type PostTopic,
@@ -7,15 +8,17 @@ import {
 	type TraderProfile,
 } from "@/features/options-traders/model";
 import {
-	type createNotionClient,
+	createNotionClient,
 	fieldsQuery,
 	rowSchema,
 	SourceUnavailable,
 } from "./notion.server";
 
 /**
- * Tradely Posts, the one Notion database both options-traders feeds read: one row per public X or
- * Reddit post, split by `Source`, with `Hidden` keeping a row off the site. The site only reads it.
+ * Tradely Posts: one row per public X or Reddit post, split by `Source`, with `Hidden` keeping a row
+ * off the site. It lives in Neon (`tradely_post`); the Notion database it started in stays as a
+ * backup the site can still read. Either way a read returns rows in Notion's property shape, so the
+ * feeds' readers check and parse one format whichever store answered.
  */
 
 /** Fixed ID: nothing in a request can choose a database. */
@@ -90,21 +93,38 @@ const newestSchema = z.object({ results: z.array(rowSchema).max(1) });
  * posts up, marked as old, instead of an empty page. The schema is checked first, so a changed
  * property fails as `source_schema_changed` rather than as an empty page.
  */
-export async function queryPosts(
+export type PostsQueryOptions = {
+	source: "X" | "Reddit";
+	windowDays: number;
+	now: number;
+	fields: readonly PropertyName[];
+	sort: {
+		property: "Posted at" | "Likes";
+		direction: "ascending" | "descending";
+	};
+};
+/** One store's read of a feed's window: rows in Notion's property shape, and the window's first day. */
+export type PostsQuery = (
+	options: PostsQueryOptions,
+) => Promise<{ rows: unknown[]; from: string }>;
+/** A store opened for one read, which `signal` can stop. */
+export type PostsStore = (signal: AbortSignal) => PostsQuery;
+
+/** The Notion database, through the read-only integration. */
+export const notionStore =
+	(
+		token: string,
+		request: typeof fetch = fetch,
+		now: () => number = Date.now,
+	): PostsStore =>
+	(signal) => {
+		const client = createNotionClient(token, signal, request, now);
+		return (options) => queryPosts(client, options);
+	};
+
+async function queryPosts(
 	client: NotionClient,
-	{
-		source,
-		windowDays,
-		now,
-		fields,
-		sort,
-	}: {
-		source: "X" | "Reddit";
-		windowDays: number;
-		now: number;
-		fields: readonly PropertyName[];
-		sort: { property: PropertyName; direction: "ascending" | "descending" };
-	},
+	{ source, windowDays, now, fields, sort }: PostsQueryOptions,
 ): Promise<{ rows: unknown[]; from: string }> {
 	const schema = dataSourceSchema.parse(
 		await client.get(`data_sources/${TRADELY_POSTS_SOURCE}`),
@@ -322,3 +342,109 @@ export function buildTraders(
 	}
 	return traders.sort(compareTraders);
 }
+
+const SORT_COLUMNS = {
+	"Posted at": tradelyPost.postedAt,
+	Likes: tradelyPost.likes,
+} as const;
+
+const words = (value: string) => [{ plain_text: value }];
+const dateOf = (value: Date | string | null) =>
+	value === null
+		? null
+		: { start: typeof value === "string" ? value : value.toISOString() };
+const choice = (value: string | null) => (value ? { name: value } : null);
+
+/** A Neon row as Notion returns a page, every property with its Notion type. */
+export function notionShape(row: TradelyPostRow) {
+	return {
+		object: "page" as const,
+		properties: {
+			Title: { type: "title", title: words(row.title) },
+			Source: { type: "select", select: choice(row.source) },
+			"Post ID": { type: "rich_text", rich_text: words(row.postId) },
+			"Post URL": { type: "url", url: row.postUrl },
+			Topic: { type: "select", select: choice(row.topic) },
+			Language: { type: "select", select: choice(row.language) },
+			"Posted at": { type: "date", date: dateOf(row.postedAt) },
+			"Ingested at": { type: "date", date: dateOf(row.ingestedAt) },
+			Author: { type: "rich_text", rich_text: words(row.author) },
+			"Author handle": {
+				type: "rich_text",
+				rich_text: words(row.authorHandle),
+			},
+			"Avatar URL": { type: "url", url: row.avatarUrl },
+			Text: { type: "rich_text", rich_text: words(row.text) },
+			Summary: { type: "rich_text", rich_text: words(row.summary) },
+			"Comments summary": {
+				type: "rich_text",
+				rich_text: words(row.commentsSummary),
+			},
+			Tickers: {
+				type: "multi_select",
+				multi_select: row.tickers.map((name) => ({ name })),
+			},
+			Structure: { type: "select", select: choice(row.structure) },
+			Bias: { type: "select", select: choice(row.bias) },
+			Subreddit: { type: "rich_text", rich_text: words(row.subreddit) },
+			Likes: { type: "number", number: row.likes },
+			Replies: { type: "number", number: row.replies },
+			Reposts: { type: "number", number: row.reposts },
+			Views: { type: "number", number: row.views },
+			"Metrics captured at": {
+				type: "date",
+				date: dateOf(row.metricsCapturedAt),
+			},
+			"Batch date": { type: "date", date: dateOf(row.batchDate) },
+			Hidden: { type: "checkbox", checkbox: row.hidden },
+		} satisfies Record<PropertyName, unknown>,
+	};
+}
+
+/** The most rows one feed's read takes, as with Notion. */
+const MAX_ROWS = 5_000;
+
+/**
+ * Tradely Posts in Neon. The window ends on the source's newest visible post, as with Notion, and a
+ * failed query is `neon_unavailable`, so the store keeps its last good data.
+ */
+export const neonStore =
+	(): PostsStore =>
+	() =>
+	async ({ source, windowDays, now, sort }) => {
+		try {
+			const db = createDb();
+			const visible = and(
+				eq(tradelyPost.source, source),
+				eq(tradelyPost.hidden, false),
+			);
+			const [newest] = await db
+				.select({ postedAt: tradelyPost.postedAt })
+				.from(tradelyPost)
+				.where(and(visible, isNotNull(tradelyPost.postedAt)))
+				.orderBy(desc(tradelyPost.postedAt))
+				.limit(1);
+			const newestAt = newest?.postedAt?.getTime() ?? null;
+			const from = windowStart(Math.min(now, newestAt ?? now), windowDays);
+			const column = SORT_COLUMNS[sort.property];
+			const rows = await db
+				.select()
+				.from(tradelyPost)
+				.where(and(visible, gte(tradelyPost.postedAt, new Date(from))))
+				.orderBy(
+					sort.direction === "descending"
+						? sql`${column} desc nulls last`
+						: asc(column),
+					asc(tradelyPost.postId),
+				)
+				.limit(MAX_ROWS + 1);
+			if (rows.length > MAX_ROWS) {
+				throw new SourceUnavailable("partial", "query_too_large");
+			}
+			return { rows: rows.map(notionShape), from };
+		} catch (error) {
+			if (error instanceof SourceUnavailable) throw error;
+			console.error("Tradely Posts not read from Neon", error);
+			throw new SourceUnavailable("failed", "neon_unavailable");
+		}
+	};

@@ -4,7 +4,7 @@ import type {
 	RedditPost,
 	RedditSnapshot,
 } from "@/features/options-traders/reddit-model";
-import { createNotionClient, plainText, rowSchema } from "./notion.server";
+import { plainText, rowSchema } from "./notion.server";
 import {
 	type AuthorRow,
 	checkProperties,
@@ -12,9 +12,9 @@ import {
 	languageOf,
 	latestMoment,
 	momentTime,
+	type PostsStore,
 	type PropertyName,
 	postIdOf,
-	queryPosts,
 	topicOf,
 } from "./tradely-posts.server";
 
@@ -85,15 +85,13 @@ export type RedditRead = {
 	sourceUpdatedAt: string | null;
 };
 
-/** `request` and `now` can be replaced to exercise a read without a real token. */
+/** `store` and `now` can be replaced to exercise a read without a real store. */
 export function createRedditReader(
-	token: string,
-	request: typeof fetch = fetch,
+	store: PostsStore,
 	now: () => number = Date.now,
 ) {
 	return async (signal: AbortSignal): Promise<RedditRead> => {
-		const client = createNotionClient(token, signal, request, now);
-		const { rows, from } = await queryPosts(client, {
+		const { rows, from } = await store(signal)({
 			source: "Reddit",
 			windowDays: WINDOW_DAYS,
 			now: now(),

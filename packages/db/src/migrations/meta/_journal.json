@@ -57,6 +57,20 @@
 			"when": 1789372104127,
 			"tag": "0007_guest_import_integrity",
 			"breakpoints": true
+		},
+		{
+			"idx": 8,
+			"version": "7",
+			"when": 1797782854768,
+			"tag": "0008_stateless_learning",
+			"breakpoints": true
+		},
+		{
+			"idx": 9,
+			"version": "7",
+			"when": 1797789475007,
+			"tag": "0009_tradely_posts",
+			"breakpoints": true
 		}
 	]
 }
