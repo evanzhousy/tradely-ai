@@ -16,7 +16,7 @@ export function PostsTradersSwitch({ traders }: { traders?: number }) {
 			className="ot-switch"
 		>
 			<AppLink
-				to="/options-traders"
+				to="/"
 				activeOptions={{ exact: true }}
 				className="ot-switch-item"
 			>

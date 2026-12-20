@@ -1,25 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { OptionsTradersPage } from "@/features/options-traders/options-traders-page";
-import { pageHead, withNoindex } from "@/seo/pages";
-import { optionsTradersStructuredData } from "@/seo/structured-data";
-import { getTradersPage } from "@/server/options-traders";
-import { keepUnavailableStatus } from "@/server/unavailable-status";
-
+/** The trader feed moved to the home page; old links and search results land there. */
 export const Route = createFileRoute("/options-traders")({
-	// The server reads the store, so the posts, traders and structured data are in the first HTML.
-	server: { middleware: [keepUnavailableStatus] },
-	loader: () => getTradersPage(),
-	head: ({ loaderData, matches }) => {
-		const head = pageHead("/options-traders", matches);
-		return loaderData?.state === "ready"
-			? {
-					...head,
-					scripts: [optionsTradersStructuredData(loaderData.listItems)],
-				}
-			: withNoindex(head);
-	},
-	component: function OptionsTradersRoute() {
-		return <OptionsTradersPage data={Route.useLoaderData()} />;
+	beforeLoad: () => {
+		throw redirect({ to: "/", statusCode: 301 });
 	},
 });

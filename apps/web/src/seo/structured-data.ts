@@ -104,7 +104,7 @@ export function blogPostStructuredData(post: BlogPost) {
 export function optionsTradersStructuredData(
 	posts: readonly { name: string; url: string }[],
 ) {
-	const url = canonicalUrl("/options-traders");
+	const url = canonicalUrl("/");
 	return {
 		type: "application/ld+json",
 		children: serializeJsonLd({
@@ -170,7 +170,7 @@ export function traderListStructuredData(
 							"@type": "ListItem",
 							position: 2,
 							name: "Traders to follow",
-							item: canonicalUrl("/options-traders"),
+							item: canonicalUrl("/"),
 						},
 						{
 							"@type": "ListItem",

@@ -15,6 +15,7 @@ import {
 import { syllabus } from "@/content/syllabus";
 // Built by `pnpm --filter web mcp-app:build` (part of `build`): the lesson view as one HTML file.
 import viewerHtml from "../../mcp-app/dist/index.html?raw";
+import { loadStore } from "./options-traders-store.server";
 import {
 	allPosts,
 	BIASES,
@@ -30,8 +31,7 @@ import {
 	topTickers,
 	traderLine,
 	tradersFrom,
-} from "./mcp-traders.server";
-import { loadStore } from "./options-traders-store.server";
+} from "./trader-data.server";
 
 /**
  * Tradely's MCP server for AI assistants (Claude, ChatGPT and other MCP clients). Read-only, no

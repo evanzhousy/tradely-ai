@@ -15,15 +15,12 @@ import { LocaleSwitcher } from "./locale-switcher";
 import { ThemeToggle } from "./theme-toggle";
 
 // Guides and the trader directory are written in English only; Chinese readers are told so.
+// Trader data leads; the free options course and guides follow.
 const navigation = [
-	{ to: "/", key: "nav.learn", englishOnly: false },
+	{ to: "/", key: "nav.posts", englishOnly: true },
+	{ to: "/options-traders/traders", key: "nav.traders", englishOnly: true },
+	{ to: "/learn", key: "nav.learn", englishOnly: false },
 	{ to: "/guides", key: "nav.guides", englishOnly: true },
-	{
-		to: "/courses/tradingflow-foundations",
-		key: "nav.course",
-		englishOnly: false,
-	},
-	{ to: "/options-traders", key: "nav.optionsTraders", englishOnly: true },
 ] as const;
 
 function NavigationLinks({
@@ -58,7 +55,7 @@ function NavigationLinks({
 export default function Header() {
 	const [menuOpen, setMenuOpen] = useState(false);
 	const isHome = useRouterState({
-		select: (state) => state.location.pathname === "/",
+		select: (state) => state.location.pathname === "/learn",
 	});
 	const { t } = useI18n();
 	const { capture } = useAnalytics();

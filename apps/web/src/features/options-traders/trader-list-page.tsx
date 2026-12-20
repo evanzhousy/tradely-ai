@@ -175,7 +175,7 @@ function ListedTraders({ list }: { list: TraderList }) {
 							</EmptyHeader>
 							<EmptyContent>
 								<AppLink
-									to="/options-traders"
+									to="/"
 									className={buttonVariants({ variant: "outline" })}
 								>
 									{t("optionsTraders.seeLatestPosts")}

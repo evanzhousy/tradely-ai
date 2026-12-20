@@ -8,7 +8,7 @@ import type { RedditPost } from "@/features/options-traders/reddit-model";
 import type { StoreData } from "./options-traders-store.server";
 
 /**
- * Tradely's trader data for the MCP tools: the same stored read the options-traders pages show, so
+ * Tradely's trader data for the MCP tools and the ticker pages: the same stored read the options-traders pages show, so
  * a tool call never reads Notion itself. Posts go out as short excerpts with a link to the original,
  * never as whole texts, and each answer says which window of posts it covers.
  */
