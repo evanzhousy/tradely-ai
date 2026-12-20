@@ -64,6 +64,13 @@
 			"when": 1797782854768,
 			"tag": "0008_stateless_learning",
 			"breakpoints": true
+		},
+		{
+			"idx": 9,
+			"version": "7",
+			"when": 1797789475007,
+			"tag": "0009_tradely_posts",
+			"breakpoints": true
 		}
 	]
 }

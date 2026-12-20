@@ -16,6 +16,7 @@ import { syllabus } from "@/content/syllabus";
 // Built by `pnpm --filter web mcp-app:build` (part of `build`): the lesson view as one HTML file.
 import viewerHtml from "../../mcp-app/dist/index.html?raw";
 import { loadStore } from "./options-traders-store.server";
+import { historyPosts } from "./post-history.server";
 import {
 	allPosts,
 	BIASES,
@@ -23,9 +24,11 @@ import {
 	filterPosts,
 	NOT_ADVICE as POSTS_NOT_ADVICE,
 	POSTS_URL,
+	type PostFilters,
 	postLine,
 	sortTraders,
 	TOPICS,
+	type ToolPost,
 	TRADERS_URL,
 	tickerSentiment,
 	topTickers,
@@ -83,6 +86,39 @@ const readOnly = {
 async function traderData() {
 	const state = await loadStore({ wait: true });
 	return state.kind === "ready" ? state.data : null;
+}
+
+/** Days a tool answers from the feeds' stored read; a longer period is queried from Neon. */
+const READ_DAYS = 7;
+/** The longest period a tool answers for, from Neon. */
+const MAX_DAYS = 90;
+
+type ToolData = NonNullable<Awaited<ReturnType<typeof traderData>>>;
+
+/**
+ * The posts a tool answers from: the feeds' stored read, or for more than {@link READ_DAYS} days a
+ * query of Neon, when it is the store. The coverage it returns says which period the posts cover.
+ */
+async function postsFor(
+	data: ToolData,
+	filters: PostFilters,
+): Promise<{ posts: ToolPost[]; window: ReturnType<typeof coverage> }> {
+	if (filters.days && filters.days > READ_DAYS) {
+		const history = await historyPosts({ ...filters, days: filters.days });
+		if (history)
+			return {
+				posts: history,
+				window: {
+					from: new Date(Date.now() - filters.days * 86_400_000).toISOString(),
+					to: new Date().toISOString(),
+					readAt: data.readAt,
+				},
+			};
+	}
+	return {
+		posts: filterPosts(allPosts(data), filters),
+		window: coverage(data),
+	};
 }
 
 const unavailable = () => ({
@@ -207,9 +243,11 @@ export function createTradelyMcpServer() {
 					.number()
 					.int()
 					.min(1)
-					.max(7)
+					.max(MAX_DAYS)
 					.optional()
-					.describe("Only posts from the last this many days (at most 7)."),
+					.describe(
+						"Only posts from the last this many days, up to 90. Without it, the latest read (about the last week).",
+					),
 				limit: z.number().int().min(1).max(50).default(20),
 			}),
 			annotations: { ...readOnly, title: "Get options traders' posts" },
@@ -223,8 +261,9 @@ export function createTradelyMcpServer() {
 			});
 			const data = await traderData();
 			if (!data) return unavailable();
-			const posts = filterPosts(allPosts(data), filters).slice(0, limit);
-			const window = coverage(data);
+			const found = await postsFor(data, filters);
+			const posts = found.posts.slice(0, limit);
+			const { window } = found;
 			return {
 				content: [
 					{
@@ -251,7 +290,15 @@ export function createTradelyMcpServer() {
 				"How tracked options traders on X and Reddit see one ticker right now: how many posts and traders mention it, the bullish, bearish, neutral and mixed counts (from X posts), the share that is bullish, its mindshare (its share of all ticker mentions in the window, and its rank), and the most-engaged posts. Use it for questions like 'what do traders think about TSLA?'. Not investment advice.",
 			inputSchema: z.object({
 				ticker: z.string().min(1).max(12).describe("A ticker such as NVDA."),
-				days: z.number().int().min(1).max(7).optional(),
+				days: z
+					.number()
+					.int()
+					.min(1)
+					.max(MAX_DAYS)
+					.optional()
+					.describe(
+						"The period in days, up to 90. Without it, the latest read (about the last week).",
+					),
 			}),
 			annotations: { ...readOnly, title: "Get traders' sentiment on a ticker" },
 		},
@@ -259,9 +306,8 @@ export function createTradelyMcpServer() {
 			logToolCall("get_ticker_sentiment", { ticker });
 			const data = await traderData();
 			if (!data) return unavailable();
-			const posts = filterPosts(allPosts(data), { days });
+			const { posts, window } = await postsFor(data, { days });
 			const result = tickerSentiment(posts, ticker);
-			const window = coverage(data);
 			const share = (value: number | null) =>
 				value === null ? "n/a" : `${Math.round(value * 100)}%`;
 			const leaders = topTickers(posts, 5)

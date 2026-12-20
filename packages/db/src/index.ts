@@ -5,9 +5,7 @@ import * as schema from "./schema";
 
 export function createDb() {
 	if (!env.DATABASE_URL) {
-		throw new Error(
-			"DATABASE_URL is required for persistent learning progress",
-		);
+		throw new Error("DATABASE_URL is required to reach the database");
 	}
 	const sql = neon(env.DATABASE_URL);
 	return drizzle(sql, { schema });

@@ -6,7 +6,7 @@ import type {
 	TraderProfile,
 } from "@/features/options-traders/model";
 import { topPostsByViews } from "@/features/options-traders/model";
-import { createNotionClient, plainText, rowSchema } from "./notion.server";
+import { plainText, rowSchema } from "./notion.server";
 import {
 	type AuthorRow,
 	buildTraders,
@@ -15,9 +15,9 @@ import {
 	languageOf,
 	latestMoment,
 	momentTime,
+	type PostsStore,
 	type PropertyName,
 	postIdOf,
-	queryPosts,
 	topicOf,
 } from "./tradely-posts.server";
 
@@ -95,15 +95,10 @@ export type XRead = {
 	sourceUpdatedAt: string | null;
 };
 
-/** `request` and `now` can be replaced to exercise a read without a real token. */
-export function createXReader(
-	token: string,
-	request: typeof fetch = fetch,
-	now: () => number = Date.now,
-) {
+/** `store` and `now` can be replaced to exercise a read without a real store. */
+export function createXReader(store: PostsStore, now: () => number = Date.now) {
 	return async (signal: AbortSignal): Promise<XRead> => {
-		const client = createNotionClient(token, signal, request, now);
-		const { rows, from } = await queryPosts(client, {
+		const { rows, from } = await store(signal)({
 			source: "X",
 			windowDays: WINDOW_DAYS,
 			now: now(),
