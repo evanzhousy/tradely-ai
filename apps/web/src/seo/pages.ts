@@ -98,7 +98,7 @@ const staticPages: SeoPage[] = [
 		path: "/pricing",
 		title: "Free Learning & Previous Purchases | Tradely",
 		description:
-			"All current Tradely lessons and exercises are free. Save progress with a free account, or manage previous purchases.",
+			"All current Tradely lessons and exercises are free, with no account needed. Manage previous purchases here.",
 		index: true,
 		sitemap: true,
 	},
@@ -106,7 +106,7 @@ const staticPages: SeoPage[] = [
 		path: "/privacy",
 		title: "Privacy Policy | Tradely",
 		description:
-			"How Tradely handles account, learning progress, billing and analytics information.",
+			"How Tradely handles account, billing and analytics information.",
 		index: true,
 		sitemap: false,
 	},
@@ -175,12 +175,11 @@ const chineseStaticMetadata: Record<
 	},
 	"/pricing": {
 		title: "免费学习与历史购买 | Tradely",
-		description:
-			"Tradely 当前全部课程与练习均免费开放；免费账户可跨设备保存学习标记。",
+		description: "Tradely 当前全部课程与练习均免费开放；无需账户。",
 	},
 	"/privacy": {
 		title: "隐私政策 | Tradely",
-		description: "了解 Tradely 如何处理账户、学习进度、账单与分析数据。",
+		description: "了解 Tradely 如何处理账户、账单与分析数据。",
 	},
 	"/terms": {
 		title: "服务条款 | Tradely",

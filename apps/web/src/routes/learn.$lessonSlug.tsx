@@ -1,10 +1,8 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { Badge } from "@tradely/ui/components/badge";
 import { Button, buttonVariants } from "@tradely/ui/components/button";
 import { DisclosurePanel } from "@tradely/ui/components/disclosure";
 import { ScrollShadow } from "@tradely/ui/components/scroll-shadow";
-import { Spinner } from "@tradely/ui/components/spinner";
 import { cn } from "@tradely/ui/lib/utils";
 import {
 	ArrowLeftIcon,
@@ -15,11 +13,8 @@ import {
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { captureLearningReadOutcome } from "@/analytics/client";
 import { useAnalytics } from "@/analytics/context";
-import { CompleteLessonButton } from "@/components/complete-lesson-button";
 import { CourseList } from "@/components/course-list";
-import { CourseProgress } from "@/components/course-progress";
 import { LessonNavigation } from "@/components/lesson-navigation";
-import { SignInLink } from "@/components/sign-in-link";
 import { TradingFlowLab } from "@/components/tradingflow-lab";
 import { LessonVideo } from "@/components/video-player";
 import {
@@ -31,9 +26,7 @@ import {
 import { guidesForLesson } from "@/content/guides";
 import { buildsOn, coursePaths } from "@/content/syllabus";
 import { getTradingFlowLab } from "@/content/tradingflow-labs";
-import { parseLearningSearch } from "@/domain/guest-learning";
 import { CheckYourself } from "@/features/learning/check-yourself";
-import { useCourseProgress } from "@/features/learning/course-progress";
 import { LessonSurfaceBoundary } from "@/features/learning/lesson-surface-boundary";
 import {
 	preloadVisualLesson,
@@ -44,7 +37,6 @@ import { useI18n } from "@/i18n/provider";
 import { readLearningData } from "@/lib/learning-read";
 import { pageHead } from "@/seo/pages";
 import { getLessonPageData } from "@/server/lesson";
-import { saveLessonProgress } from "@/server/progress";
 
 const LessonNotes = lazy(() =>
 	import("@/features/learning/lesson-notes").then((m) => ({
@@ -57,14 +49,7 @@ const LessonRecap = lazy(() =>
 	})),
 );
 
-const LearningHistory = lazy(() =>
-	import("@/features/learning/learning-history").then((m) => ({
-		default: m.LearningHistory,
-	})),
-);
-
 export const Route = createFileRoute("/learn/$lessonSlug")({
-	validateSearch: parseLearningSearch,
 	loader: async ({ params, abortController }) => {
 		preloadVisualLesson(params.lessonSlug);
 		const page = await readLearningData({
@@ -84,12 +69,9 @@ export const Route = createFileRoute("/learn/$lessonSlug")({
 
 function LessonPage() {
 	const { lessonSlug } = Route.useParams();
-	const { attempt, saveGuest } = Route.useSearch();
 	const { page } = Route.useLoaderData();
-	const progress = useCourseProgress();
 	const { locale, t } = useI18n();
-	const { capture, isCapturing, captureException } = useAnalytics();
-	const saveProgress = useServerFn(saveLessonProgress);
+	const { capture, isCapturing } = useAnalytics();
 	const source = getLesson(lessonSlug);
 	const course = getLocalizedCourse(locale);
 	const lesson = source ? getLocalizedLesson(source, locale) : null;
@@ -100,7 +82,6 @@ function LessonPage() {
 		? course.lessons.filter((item) => builds.lessons.includes(item.id))
 		: [];
 	const tracked = useRef<string | null>(null);
-	const started = useRef<string | null>(null);
 	const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 	const [notesExpanded, setNotesExpanded] = useState(false);
 	const [recapExpanded, setRecapExpanded] = useState(false);
@@ -123,32 +104,6 @@ function LessonPage() {
 			tracked.current = lessonSlug;
 	}, [capture, isCapturing, lessonSlug, locale, source?.order, page]);
 	useEffect(() => {
-		if (
-			!progress.signedIn ||
-			progress.unavailable ||
-			started.current === lessonSlug ||
-			progress.records.some((record) => record.lessonId === lessonSlug)
-		)
-			return;
-		started.current = lessonSlug;
-		void saveProgress({
-			data: { lessonId: lessonSlug, complete: false },
-		}).catch((error) =>
-			captureException(error, {
-				source: "lesson_completion",
-				operation: "lesson_progress_start",
-				lesson_id: lessonSlug,
-			}),
-		);
-	}, [
-		lessonSlug,
-		progress.signedIn,
-		progress.unavailable,
-		progress.records,
-		saveProgress,
-		captureException,
-	]);
-	useEffect(() => {
 		const reveal = () => {
 			if (window.location.hash === "#lesson-notes") setNotesExpanded(true);
 		};
@@ -157,19 +112,9 @@ function LessonPage() {
 		return () => window.removeEventListener("hashchange", reveal);
 	}, []);
 	if (!source || !lesson || !page.found) return null;
-	const completedIds = progress.records
-		.filter((record) => record.completedAt)
-		.map((record) => record.lessonId);
-	const record = progress.records.find(
-		(record) => record.lessonId === lesson.id,
-	);
 	const previous = getPreviousLesson(lessonSlug);
 	const next = getNextLesson(lessonSlug);
 	const branches = getBranchChoices(lessonSlug);
-	const history = progress.learning.lessons[lesson.id];
-	const histories = [history?.latest, history?.earlier].filter(
-		(item) => !!item,
-	);
 	return (
 		<main
 			className={`lesson-shell mx-auto grid w-full max-w-[1480px] gap-0 transition-[grid-template-columns] duration-200 ${sidebarCollapsed ? "lg:grid-cols-[56px_1fr]" : "lg:grid-cols-[290px_1fr]"}`}
@@ -190,19 +135,7 @@ function LessonPage() {
 								: "flex items-start gap-2 px-3"
 						}
 					>
-						{sidebarCollapsed ? null : (
-							<div className="min-w-0 flex-1">
-								<CourseProgress
-									pending={progress.pending}
-									unavailable={progress.unavailable}
-									onRetry={progress.retry}
-									completed={progress.completed}
-									total={progress.total}
-									percentage={progress.percentage}
-									compact
-								/>
-							</div>
-						)}
+						{sidebarCollapsed ? null : <div className="min-w-0 flex-1" />}
 						<Button
 							type="button"
 							variant="ghost"
@@ -238,12 +171,7 @@ function LessonPage() {
 								: "-mx-1 max-h-[calc(100svh-12rem)] p-1"
 						}
 					>
-						<CourseList
-							lessons={course.lessons}
-							completedIds={completedIds}
-							progressStatus={progress.status}
-							currentLessonId={lesson.id}
-						/>
+						<CourseList lessons={course.lessons} currentLessonId={lesson.id} />
 					</ScrollShadow>
 				</div>
 			</aside>
@@ -320,7 +248,6 @@ function LessonPage() {
 							key={`check-${lesson.id}`}
 							lessonId={lesson.id}
 							locale={locale}
-							saveGuest={saveGuest === "1"}
 						/>
 					) : null}
 					<DisclosurePanel
@@ -381,33 +308,6 @@ function LessonPage() {
 						</p>
 					) : null}
 					<section id="study-mark" className="flex flex-col gap-4">
-						{progress.pending || progress.unavailable ? (
-							<CourseProgress
-								pending={progress.pending}
-								unavailable={progress.unavailable}
-								onRetry={progress.retry}
-								completed={0}
-								total={progress.total}
-								percentage={0}
-								compact
-							/>
-						) : progress.signedIn ? (
-							<CompleteLessonButton
-								lesson={lesson}
-								studied={!!record?.completedAt}
-							/>
-						) : (
-							<p className="text-muted-foreground text-sm">
-								<SignInLink>
-									{locale === "zh"
-										? "登录以保存学习标记"
-										: "Sign in to save study marks"}
-								</SignInLink>
-							</p>
-						)}
-						<p className="text-muted-foreground text-xs">
-							{t("lesson.continueNote")}
-						</p>
 						<nav
 							className="flex items-center justify-between gap-4"
 							aria-label={t("lesson.navigation")}
@@ -527,58 +427,7 @@ function LessonPage() {
 							headingLevel={2}
 							summary={locale === "zh" ? "补充视频" : "Companion video"}
 						>
-							<LessonVideo
-								lesson={lesson}
-								media={page.media}
-								initialPositionSeconds={
-									record?.contentVersion === source.contentVersion
-										? (record.lastPositionSeconds ?? 0)
-										: 0
-								}
-							/>
-						</DisclosurePanel>
-					) : null}
-					{histories.length > 0 || attempt ? (
-						<DisclosurePanel
-							className="lesson-notes"
-							headingLevel={2}
-							defaultExpanded={!!attempt}
-							summary={
-								locale === "zh" ? "以前保存的学习记录" : "Previously saved work"
-							}
-						>
-							<div className="flex flex-col gap-5 pt-4">
-								{histories.map((item) => (
-									<Link
-										key={item.attemptId}
-										to="/learn/$lessonSlug"
-										params={{ lessonSlug }}
-										search={{ attempt: item.attemptId }}
-									>
-										{locale === "zh" ? "查看" : "View"} ·{" "}
-										{item.submittedAt.slice(0, 10)} ·{" "}
-										{locale === "zh" ? "版本" : "Edition"}{" "}
-										{item.scenarioVersion}
-									</Link>
-								))}
-								{attempt ? (
-									<Suspense
-										fallback={
-											<p role="status" className="flex items-center gap-2">
-												<Spinner size="sm" aria-hidden="true" />
-												{locale === "zh" ? "正在加载…" : "Loading…"}
-											</p>
-										}
-									>
-										<LearningHistory
-											key={attempt}
-											lessonId={lesson.id}
-											attemptId={attempt}
-											locale={locale}
-										/>
-									</Suspense>
-								) : null}
-							</div>
+							<LessonVideo lesson={lesson} media={page.media} />
 						</DisclosurePanel>
 					) : null}
 				</div>

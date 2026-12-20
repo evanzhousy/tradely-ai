@@ -111,7 +111,7 @@ export function GuideArticle({ guide }: { guide: Guide }) {
 							title={
 								<h2 id="next-heading">Put your understanding into practice</h2>
 							}
-							description="Explore a free research lesson, or follow the full curriculum for structured practice. All current Tradely visual lessons are free. Sign in when you want to save study marks across devices."
+							description="Explore a free research lesson, or follow the full curriculum for structured practice. All current Tradely visual lessons are free. No account is needed."
 						>
 							<div className="flex flex-wrap gap-3">
 								{free ? (

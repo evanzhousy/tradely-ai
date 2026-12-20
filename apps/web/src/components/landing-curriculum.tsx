@@ -8,13 +8,12 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@tradely/ui/components/card";
-import { ArrowUpRightIcon, CheckIcon, PauseIcon, PlayIcon } from "lucide-react";
+import { ArrowUpRightIcon, PauseIcon, PlayIcon } from "lucide-react";
 import { useId, useState } from "react";
 import { AppLink } from "@/components/app-link";
 import { getLearningPath, type Lesson } from "@/content/course";
 import { courseModules, coursePaths } from "@/content/syllabus";
 import { getTradingFlowLab } from "@/content/tradingflow-labs";
-import type { CourseEvidenceProgress } from "@/domain/learning-progress";
 import { useVisualProgress } from "@/features/learning/visual-bookmark";
 import { useI18n } from "@/i18n/provider";
 import { LessonInfographic } from "./lesson-infographic";
@@ -22,17 +21,12 @@ import { LessonInfographic } from "./lesson-infographic";
 // Owns ordered lesson discovery; the catalog and server access state remain inputs.
 export function LandingCurriculum({
 	lessons,
-	completedIds = [],
-	progressStatus = "ready",
 	caption,
 	groupByModule = false,
 }: {
 	lessons: readonly Lesson[];
-	completedIds?: string[];
-	progressStatus?: "loading" | "unavailable" | "ready";
 	caption: string;
 	groupByModule?: boolean;
-	learning?: CourseEvidenceProgress;
 }) {
 	const { t, locale } = useI18n();
 	const id = useId();
@@ -42,7 +36,6 @@ export function LandingCurriculum({
 		path,
 		lessons: getLearningPath(lessons, path),
 	}));
-	const completed = new Set(completedIds);
 	const visualProgress = useVisualProgress();
 	const renderLessons = (items: readonly Lesson[]) => (
 		<ol
@@ -51,18 +44,9 @@ export function LandingCurriculum({
 			aria-describedby={id}
 		>
 			{items.map((lesson) => {
-				const isCompleted = completed.has(lesson.id);
-				const statusLabel = isCompleted
-					? t("progress.studied")
-					: visualProgress[lesson.id]
-						? t("progress.viewedOnDevice")
-						: progressStatus === "loading"
-							? locale === "zh"
-								? "正在加载进度…"
-								: "Loading progress…"
-							: progressStatus === "unavailable"
-								? t("complete.unavailable")
-								: t("progress.notStarted");
+				const statusLabel = visualProgress[lesson.id]
+					? t("progress.viewedOnDevice")
+					: t("progress.notStarted");
 				const titleId = `${id}-${lesson.id}-title`;
 				const detailId = `${id}-${lesson.id}-detail`;
 				const accessLabel = t("common.free");
@@ -114,12 +98,6 @@ export function LandingCurriculum({
 								<CardFooter className="curriculum-card-footer">
 									<div id={detailId} className="curriculum-card-meta">
 										<span data-access="free">{accessLabel}</span>
-										{isCompleted ? (
-											<span className="curriculum-completed">
-												<CheckIcon size={13} aria-hidden="true" />
-												{t("common.completed")}
-											</span>
-										) : null}
 									</div>
 								</CardFooter>
 							</AppLink>
@@ -241,11 +219,7 @@ export function LandingCurriculum({
 									<div className="curriculum-module-heading">
 										<h2 id={`${id}-${module.id}`}>{module[locale]}</h2>
 										<p>
-											{
-												items.filter((lesson) => completed.has(lesson.id))
-													.length
-											}{" "}
-											/ {items.length} {t("common.completed")}
+											{items.length} {locale === "zh" ? "节课" : "lessons"}
 										</p>
 									</div>
 									{renderLessons(items)}

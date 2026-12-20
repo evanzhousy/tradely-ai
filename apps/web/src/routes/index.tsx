@@ -17,11 +17,9 @@ import { LandingLessonSample } from "@/components/landing-lesson-sample";
 import { useLandingMotion } from "@/components/landing-motion";
 import { LandingPlatformFeatures } from "@/components/landing-platform-features";
 import { LandingStudyMaterials } from "@/components/landing-study-materials";
-import { LearningProgressCounts } from "@/components/learning-progress";
 import { TradingFlowLabs } from "@/components/tradingflow-lab";
 import { getLearningPath } from "@/content/course";
 import { courseModules } from "@/content/syllabus";
-import { useCourseProgress } from "@/features/learning/course-progress";
 import { getLocalizedCourse } from "@/i18n/course";
 import { useI18n } from "@/i18n/provider";
 import { pageHead } from "@/seo/pages";
@@ -68,7 +66,6 @@ const stages = [
 
 function HomeComponent() {
 	const landingRef = useLandingMotion();
-	const progress = useCourseProgress();
 	const { locale, t } = useI18n();
 	const course = getLocalizedCourse(locale);
 	const freeLessons = course.lessons;
@@ -140,41 +137,7 @@ function HomeComponent() {
 								<span>{t("home.statPreview")}</span>
 							</p>
 						</div>
-						<div className="desk-stat">
-							<p className="desk-stat-value">
-								{progress.pending || progress.unavailable
-									? "—"
-									: `${progress.completed}/${progress.total}`}
-								<span>{t("home.statProgress")}</span>
-							</p>
-							<p className="landing-progress-note min-h-10">
-								{progress.pending || progress.unavailable
-									? progress.pending
-										? locale === "zh"
-											? "正在加载进度…"
-											: "Loading progress…"
-										: t("complete.unavailable")
-									: progress.signedIn
-										? t("progress.synced")
-										: t("progress.signInToSync")}
-							</p>
-							{progress.unavailable ? (
-								<button
-									type="button"
-									className="text-sm underline"
-									onClick={progress.retry}
-								>
-									{t("common.retry")}
-								</button>
-							) : null}
-						</div>
 					</div>
-					{progress.signedIn && !progress.unavailable ? (
-						<LearningProgressCounts
-							summary={progress.learning}
-							locale={locale}
-						/>
-					) : null}
 					<p className="landing-partner-note">{t("home.partnerDisclosure")}</p>
 				</div>
 			</section>
@@ -271,24 +234,8 @@ function HomeComponent() {
 					<p>{t("home.curriculumIntro", { count: course.lessons.length })}</p>
 				</div>
 				<LandingCurriculum
-					progressStatus={progress.status}
-					learning={progress.learning}
 					lessons={course.lessons}
-					completedIds={progress.records
-						.filter((record) => record.completedAt)
-						.map((record) => record.lessonId)}
-					caption={
-						progress.pending
-							? locale === "zh"
-								? "正在加载进度…"
-								: "Loading progress…"
-							: progress.unavailable
-								? t("complete.unavailable")
-								: t("progress.completedLabel", {
-										completed: progress.completed,
-										total: progress.total,
-									})
-					}
+					caption={t("course.freeLessons", { count: course.lessons.length })}
 				/>
 				<div className="observatory-access">
 					<div>

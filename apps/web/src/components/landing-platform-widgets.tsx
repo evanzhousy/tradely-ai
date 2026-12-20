@@ -4,7 +4,6 @@ import { CircularProgress } from "@tradely/ui/components/circular-progress";
 import { FieldSet } from "@tradely/ui/components/field";
 import { CheckIcon, ListChecksIcon, RotateCcwIcon } from "lucide-react";
 import { useId } from "react";
-import { coachingCopy } from "@/features/learning/coaching-copy";
 import type { Locale } from "@/i18n/messages";
 import {
 	platformWidgetCopy as copy,
@@ -60,43 +59,6 @@ export function LearningCheckpointsWidget({
 					.replace("{total}", String(sampleCheckpoints.length))}
 			</p>
 			<p className="platform-widget-hint">{copy.progressHint[locale]}</p>
-		</figure>
-	);
-}
-
-export function CoachingNotesWidget({
-	locale,
-	caption,
-	explanation,
-	feedback,
-	question,
-}: {
-	locale: Locale;
-	caption: string;
-	explanation: string;
-	feedback: string;
-	question: string;
-}) {
-	return (
-		<figure className="platform-notes-widget">
-			<figcaption className="platform-widget-caption">{caption}</figcaption>
-			<div className="platform-note-original">
-				<p className="platform-preview-label">{coachingCopy.before[locale]}</p>
-				<blockquote>{explanation}</blockquote>
-			</div>
-			<div className="platform-feedback-note">
-				<p className="platform-note-heading">{copy.note[locale]}</p>
-				<dl>
-					<div>
-						<dt>{coachingCopy.gaps[locale]}</dt>
-						<dd>{feedback}</dd>
-					</div>
-					<div>
-						<dt>{coachingCopy.question[locale]}</dt>
-						<dd>{question}</dd>
-					</div>
-				</dl>
-			</div>
 		</figure>
 	);
 }

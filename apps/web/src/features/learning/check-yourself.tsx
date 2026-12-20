@@ -14,8 +14,8 @@ const CHECK_HASH = "#check-yourself";
 
 const copy = {
 	intro: {
-		en: "Apply what you just explored to a guided case with feedback, then to a new case on your own. It's optional: moving on and your study mark don't depend on it.",
-		zh: "把刚刚探索过的内容用到一个有反馈的引导案例上，再独立完成一个新案例。这是可选的：继续学习和学习标记都不依赖它。",
+		en: "Apply what you just explored to a guided case with feedback, then to a new case on your own. It's optional, and nothing is saved.",
+		zh: "把刚刚探索过的内容用到一个有反馈的引导案例上，再独立完成一个新案例。这是可选的，不保存任何记录。",
 	},
 	start: { en: "Start the guided case", zh: "开始引导案例" },
 } as const;
@@ -27,14 +27,12 @@ const copy = {
 export function CheckYourself({
 	lessonId,
 	locale,
-	saveGuest = false,
 }: {
 	lessonId: string;
 	locale: Locale;
-	saveGuest?: boolean;
 }) {
 	const headingId = useId();
-	const [started, setStarted] = useState(saveGuest);
+	const [started, setStarted] = useState(false);
 	const section = useRef<HTMLElement>(null);
 	useEffect(() => {
 		const reveal = () => {
@@ -71,12 +69,7 @@ export function CheckYourself({
 							</p>
 						}
 					>
-						<LearningExercise
-							lessonId={lessonId}
-							saveGuest={saveGuest}
-							mode="check"
-							startNow
-						/>
+						<LearningExercise lessonId={lessonId} mode="check" startNow />
 					</Suspense>
 				</div>
 			) : (

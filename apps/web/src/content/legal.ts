@@ -28,21 +28,15 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 			title: "Privacy policy",
 			intro:
 				"This policy explains how Tradely collects, uses, and protects information when you use the Tradely learning hub at tradely.ai.",
-			lastUpdated: "Last updated: December 16, 2026",
+			lastUpdated: "Last updated: December 20, 2026",
 			sections: [
 				{
 					heading: "Information we collect",
 					paragraphs: [
 						"When you create or use a Tradely account, we receive the identity and contact details provided through Neon Auth, such as your name, email address, and account identifiers.",
-						"We record learning activity needed to operate the hub, including lesson completion, video resume position, content version, and timestamps. If you allow analytics, we also receive limited page-usage, learning-milestone, browser-performance, and error-diagnostic information through PostHog and Google Analytics 4. PostHog additionally records masked session replays and click, movement, and scroll heatmaps to help us understand usability. Replay text and inputs are masked; protected lesson content, images, video, canvas, and embedded frames are blocked. Recordings are retained for 30 days. PostHog may process the client IP for coarse location and bot detection, but the Tradely project discards it instead of storing it with events. Google Analytics may process device and approximate location data for aggregated reporting. Tradely removes query strings from its custom event payloads, and Google Analytics redacts email addresses plus selected sensitive query keys. Tradely does not send lesson text, payment details, or your email address to either analytics provider.",
+						"Lessons and practice are stateless: Tradely does not save lesson completion, practice answers, coaching or video position to an account or database. Visual scene bookmarks stay in your browser on this device. If you allow analytics, we also receive limited page-usage, learning-milestone, browser-performance, and error-diagnostic information through PostHog and Google Analytics 4. PostHog additionally records masked session replays and click, movement, and scroll heatmaps to help us understand usability. Replay text and inputs are masked; protected lesson content, images, video, canvas, and embedded frames are blocked. Recordings are retained for 30 days. PostHog may process the client IP for coarse location and bot detection, but the Tradely project discards it instead of storing it with events. Google Analytics may process device and approximate location data for aggregated reporting. Tradely removes query strings from its custom event payloads, and Google Analytics redacts email addresses plus selected sensitive query keys. Tradely does not send lesson text, payment details, or your email address to either analytics provider.",
 						"Until you choose Allow analytics or Use necessary only, Tradely counts page views anonymously through PostHog, without cookies or browser storage. Each count records the page address without query strings, its title, the referring page, and your browser, operating system, device type, screen size, language and time zone. PostHog tells visitors apart for one day with a hash of the request's IP address and browser details and a secret that changes daily; the Tradely project does not keep the IP address, and these counts are not linked to you or your account. The count ends when you make either choice and does not run if your browser sends Do Not Track. The page that is open when you choose may already have been counted. Google Analytics receives nothing before you allow analytics.",
 						"On the options-traders pages, X posts are shown as Tradely's own cards. Tradely loads no X script, sets no X cookies and loads no image or video from X for them: authors' pictures come through Tradely's own server. Links in a post open on X.",
-					],
-				},
-				{
-					heading: "Optional AI practice coaching",
-					paragraphs: [
-						"If you choose to start an enabled coaching session, Tradely sends the current guided case, your saved explanation and relevant earlier feedback to Anthropic through Vercel AI Gateway. We do not include your email, billing identifiers, other learners or future independent cases. We save your coaching text and feedback in your account until you delete the coaching record or request account deletion. Deleting coaching does not delete original lesson answers. Operational token and cost details are scheduled for removal after 30 days; a minimal reservation marker remains while an unfinished session can still be completed. Coaching text is excluded from product analytics and session replay. Provider processing and retention also follow the applicable provider terms and configuration; we do not promise zero provider retention.",
 					],
 				},
 				{
@@ -62,7 +56,6 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 					heading: "How we use information",
 					bullets: [
 						"Provide, secure, and troubleshoot the learning hub.",
-						"Save your progress and restore video position across devices.",
 						"Support historical purchases and billing requests without restricting free learning.",
 						"Process payments and provide billing support through Stripe.",
 						"With your permission, understand page usage, service reliability, performance, errors, and curriculum usability.",
@@ -78,7 +71,7 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 				{
 					heading: "Retention, deletion, and security",
 					paragraphs: [
-						"We retain account and progress information while it is needed to provide the service, meet legal obligations, resolve disputes, and maintain security. You may request account deletion or correction through Tradely support. Some records may remain in backups or be retained where the law requires it.",
+						"We retain account information while it is needed to provide the service, meet legal obligations, resolve disputes, and maintain security. You may request account deletion or correction through Tradely support. Some records may remain in backups or be retained where the law requires it.",
 						"We use access controls, short-lived media URLs, encrypted transport, and provider security controls appropriate to the information involved. No online service can guarantee absolute security, so please protect your account credentials and contact us promptly about suspected misuse.",
 					],
 				},
@@ -101,7 +94,7 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 			title: "Terms of service",
 			intro:
 				"These terms govern your use of the Tradely learning hub, its curriculum, and member features.",
-			lastUpdated: "Last updated: November 21, 2026",
+			lastUpdated: "Last updated: December 20, 2026",
 			sections: [
 				{
 					heading: "Educational service",
@@ -118,7 +111,7 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 				{
 					heading: "Free learning and previous purchases",
 					paragraphs: [
-						"All current Tradely visual lessons are free. A free account is required to save study marks across devices. Visual scene bookmarks are stored on this device. Earlier exercise records remain available to their owners. Guest practice resets on reload unless you explicitly request to save it. During sign-in, a temporary copy stays in the same browser tab for up to 24 hours and is removed after a confirmed account save or when the tab closes. Optional AI coaching has audience, usage, and shared budget limits and does not certify mastery. Previous purchases and subscriptions remain subject to their original billing terms and applicable refund and tax rules. Existing subscriptions must be canceled separately; free lesson access does not itself cancel them.",
+						"All current Tradely visual lessons are free and need no account. Practice is checked when you submit it and is not saved; it resets when you reload. Visual scene bookmarks are stored on this device. Previous purchases and subscriptions remain subject to their original billing terms and applicable refund and tax rules. Existing subscriptions must be canceled separately; free lesson access does not itself cancel them.",
 					],
 				},
 				{
@@ -219,21 +212,15 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 			title: "隐私政策",
 			intro:
 				"本政策说明你使用 tradely.ai 学习中心时，Tradely 如何收集、使用和保护信息。",
-			lastUpdated: "最后更新：2026 年 12 月 16 日",
+			lastUpdated: "最后更新：2026 年 12 月 20 日",
 			sections: [
 				{
 					heading: "我们收集的信息",
 					paragraphs: [
 						"创建或使用 Tradely 账户时，我们会从 Neon Auth 接收你提交的身份和联系方式，例如姓名、邮箱地址和账户标识符。",
-						"为提供学习中心功能，我们会记录课程完成状态、视频播放位置、内容版本和时间戳。如果你允许分析，我们还会通过 PostHog 和 Google Analytics 4 接收有限的页面使用、学习里程碑、浏览器性能和错误诊断信息。PostHog 还会采集经过遮盖的会话回放以及点击、鼠标移动和滚动热图，以改进易用性。回放文字和输入内容会被遮盖；受保护的课程内容、图片、视频、画布和嵌入页面会被屏蔽。回放保留 30 天。PostHog 可能临时处理客户端 IP 用于粗略地区和机器人识别，但 Tradely 项目会丢弃该 IP，不把它与事件一起保存。Google Analytics 可能处理设备和大致位置数据用于汇总报告。Tradely 会从自定义事件载荷中移除查询参数，Google Analytics 会遮盖邮箱地址和选定的敏感查询键。Tradely 不会向任一分析服务发送课程正文、付款信息或邮箱地址。",
+						"课程与练习不保存状态：Tradely 不会把课程完成情况、练习答案、辅导或视频位置保存到账户或数据库。视觉场景书签只保存在你本设备的浏览器中。如果你允许分析，我们还会通过 PostHog 和 Google Analytics 4 接收有限的页面使用、学习里程碑、浏览器性能和错误诊断信息。PostHog 还会采集经过遮盖的会话回放以及点击、鼠标移动和滚动热图，以改进易用性。回放文字和输入内容会被遮盖；受保护的课程内容、图片、视频、画布和嵌入页面会被屏蔽。回放保留 30 天。PostHog 可能临时处理客户端 IP 用于粗略地区和机器人识别，但 Tradely 项目会丢弃该 IP，不把它与事件一起保存。Google Analytics 可能处理设备和大致位置数据用于汇总报告。Tradely 会从自定义事件载荷中移除查询参数，Google Analytics 会遮盖邮箱地址和选定的敏感查询键。Tradely 不会向任一分析服务发送课程正文、付款信息或邮箱地址。",
 						"在你选择“允许分析”或“仅使用必要功能”之前，Tradely 会通过 PostHog 匿名统计页面浏览，不使用 Cookie 或浏览器存储。每次统计记录不含查询参数的页面地址、页面标题、来源页面，以及你的浏览器、操作系统、设备类型、屏幕尺寸、语言和时区。PostHog 使用请求的 IP 地址和浏览器信息加上每日更换的密钥生成哈希，只在一天内区分访客；Tradely 项目不保留 IP 地址，这些统计也不会与你或你的账户关联。你做出任一选择后，统计即停止；如果浏览器发送“请勿跟踪”（Do Not Track）信号，则不会统计。你做出选择时所在的页面可能已被统计。在你允许分析前，Google Analytics 不会收到任何数据。",
 						"在期权交易者页面，X 帖子以 Tradely 自己的卡片展示。Tradely 不会为此加载 X 的脚本、设置 X 的 Cookie，也不会从 X 加载图片或视频：作者头像经由 Tradely 自己的服务器提供。帖子中的链接会在 X 上打开。",
-					],
-				},
-				{
-					heading: "可选 AI 练习辅导",
-					paragraphs: [
-						"如果你选择开始已开放的辅导，Tradely 会经 Vercel AI Gateway 向 Anthropic 发送当前引导案例、你保存的解释及相关先前反馈，不附带邮箱、账单标识、其他学习者资料或未来独立案例。辅导文字与反馈保存在账户中，直至你删除辅导记录或申请删除账户。删除辅导不会删除原课程答案。运营用 token 与费用明细计划在 30 天后清理，未完成辅导保留必要的最小额度预留标记，以便继续完成。辅导文字不进入产品分析和会话回放。提供方处理与保留还适用其条款和实际配置，我们不承诺提供方零保留。",
 					],
 				},
 				{
@@ -253,7 +240,6 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 					heading: "信息用途",
 					bullets: [
 						"提供、保护和排查学习中心。",
-						"保存课程进度，并在不同设备恢复视频位置。",
 						"处理历史购买和账单请求，不限制免费学习。",
 						"通过 Stripe 处理付款并提供账单支持。",
 						"经你允许，了解页面使用、服务可靠性、性能、错误和课程体验。",
@@ -269,7 +255,7 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 				{
 					heading: "保存期限、删除与安全",
 					paragraphs: [
-						"我们会在提供服务、履行法律义务、处理争议和维护安全所需的期限内保存账户和进度信息。你可以通过 Tradely 支持请求删除或更正账户信息；法律要求或备份需要时，部分记录可能继续保留。",
+						"我们会在提供服务、履行法律义务、处理争议和维护安全所需的期限内保存账户信息。你可以通过 Tradely 支持请求删除或更正账户信息；法律要求或备份需要时，部分记录可能继续保留。",
 						"我们使用访问控制、短期媒体地址、加密传输和供应商安全控制来保护信息。任何在线服务都无法保证绝对安全，请保护账户凭据并及时报告可疑使用。",
 					],
 				},
@@ -290,7 +276,7 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 		terms: {
 			title: "服务条款",
 			intro: "本条款约束你对 Tradely 学习中心、课程内容和会员功能的使用。",
-			lastUpdated: "最后更新：2026 年 11 月 21 日",
+			lastUpdated: "最后更新：2026 年 12 月 20 日",
 			sections: [
 				{
 					heading: "教育服务",
@@ -307,7 +293,7 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 				{
 					heading: "免费学习与历史购买",
 					paragraphs: [
-						"所有现有 Tradely 视觉课程均免费。跨设备保存学习标记需要免费账户，视觉场景书签保存在本设备。以前的练习记录仍供其所有者查看。访客练习在刷新后重置，除非你明确选择保存。登录期间，临时副本会在同一浏览器标签页保留最多 24 小时，并在确认保存到账户后或关闭标签页时移除。可选 AI 辅导受开放范围、使用次数与共享预算限制，不代表掌握认证。历史购买和订阅仍适用原有账单条款及相关退款和税务规则。已有订阅需单独取消，免费学习不会自动取消订阅。",
+						"所有现有 Tradely 视觉课程均免费，无需账户。练习在提交时检查，不会保存，刷新后重置。视觉场景书签保存在本设备。历史购买和订阅仍适用原有账单条款及相关退款和税务规则。已有订阅需单独取消，免费学习不会自动取消订阅。",
 					],
 				},
 				{

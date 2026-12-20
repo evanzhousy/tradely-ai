@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAnalytics } from "@/analytics/context";
-import { authIsConfigured } from "@/auth/client";
 import { PracticeCard } from "@/components/practice-card";
-import { getTradingFlowLab } from "@/content/tradingflow-labs";
-import type { GuestSaveIntent } from "@/domain/guest-learning";
 import {
 	type LearningAction,
 	type LearningFailure,
@@ -12,13 +9,6 @@ import {
 } from "@/domain/learning/types";
 import { useI18n } from "@/i18n/provider";
 import { previewLearning } from "@/server/learning";
-import {
-	guestPromptWasShown,
-	markGuestPromptShown,
-	prepareGuestHandoff,
-	readGuestHandoff,
-} from "./guest-handoff";
-import { guestSaveCopy } from "./guest-save-copy";
 import { LearningScreen } from "./learning-screen";
 
 const seenKey = (lessonId: string) => `tradely:case-seen:v1:${lessonId}`;
@@ -59,12 +49,10 @@ function sawIndependent(view: LearningView) {
 
 export function PreviewLearning({
 	lessonId,
-	currentUserId = null,
 	mode,
 	startNow = false,
 }: {
 	lessonId: string;
-	currentUserId?: string | null;
 	mode?: "practice" | "check";
 	/** The learner already chose to start, so skip the card's own start step. */
 	startNow?: boolean;
@@ -91,80 +79,17 @@ export function PreviewLearning({
 		restart: boolean;
 	} | null>(null);
 	const generation = useRef(0);
-	const [prominent, setProminent] = useState(false);
-	const [storageError, setStorageError] = useState(false);
-	const [accountMismatch, setAccountMismatch] = useState(false);
-	const [restoring, setRestoring] = useState(false);
-	const restored = useRef(false);
-	const promptChecked = useRef(false);
+	const started = useRef(false);
 	const pin = useRef<
 		| { scenarioId: string; scenarioVersion: number; contentVersion: number }
 		| undefined
 	>(undefined);
 
-	useEffect(() => {
-		if (
-			!view?.result ||
-			promptChecked.current ||
-			!authIsConfigured ||
-			getTradingFlowLab(lessonId)
-		)
-			return;
-		promptChecked.current = true;
-		try {
-			if (guestPromptWasShown(sessionStorage)) return;
-			markGuestPromptShown(sessionStorage);
-			setProminent(true);
-			if (consent === "granted")
-				capture("guest_signup_prompt_shown", { lesson_id: lessonId });
-		} catch {
-			setProminent(true);
-		}
-	}, [view?.result, capture, consent, lessonId]);
-	const saveGuest = (intent: GuestSaveIntent) => {
-		if (!view || !pin.current || pending.current) return;
-		try {
-			const pendingSave = readGuestHandoff(lessonId, sessionStorage);
-			if (
-				pendingSave.status === "ready" &&
-				pendingSave.handoff.boundUserId &&
-				pendingSave.handoff.boundUserId !== currentUserId
-			) {
-				setAccountMismatch(true);
-				return;
-			}
-			prepareGuestHandoff(
-				{
-					lessonId,
-					...pin.current,
-					actions: actions.current,
-					variant: variant.current,
-					intent,
-					...(repeat.current ? { repeat: true as const } : {}),
-				},
-				sessionStorage,
-			);
-			capture("guest_work_save_requested", { lesson_id: lessonId, intent });
-			const target = `/learn/${encodeURIComponent(lessonId)}?saveGuest=1`;
-			window.location.assign(
-				`/auth/sign-in?returnTo=${encodeURIComponent(target)}`,
-			);
-		} catch {
-			setStorageError(true);
-		}
-	};
-	const dismiss = () => {
-		setProminent(false);
-		try {
-			markGuestPromptShown(sessionStorage);
-		} catch {}
-		capture("guest_signup_prompt_dismissed", { lesson_id: lessonId });
-	};
 	useEffect(
 		() => () => {
 			generation.current++;
 			pending.current = false;
-			restored.current = false;
+			started.current = false;
 		},
 		[],
 	);
@@ -173,16 +98,13 @@ export function PreviewLearning({
 			next: LearningAction[],
 			nextVariant = variant.current,
 			restart = false,
-			restore = false,
-			restoredRepeat?: boolean,
 		) => {
 			if (pending.current) return;
 			seen.current ??= readSeen(lessonId);
 			const seenVariants = seen.current;
 			// A fresh attempt is a repeat when this tab already showed its case's answers.
 			const nextRepeat =
-				restoredRepeat ??
-				(next.length === 0 ? seenVariants.has(nextVariant) : repeat.current);
+				next.length === 0 ? seenVariants.has(nextVariant) : repeat.current;
 			failedRequest.current = { actions: next, variant: nextVariant, restart };
 			const consentAtAction = consent === "granted";
 			pending.current = true;
@@ -213,7 +135,7 @@ export function PreviewLearning({
 						scenario_id: response.view.scenarioId,
 						scenario_version: response.view.scenarioVersion,
 					};
-					if (!restore && !analyticsRun.current.started) {
+					if (!analyticsRun.current.started) {
 						analyticsRun.current.started = true;
 						if (consentAtAction)
 							analyticsRun.current.tracked = capture(
@@ -221,11 +143,7 @@ export function PreviewLearning({
 								properties,
 							);
 					}
-					if (
-						!restore &&
-						response.view.result &&
-						!analyticsRun.current.submitted
-					) {
+					if (response.view.result && !analyticsRun.current.submitted) {
 						analyticsRun.current.submitted = true;
 						if (consentAtAction && analyticsRun.current.tracked)
 							capture("preview_exercise_submitted", {
@@ -257,61 +175,24 @@ export function PreviewLearning({
 				if (current === generation.current) {
 					pending.current = false;
 					setBusy(false);
-					setRestoring(false);
 				}
 			}
 		},
 		[capture, consent, lessonId],
 	);
 	useEffect(() => {
-		if (restored.current) return;
-		restored.current = true;
-		let resumed = false;
-		try {
-			const loaded = readGuestHandoff(lessonId, sessionStorage);
-			if (loaded.status === "ready") {
-				if (
-					loaded.handoff.boundUserId &&
-					loaded.handoff.boundUserId !== currentUserId
-				) {
-					setAccountMismatch(true);
-					return;
-				}
-				const work = loaded.handoff.work;
-				pin.current = {
-					scenarioId: work.scenarioId,
-					scenarioVersion: work.scenarioVersion,
-					contentVersion: work.contentVersion,
-				};
-				setRestoring(true);
-				resumed = true;
-				void run(work.actions, work.variant, false, true, work.repeat === true);
-			}
-		} catch {
-			/* Guest practice still works when storage is unavailable. */
-		}
-		if (!resumed && startNow) void run([], 0, false);
-	}, [currentUserId, lessonId, run, startNow]);
+		if (started.current) return;
+		started.current = true;
+		if (startNow) void run([], 0, false);
+	}, [run, startNow]);
 	return (
 		<>
-			{accountMismatch ? (
-				<p role="alert">{guestSaveCopy.account_changed[locale]}</p>
-			) : null}
-			{restoring ? (
-				<p role="status">{guestSaveCopy.restoring[locale]}</p>
-			) : null}
 			<LearningScreen
-				guestSave={
-					authIsConfigured
-						? { onSave: saveGuest, onDismiss: dismiss, prominent, storageError }
-						: undefined
-				}
 				lessonId={lessonId}
 				locale={locale}
 				view={view}
 				busy={busy}
 				error={error}
-				persistence="preview"
 				mode={mode}
 				onOpen={(restart) => {
 					if (pending.current) return;
