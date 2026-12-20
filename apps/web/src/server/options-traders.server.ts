@@ -5,7 +5,7 @@ import type {
 	SavedPost,
 	TraderProfile,
 } from "@/features/options-traders/model";
-import { topPostsByViews } from "@/features/options-traders/model";
+import { snapshotPosts } from "@/features/options-traders/model";
 import { plainText, rowSchema } from "./notion.server";
 import {
 	type AuthorRow,
@@ -225,7 +225,7 @@ export function buildLiveSnapshot(read: XRead, syncedAt: string): PostSnapshot {
 			lastAttemptedAt: syncedAt,
 			status: "success",
 		},
-		posts: topPostsByViews(read.posts),
+		posts: snapshotPosts(read.posts),
 		postsThrough: read.through,
 	};
 }

@@ -34,7 +34,8 @@ export type OptionsListFilter =
 	| "topic"
 	| "clear"
 	| "subreddit"
-	| "sort";
+	| "sort"
+	| "older";
 
 type VisualLessonEventProperties = {
 	lesson_id: string;

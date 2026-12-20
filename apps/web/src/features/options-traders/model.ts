@@ -110,7 +110,7 @@ export type PostSnapshot = {
 	digestWindow: { from: string; to: string };
 	freshness: SnapshotFreshness;
 	posts: SavedPost[];
-	/** The newest post the read found, shown or not: a page lists only the most-viewed. */
+	/** The newest post the read found, shown or not. */
 	postsThrough: string | null;
 };
 
@@ -156,6 +156,44 @@ export function topPostsByViews<
 			return seen < MAX_POSTS_PER_AUTHOR;
 		})
 		.slice(0, MAX_SAVED_POSTS);
+}
+
+/** The home feed opens on the posts from the 24 hours that end at the newest one. */
+export const LATEST_HOURS = 24;
+/** At most this many of those are kept, newest first, ahead of the most-viewed posts. */
+const MAX_LATEST_POSTS = 250;
+
+/** When the latest posts start: {@link LATEST_HOURS} before the newest post, or null with none. */
+export function latestFrom(
+	posts: readonly Pick<SavedPost, "postedAt">[],
+): number | null {
+	if (posts.length === 0) return null;
+	const newest = Math.max(...posts.map((post) => Date.parse(post.postedAt)));
+	return newest - LATEST_HOURS * 3_600_000;
+}
+
+/**
+ * The posts the saved snapshot keeps: every post from the latest 24 hours (newest first), which the
+ * home feed shows, then the most-viewed of the rest, a few per author, up to {@link MAX_SAVED_POSTS}.
+ */
+export function snapshotPosts<
+	Post extends Pick<SavedPost, "id" | "handle" | "views" | "postedAt">,
+>(posts: readonly Post[]): Post[] {
+	const from = latestFrom(posts);
+	const latest = posts
+		.filter((post) => from !== null && Date.parse(post.postedAt) >= from)
+		.sort(
+			(a, b) =>
+				Date.parse(b.postedAt) - Date.parse(a.postedAt) ||
+				a.id.localeCompare(b.id),
+		)
+		.slice(0, MAX_LATEST_POSTS);
+	const kept = new Set(latest.map((post) => post.id));
+	const rest = topPostsByViews(posts.filter((post) => !kept.has(post.id)));
+	return [
+		...latest,
+		...rest.slice(0, Math.max(0, MAX_SAVED_POSTS - latest.length)),
+	];
 }
 
 /** Platform first, then reach: views on X, score on Reddit; then post count, then handle. */

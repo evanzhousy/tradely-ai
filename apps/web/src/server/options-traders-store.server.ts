@@ -73,7 +73,7 @@ const READ_TIMEOUT_MS = 60_000;
 const RETRY_MS = 60_000;
 
 /** The record's shape is in the key, so a deploy that changes it starts from Notion, not a stale shape. */
-const CACHE_KEY = "options-traders/snapshot/v4";
+const CACHE_KEY = "options-traders/snapshot/v5";
 /** Set while one instance reads, so another doesn't start a second read against Notion's rate. */
 const READING_KEY = "options-traders/reading/v1";
 const CACHE_TTL_SECONDS = 14 * 86_400;

@@ -1,6 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 
-import type { XPageData } from "@/features/options-traders/feed-model";
+import {
+	type OlderPostsPage,
+	TRADE_KINDS,
+	type XPageData,
+} from "@/features/options-traders/feed-model";
 import type { TraderListData } from "@/features/options-traders/trader-list-model";
 
 /**
@@ -58,3 +63,24 @@ export const getRedditPage = createServerFn({ method: "GET" }).handler(
 		return loadRedditPage();
 	},
 );
+
+/** The home feed's older posts, a page at a time, for "Show older posts" and the scroll after it. */
+export const getOlderPosts = createServerFn({ method: "GET" })
+	.validator(
+		z.object({
+			before: z.object({
+				postedAt: z.iso.datetime({ offset: true }),
+				id: z.string().regex(/^\d{15,25}$/),
+			}),
+			ticker: z.string().min(1).max(30).nullable(),
+			kind: z.enum(TRADE_KINDS).nullable(),
+			languages: z
+				.array(z.string().regex(/^(?:[a-z]{2,3}|other)$/))
+				.max(20)
+				.nullable(),
+		}),
+	)
+	.handler(async ({ data }): Promise<OlderPostsPage> => {
+		const { olderPosts } = await import("./older-posts.server");
+		return olderPosts(data);
+	});

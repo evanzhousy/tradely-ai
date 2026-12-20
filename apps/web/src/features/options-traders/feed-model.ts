@@ -7,6 +7,7 @@ import type {
 	SavedPost,
 	SnapshotFreshness,
 } from "./model";
+import { latestFrom } from "./model";
 
 /**
  * The X page is its posts: one grid narrowed by ticker, kind of trade and the post's language.
@@ -63,7 +64,9 @@ export type XPage = {
 	postsThrough: string | null;
 	/** The first and last time the collector read these posts' numbers, or null with no reading. */
 	metricsChecked: { from: string; to: string } | null;
-	/** Most viewed first. */
+	/** The 24 hours of posts the feed opens on, from the first to the newest post; null with none. */
+	latest: { from: string; to: string } | null;
+	/** The latest posts, newest first; older ones load from the server as a reader scrolls. */
 	posts: FeedPost[];
 	/** The authors of those posts, and no one else. */
 	authors: PostAuthor[];
@@ -107,7 +110,7 @@ export function previewText(text: string): string {
 
 export const byViews = (a: FeedPost, b: FeedPost) =>
 	(b.views ?? -1) - (a.views ?? -1) || a.id.localeCompare(b.id);
-const byNewest = (a: FeedPost, b: FeedPost) =>
+export const byNewest = (a: FeedPost, b: FeedPost) =>
 	Date.parse(b.postedAt) - Date.parse(a.postedAt) || a.id.localeCompare(b.id);
 
 /** A saved post as a card shows it: the text cut to a preview, the kind one the chips know. */
@@ -150,10 +153,16 @@ export function toXPage(snapshot: LiveSnapshot): XPage {
 	const profiles = byHandle(
 		(snapshot.profiles ?? []).filter((profile) => profile.platform === "x.com"),
 	);
+	const from = latestFrom(snapshot.posts);
 	const posts = snapshot.posts
-		.filter((post) => profiles.has(post.handle.toLowerCase()))
+		.filter(
+			(post) =>
+				profiles.has(post.handle.toLowerCase()) &&
+				from !== null &&
+				Date.parse(post.postedAt) >= from,
+		)
 		.map(toFeedPost)
-		.sort(byViews);
+		.sort(byNewest);
 	const authors = [...byHandle(posts).keys()].flatMap((key) => {
 		const profile = profiles.get(key);
 		return profile
@@ -166,6 +175,14 @@ export function toXPage(snapshot: LiveSnapshot): XPage {
 		freshness: snapshot.freshness,
 		postsThrough: snapshot.postsThrough,
 		metricsChecked: metricsRange(snapshot.posts),
+		latest:
+			posts.length > 0
+				? {
+						from: posts.reduce((a, b) => (a.postedAt < b.postedAt ? a : b))
+							.postedAt,
+						to: posts[0]?.postedAt ?? "",
+					}
+				: null,
 		posts,
 		authors,
 	};
@@ -187,7 +204,7 @@ export const DEFAULT_FEED_FILTERS: FeedFilters = {
 	ticker: "all",
 	kind: "all",
 	language: "default",
-	sort: "views",
+	sort: "newest",
 };
 
 const inLanguage = (post: FeedPost, language: string, locale: Locale) =>
@@ -271,6 +288,34 @@ export const byHandle = <Author extends Pick<PostAuthor, "handle">>(
 
 /** Posts the grid shows before a reader asks for more, and how many more each time. */
 export const FEED_STEP = 20;
+/** How far back "Show older posts" goes. */
+export const OLDER_MAX_DAYS = 90;
+
+/** Where the next page of older posts starts: just before this post. */
+export type OlderCursor = { postedAt: string; id: string };
+/** What the feed asks the server for: older posts that match its filters. */
+export type OlderPostsRequest = {
+	before: OlderCursor;
+	ticker: string | null;
+	kind: TradeKind | null;
+	/** Null for every language. */
+	languages: string[] | null;
+};
+export type OlderPostsPage = {
+	posts: FeedPost[];
+	authors: PostAuthor[];
+	/** Null once nothing older is left in the {@link OLDER_MAX_DAYS} days. */
+	next: OlderCursor | null;
+};
+
+/** The languages a filter's choice stands for, or null for all of them. */
+export function filterLanguages(
+	language: string,
+	locale: Locale,
+): string[] | null {
+	if (language === "all") return null;
+	return language === "default" ? [...readerLanguages(locale)] : [language];
+}
 
 /** The structured data's list: the posts a first visit in this locale shows, in their order. */
 export function firstScreenPosts(
