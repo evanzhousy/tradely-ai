@@ -55,3 +55,14 @@ export async function sitemapTickers(): Promise<string[]> {
 		.filter((item) => /^[A-Z0-9.]{1,10}$/.test(item.ticker))
 		.map((item) => item.ticker);
 }
+
+/** Every ticker the stored read has posts for, most posted first, for the header's symbol search. */
+export async function tickerIndexImpl(): Promise<
+	{ ticker: string; posts: number }[]
+> {
+	const state = await loadStore({ wait: false });
+	if (state.kind !== "ready") return [];
+	return topTickers(allPosts(state.data), 1000).filter((item) =>
+		/^[A-Z0-9.]{1,10}$/.test(item.ticker),
+	);
+}

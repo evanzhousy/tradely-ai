@@ -12,6 +12,7 @@ import { useI18n } from "@/i18n/provider";
 import { AuthControls } from "./auth-controls";
 import { TradelyBrand } from "./brand";
 import { LocaleSwitcher } from "./locale-switcher";
+import { SymbolSearch } from "./symbol-search";
 import { ThemeToggle } from "./theme-toggle";
 
 // Guides and the trader directory are written in English only; Chinese readers are told so.
@@ -78,6 +79,10 @@ export default function Header() {
 				</div>
 
 				<div className="flex items-center gap-0.5 sm:gap-1.5">
+					<SymbolSearch
+						shortcut
+						className="me-1 hidden w-44 md:block xl:w-56"
+					/>
 					<HeroLink
 						href="https://app.tradingflow.com/?utm_source=tradely&utm_medium=header"
 						onClick={() =>
@@ -137,6 +142,10 @@ export default function Header() {
 											className="flex flex-col gap-1"
 											aria-label={t("nav.mobile")}
 										>
+											<SymbolSearch
+												className="mb-3 md:hidden"
+												onNavigate={() => setMenuOpen(false)}
+											/>
 											<NavigationLinks
 												mobile
 												onNavigate={() => setMenuOpen(false)}
