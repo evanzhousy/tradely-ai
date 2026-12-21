@@ -1279,26 +1279,22 @@
 		0 0 0 1px var(--border),
 		0 24px 60px rgb(0 0 0 / 18%);
 }
-/* X's own embed card, opened over a post's card: X draws its border and corners. */
+/* X's own embed, opened over a post's card: X's widget draws its border and corners. */
 .feed-card-embed {
-	border-radius: 12px;
+	border-radius: 14px;
 	background: var(--card);
 	box-shadow: 0 24px 60px rgb(0 0 0 / 18%);
 }
-.x-embed .react-tweet-theme {
-	--tweet-container-margin: 0;
-	--tweet-body-font-size: 1rem;
-	--tweet-body-line-height: 1.45rem;
-	max-width: none;
-	min-width: 0;
+.x-embed .twitter-tweet {
+	margin: 0 !important;
 }
-.x-embed-full-text {
-	margin: 0.25rem 0 0.75rem;
-	font-size: var(--tweet-body-font-size);
-	line-height: var(--tweet-body-line-height);
-	color: var(--tweet-font-color);
-	white-space: pre-line;
-	overflow-wrap: anywhere;
+/* While X draws, its box keeps the panel's width but takes no room and can't be seen. */
+.x-embed-pending {
+	position: absolute;
+	inset-inline: 0;
+	top: 0;
+	visibility: hidden;
+	pointer-events: none;
 }
 .feed-tag {
 	padding: 2px 8px;
