@@ -1279,6 +1279,27 @@
 		0 0 0 1px var(--border),
 		0 24px 60px rgb(0 0 0 / 18%);
 }
+/* X's own embed card, opened over a post's card: X draws its border and corners. */
+.feed-card-embed {
+	border-radius: 12px;
+	background: var(--card);
+	box-shadow: 0 24px 60px rgb(0 0 0 / 18%);
+}
+.x-embed .react-tweet-theme {
+	--tweet-container-margin: 0;
+	--tweet-body-font-size: 1rem;
+	--tweet-body-line-height: 1.45rem;
+	max-width: none;
+	min-width: 0;
+}
+.x-embed-full-text {
+	margin: 0.25rem 0 0.75rem;
+	font-size: var(--tweet-body-font-size);
+	line-height: var(--tweet-body-line-height);
+	color: var(--tweet-font-color);
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
 .feed-tag {
 	padding: 2px 8px;
 	border-radius: 6px;

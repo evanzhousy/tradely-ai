@@ -1,9 +1,9 @@
 import { cn } from "@tradely/ui/lib/utils";
 import { ArrowUpRightIcon, XIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-
+import type { Tweet } from "react-tweet/api";
 import { useAnalytics } from "@/analytics/context";
-import { getPostText } from "@/server/options-traders";
+import { getPostEmbed, getPostText } from "@/server/options-traders";
 import { PlatformIcon } from "./brand-icons";
 import {
 	type FeedPost,
@@ -15,6 +15,7 @@ import { KIND_TEXT, useFormatDay } from "./feed-ui";
 import { formatMetric } from "./model";
 import { TraderAvatar } from "./trader-avatar";
 import { useUiText } from "./ui-text";
+import { XEmbed } from "./x-embed";
 
 const textLanguage = (language: string) =>
 	language === "other" ? undefined : language;
@@ -79,6 +80,19 @@ const loadFullText = (id: string) => {
 	}
 	return text;
 };
+/** X's own data for posts already asked about, by post id; null when X has none. */
+const embeds = new Map<string, Promise<Tweet | null>>();
+const loadEmbed = (id: string) => {
+	let embed = embeds.get(id);
+	if (!embed) {
+		embed = getPostEmbed({ data: { id } }).catch(() => {
+			embeds.delete(id);
+			return null;
+		});
+		embeds.set(id, embed);
+	}
+	return embed;
+};
 /** How long a mouse rests on a card before the whole post opens over it. */
 const HOVER_MS = 350;
 const useIsomorphicLayoutEffect =
@@ -110,6 +124,8 @@ export function XPostCard({
 	const [clamped, setClamped] = useState(post.truncated);
 	const [open, setOpen] = useState<"hover" | "pinned" | null>(null);
 	const [full, setFull] = useState<string | null>(null);
+	// Undefined until X answers; null when X has no embed, and the card's own text shows instead.
+	const [embed, setEmbed] = useState<Tweet | null | undefined>(undefined);
 	const [loading, setLoading] = useState(false);
 
 	// A post shorter than the cut can still run past the card's six lines.
@@ -143,15 +159,20 @@ export function XPostCard({
 
 	function show(mode: "hover" | "pinned") {
 		setOpen(mode);
+		if (embed === undefined) {
+			setLoading(true);
+			void loadEmbed(post.id).then((tweet) => {
+				setEmbed(tweet);
+				setLoading(false);
+			});
+		}
 		// A tapped card may sit under the sticky header; bring the opened post's top into view.
 		if (mode === "pinned")
 			requestAnimationFrame(() =>
 				panel.current?.scrollIntoView({ block: "nearest" }),
 			);
 		if (!post.truncated || full !== null) return;
-		setLoading(true);
 		void loadFullText(post.id).then((text) => {
-			setLoading(false);
 			if (text) setFull(text);
 		});
 	}
@@ -161,7 +182,7 @@ export function XPostCard({
 			ref={card}
 			className={cn("relative", open && "z-30")}
 			onPointerEnter={(event) => {
-				if (event.pointerType !== "mouse" || !clamped || open) return;
+				if (event.pointerType !== "mouse" || open) return;
 				timer.current = setTimeout(() => show("hover"), HOVER_MS);
 			}}
 			onPointerLeave={() => {
@@ -196,31 +217,47 @@ export function XPostCard({
 					ref={panel}
 					role="dialog"
 					aria-label={t("optionsTraders.fullPost", { handle: author.handle })}
-					className="trader-surface feed-card feed-card-full absolute inset-x-0 top-0 scroll-mt-24"
+					aria-busy={loading}
+					className={cn(
+						"feed-card-full absolute inset-x-0 top-0 scroll-mt-24",
+						embed ? "feed-card-embed" : "trader-surface feed-card",
+						loading && "feed-card-loading",
+					)}
 				>
-					<CardBody
-						post={post}
-						author={author}
-						position={position}
-						placement={placement}
-						text={full ?? post.text}
-						after={
-							loading ? (
-								<p lang={lang} className="text-muted-foreground text-sm">
-									{t("optionsTraders.loadingFullPost")}
-								</p>
-							) : null
-						}
-					/>
-					<button
-						type="button"
-						lang={lang}
-						onClick={() => setOpen(null)}
-						aria-label={t("common.close")}
-						className="absolute end-3 top-3 rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
-					>
-						<XIcon aria-hidden="true" size={16} />
-					</button>
+					{embed ? (
+						<XEmbed
+							tweet={embed}
+							fullText={full ?? (post.truncated ? null : post.text)}
+							language={post.language === "other" ? undefined : post.language}
+						/>
+					) : (
+						<CardBody
+							post={post}
+							author={author}
+							position={position}
+							placement={placement}
+							text={full ?? post.text}
+							after={
+								loading ? (
+									<p lang={lang} className="text-muted-foreground text-sm">
+										{t("optionsTraders.loadingFullPost")}
+									</p>
+								) : null
+							}
+						/>
+					)}
+					{/* X's embed has its own logo in that corner; Escape or a click outside closes it. */}
+					{embed ? null : (
+						<button
+							type="button"
+							lang={lang}
+							onClick={() => setOpen(null)}
+							aria-label={t("common.close")}
+							className="absolute end-3 top-3 rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+						>
+							<XIcon aria-hidden="true" size={16} />
+						</button>
+					)}
 				</div>
 			) : null}
 		</article>
