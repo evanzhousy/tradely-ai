@@ -49,6 +49,7 @@ export function TradingViewWidget({
 	label,
 	className,
 	fallback = null,
+	onFailedChange,
 }: {
 	widget: keyof typeof SCRIPTS;
 	config: Record<string, unknown>;
@@ -56,9 +57,14 @@ export function TradingViewWidget({
 	label: string;
 	className?: string;
 	fallback?: ReactNode;
+	/** Hears whether the widget failed, so a page can word one notice for several widgets. */
+	onFailedChange?: (failed: boolean) => void;
 }) {
 	const holder = useRef<HTMLDivElement>(null);
 	const [failed, setFailed] = useState(false);
+	const report = useRef(onFailedChange);
+	report.current = onFailedChange;
+	useEffect(() => report.current?.(failed), [failed]);
 	const { resolvedTheme } = useTheme();
 	const { locale } = useI18n();
 	const theme = resolvedTheme === "dark" ? "dark" : "light";

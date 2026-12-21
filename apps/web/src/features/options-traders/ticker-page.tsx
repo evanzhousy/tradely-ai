@@ -1,4 +1,5 @@
 import { buttonVariants } from "@tradely/ui/components/button";
+import { type ReactNode, useState } from "react";
 import { AppLink } from "@/components/app-link";
 import { EnglishOnlyNote } from "@/components/english-only-note";
 import { PageIntro } from "@/components/page-intro";
@@ -23,9 +24,30 @@ const day = (iso: string) =>
 		timeZone: "UTC",
 	});
 
-/** TradingView's quote and chart for the ticker: its logo, live price, day's move and price history. */
+/** Why TradingView's frames can stay empty, for the notices below. */
+const BLOCKED_WHY =
+	"A content blocker or a browser that doesn't allow outside frames can stop it.";
+
+function MarketNotice({ children }: { children: ReactNode }) {
+	return (
+		<p
+			role="status"
+			className="trader-surface p-4 text-muted-foreground text-sm"
+		>
+			{children} {BLOCKED_WHY} The TradingView link below still opens it.
+		</p>
+	);
+}
+
+/**
+ * TradingView's quote and chart for the ticker: its logo, live price, day's move and price history.
+ * Each widget that can't draw gets its own notice in its place; when both fail, one notice says so.
+ */
 function Market({ symbol }: { symbol: string }) {
 	const name = tradingViewSymbol(symbol);
+	const [quoteFailed, setQuoteFailed] = useState(false);
+	const [chartFailed, setChartFailed] = useState(false);
+	const both = quoteFailed && chartFailed;
 	return (
 		<section aria-labelledby="market-title" className="flex flex-col gap-3">
 			<h2 id="market-title" className="sr-only">
@@ -36,12 +58,13 @@ function Market({ symbol }: { symbol: string }) {
 				label={`$${symbol} quote`}
 				config={{ symbol: name, width: "100%" }}
 				className="trader-surface min-h-[11rem] overflow-hidden px-2 py-1"
+				onFailedChange={setQuoteFailed}
 				fallback={
-					<p className="trader-surface p-4 text-muted-foreground text-sm">
-						TradingView's live quote and chart for ${symbol} didn't load in this
-						browser. A content blocker or a browser that doesn't allow outside
-						frames can stop them. The link below opens them on TradingView.
-					</p>
+					<MarketNotice>
+						{both
+							? `TradingView's live quote and price chart for $${symbol} didn't load in this browser.`
+							: `TradingView's live quote for $${symbol} didn't load in this browser.`}
+					</MarketNotice>
 				}
 			/>
 			<TradingViewWidget
@@ -60,6 +83,15 @@ function Market({ symbol }: { symbol: string }) {
 					support_host: "https://www.tradingview.com",
 				}}
 				className="trader-surface h-[26rem] overflow-hidden sm:h-[30rem]"
+				onFailedChange={setChartFailed}
+				fallback={
+					both ? null : (
+						<MarketNotice>
+							TradingView's price chart for ${symbol} didn't load in this
+							browser.
+						</MarketNotice>
+					)
+				}
 			/>
 			<p className="text-muted-foreground text-xs">
 				Quote and chart by TradingView.{" "}
@@ -67,7 +99,7 @@ function Market({ symbol }: { symbol: string }) {
 					href={tradingViewUrl(symbol)}
 					target="_blank"
 					rel="noopener noreferrer"
-					className="trader-link underline underline-offset-4"
+					className="trader-link font-medium underline underline-offset-4"
 				>
 					Open ${symbol} on TradingView
 				</a>
