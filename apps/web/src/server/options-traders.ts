@@ -93,11 +93,3 @@ export const getPostText = createServerFn({ method: "GET" })
 		const { postTextImpl } = await import("./post-text.server");
 		return postTextImpl(data.id);
 	});
-
-/** X's own data for one post, for the embed card a reader opens; null when X has none. */
-export const getPostEmbed = createServerFn({ method: "GET" })
-	.validator(z.object({ id: z.string().regex(/^\d{15,25}$/) }))
-	.handler(async ({ data }) => {
-		const { postEmbedImpl } = await import("./post-text.server");
-		return postEmbedImpl(data.id);
-	});
