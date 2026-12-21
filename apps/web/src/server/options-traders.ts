@@ -85,3 +85,11 @@ export const getOlderPosts = createServerFn({ method: "GET" })
 		const { olderPosts } = await import("./older-posts.server");
 		return olderPosts(data);
 	});
+
+/** One X post's whole text, for a card a reader opens; the card shows the opening until it arrives. */
+export const getPostText = createServerFn({ method: "GET" })
+	.validator(z.object({ id: z.string().regex(/^\d{15,25}$/) }))
+	.handler(async ({ data }) => {
+		const { postTextImpl } = await import("./post-text.server");
+		return postTextImpl(data.id);
+	});
