@@ -41,6 +41,8 @@ export type FeedPost = {
 	postedAt: string;
 	/** The post's opening, at most {@link PREVIEW_LENGTH} characters; the card links to X for all of it. */
 	text: string;
+	/** Whether {@link text} was cut; the card then loads the whole post when a reader opens it. */
+	truncated: boolean;
 	language: string;
 	/** Fundamentals, Technicals or Options flow, as the collection filed it; null when unfiled. */
 	topic: PostTopic | null;
@@ -101,6 +103,11 @@ const TRAILING_LINKS = /(?:\s*https:\/\/t\.co\/\w+)+\s*$/u;
 // Made on first use: only the server cuts previews, and a browser without Segmenter still loads.
 let graphemes: Intl.Segmenter | undefined;
 
+/** A post's whole text as a card shows it: without the trailing t.co links that stand for its media. */
+export function fullText(text: string): string {
+	return text.replace(TRAILING_LINKS, "") || text;
+}
+
 export function previewText(text: string): string {
 	const trimmed = text.replace(TRAILING_LINKS, "") || text;
 	if (trimmed.length <= PREVIEW_LENGTH) return trimmed;
@@ -127,6 +134,7 @@ export function toFeedPost(post: SavedPost): FeedPost {
 		handle: post.handle,
 		postedAt: post.postedAt,
 		text: previewText(post.text),
+		truncated: previewText(post.text) !== fullText(post.text),
 		language: post.language,
 		topic: post.topic,
 		// "Other" is the source's placeholder, not a ticker a reader can look up.

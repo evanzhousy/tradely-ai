@@ -1270,6 +1270,15 @@
 	min-width: 0;
 	padding: 20px 22px;
 }
+/* The whole post, opened over its card: as wide as the card, scrolling when it runs long. */
+.feed-card-full {
+	max-height: min(70vh, 40rem);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	box-shadow:
+		0 0 0 1px var(--border),
+		0 24px 60px rgb(0 0 0 / 18%);
+}
 .feed-tag {
 	padding: 2px 8px;
 	border-radius: 6px;

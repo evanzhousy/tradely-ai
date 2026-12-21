@@ -234,6 +234,9 @@ const messages = {
 		"optionsTraders.postMetrics":
 			"{views} views · {likes} likes · {reposts} reposts",
 		"optionsTraders.openOnX": "Open on X",
+		"optionsTraders.showFullPost": "Show full post",
+		"optionsTraders.fullPost": "Full post by @{handle}",
+		"optionsTraders.loadingFullPost": "Loading the rest of the post…",
 		"optionsTraders.postBy": "post by @{handle}, {date}",
 		"optionsTraders.filedUnder": "Filed under:",
 		"optionsTraders.postList": "Posts",
@@ -694,6 +697,9 @@ const messages = {
 		"optionsTraders.postMetrics":
 			"{views} 次浏览 · {likes} 次点赞 · {reposts} 次转发",
 		"optionsTraders.openOnX": "在 X 上打开",
+		"optionsTraders.showFullPost": "查看全文",
+		"optionsTraders.fullPost": "@{handle} 的帖子全文",
+		"optionsTraders.loadingFullPost": "正在加载全文…",
 		"optionsTraders.postBy": "@{handle} 的帖子，{date}",
 		"optionsTraders.filedUnder": "归类为：",
 		"optionsTraders.postList": "帖子",
