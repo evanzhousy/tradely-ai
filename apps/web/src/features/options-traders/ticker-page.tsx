@@ -5,6 +5,7 @@ import { PageIntro } from "@/components/page-intro";
 import {
 	TradingViewWidget,
 	tradingViewSymbol,
+	tradingViewUrl,
 } from "@/components/tradingview-widget";
 import type { TickerPageData } from "@/server/tickers.server";
 import { Disclaimer } from "./snapshot-ui";
@@ -35,6 +36,13 @@ function Market({ symbol }: { symbol: string }) {
 				label={`$${symbol} quote`}
 				config={{ symbol: name, width: "100%" }}
 				className="trader-surface min-h-[11rem] overflow-hidden px-2 py-1"
+				fallback={
+					<p className="trader-surface p-4 text-muted-foreground text-sm">
+						TradingView's live quote and chart for ${symbol} didn't load in this
+						browser. A content blocker or a browser that doesn't allow outside
+						frames can stop them. The link below opens them on TradingView.
+					</p>
+				}
 			/>
 			<TradingViewWidget
 				widget="advanced-chart"
@@ -53,6 +61,17 @@ function Market({ symbol }: { symbol: string }) {
 				}}
 				className="trader-surface h-[26rem] overflow-hidden sm:h-[30rem]"
 			/>
+			<p className="text-muted-foreground text-xs">
+				Quote and chart by TradingView.{" "}
+				<a
+					href={tradingViewUrl(symbol)}
+					target="_blank"
+					rel="noopener noreferrer"
+					className="trader-link underline underline-offset-4"
+				>
+					Open ${symbol} on TradingView
+				</a>
+			</p>
 		</section>
 	);
 }
