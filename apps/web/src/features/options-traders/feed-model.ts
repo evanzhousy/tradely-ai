@@ -7,7 +7,12 @@ import type {
 	SavedPost,
 	SnapshotFreshness,
 } from "./model";
-import { latestFrom } from "./model";
+import {
+	latestFrom,
+	POST_TOPICS,
+	type PostTopic,
+	type TopicFilter,
+} from "./model";
 
 /**
  * The X page is its posts: one grid narrowed by ticker, kind of trade and the post's language.
@@ -37,6 +42,8 @@ export type FeedPost = {
 	/** The post's opening, at most {@link PREVIEW_LENGTH} characters; the card links to X for all of it. */
 	text: string;
 	language: string;
+	/** Fundamentals, Technicals or Options flow, as the collection filed it; null when unfiled. */
+	topic: PostTopic | null;
 	tickers: string[];
 	kind: TradeKind | null;
 	views: number | null;
@@ -121,6 +128,7 @@ export function toFeedPost(post: SavedPost): FeedPost {
 		postedAt: post.postedAt,
 		text: previewText(post.text),
 		language: post.language,
+		topic: post.topic,
 		// "Other" is the source's placeholder, not a ticker a reader can look up.
 		tickers: post.tickers.filter((ticker) => ticker !== "Other"),
 		kind: isTradeKind(post.structure) ? post.structure : null,
@@ -195,12 +203,14 @@ export const readerLanguages = (locale: Locale): readonly string[] =>
 export type FeedSort = "views" | "newest";
 /** `language` is "default" (the reader's languages), "all", or one language code. */
 export type FeedFilters = {
+	topic: TopicFilter;
 	ticker: string;
 	kind: "all" | TradeKind;
 	language: string;
 	sort: FeedSort;
 };
 export const DEFAULT_FEED_FILTERS: FeedFilters = {
+	topic: "all",
 	ticker: "all",
 	kind: "all",
 	language: "default",
@@ -213,7 +223,7 @@ const inLanguage = (post: FeedPost, language: string, locale: Locale) =>
 		? readerLanguages(locale).includes(post.language)
 		: post.language === language);
 
-type Facet = "ticker" | "kind" | "language";
+type Facet = "topic" | "ticker" | "kind" | "language";
 
 /** The posts every filter but `skip` lets through, so a control can count its own options. */
 function narrow(
@@ -224,6 +234,9 @@ function narrow(
 ) {
 	return posts.filter(
 		(post) =>
+			(skip === "topic" ||
+				filters.topic === "all" ||
+				post.topic === filters.topic) &&
 			(skip === "language" || inLanguage(post, filters.language, locale)) &&
 			(skip === "ticker" ||
 				filters.ticker === "all" ||
@@ -256,11 +269,19 @@ export function feedFacets(
 	filters: FeedFilters,
 	locale: Locale,
 ) {
+	const forTopics = narrow(posts, filters, locale, "topic");
 	const forTickers = narrow(posts, filters, locale, "ticker");
 	const forKinds = narrow(posts, filters, locale, "kind");
 	const forLanguages = narrow(posts, filters, locale, "language");
 	const kinds = countValues(forKinds.flatMap((post) => post.kind ?? []));
 	return {
+		topics: {
+			all: forTopics.length,
+			values: POST_TOPICS.map((topic) => ({
+				value: topic,
+				count: forTopics.filter((post) => post.topic === topic).length,
+			})),
+		},
 		tickers: {
 			all: forTickers.length,
 			values: countValues(forTickers.flatMap((post) => post.tickers)),
@@ -296,6 +317,7 @@ export type OlderCursor = { postedAt: string; id: string };
 /** What the feed asks the server for: older posts that match its filters. */
 export type OlderPostsRequest = {
 	before: OlderCursor;
+	topic: PostTopic | null;
 	ticker: string | null;
 	kind: TradeKind | null;
 	/** Null for every language. */

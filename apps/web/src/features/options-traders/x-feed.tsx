@@ -40,6 +40,7 @@ import {
 import { languageLabel } from "./model";
 import { PostGrid } from "./post-grid";
 import { NoNewPosts, noNewPostsSince } from "./snapshot-ui";
+import { TOPIC_LABELS } from "./topic-tabs";
 import { useUiText } from "./ui-text";
 import { XPostCard } from "./x-post-card";
 
@@ -121,6 +122,7 @@ export function useFeed(page: XPage) {
 		getOlderPosts({
 			data: {
 				before: oldest,
+				topic: filters.topic === "all" ? null : filters.topic,
 				ticker: filters.ticker === "all" ? null : filters.ticker,
 				kind: filters.kind === "all" ? null : filters.kind,
 				languages: filterLanguages(filters.language, locale),
@@ -235,6 +237,27 @@ export function FeedFilterBar({ feed }: { feed: Feed }) {
 
 	return (
 		<div data-trader-controls className="feed-filters">
+			<ChipRow label={t("optionsTraders.topics")}>
+				<Chip
+					pressed={filters.topic === "all"}
+					count={facets.topics.all}
+					onClick={() => onChange({ ...filters, topic: "all" }, "topic", "all")}
+				>
+					{t("optionsTraders.topicAll")}
+				</Chip>
+				{facets.topics.values.map(({ value, count }) => (
+					<Chip
+						key={value}
+						pressed={filters.topic === value}
+						count={count}
+						onClick={() =>
+							onChange({ ...filters, topic: value }, "topic", value)
+						}
+					>
+						{t(TOPIC_LABELS[value])}
+					</Chip>
+				))}
+			</ChipRow>
 			<ChipRow label={t("optionsTraders.ticker")}>
 				<Chip
 					pressed={filters.ticker === "all"}
