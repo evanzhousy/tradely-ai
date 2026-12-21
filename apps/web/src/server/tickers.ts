@@ -8,3 +8,11 @@ export const getTickerPage = createServerFn({ method: "GET" })
 		const { tickerPageImpl } = await import("./tickers.server");
 		return tickerPageImpl(data.symbol);
 	});
+
+/** The tickers the symbol search suggests, with how many posts name each. */
+export const getTickerIndex = createServerFn({ method: "GET" }).handler(
+	async () => {
+		const { tickerIndexImpl } = await import("./tickers.server");
+		return tickerIndexImpl();
+	},
+);
