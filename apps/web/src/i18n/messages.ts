@@ -235,6 +235,8 @@ const messages = {
 			"{views} views · {likes} likes · {reposts} reposts",
 		"optionsTraders.openOnX": "Open on X",
 		"optionsTraders.showFullPost": "Show full post",
+		"optionsTraders.tickerTape":
+			"Live prices from TradingView for the tickers named most",
 		"optionsTraders.fullPost": "Full post by @{handle}",
 		"optionsTraders.loadingFullPost": "Loading the post from X…",
 		"optionsTraders.postBy": "post by @{handle}, {date}",
@@ -698,6 +700,7 @@ const messages = {
 			"{views} 次浏览 · {likes} 次点赞 · {reposts} 次转发",
 		"optionsTraders.openOnX": "在 X 上打开",
 		"optionsTraders.showFullPost": "查看全文",
+		"optionsTraders.tickerTape": "TradingView 实时价格：帖子中提到最多的代码",
 		"optionsTraders.fullPost": "@{handle} 的帖子全文",
 		"optionsTraders.loadingFullPost": "正在从 X 加载帖子…",
 		"optionsTraders.postBy": "@{handle} 的帖子，{date}",

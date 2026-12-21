@@ -10,6 +10,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAnalytics } from "@/analytics/context";
 import type { OptionsListFilter } from "@/analytics/events";
+import {
+	TradingViewWidget,
+	tradingViewSymbol,
+} from "@/components/tradingview-widget";
 import type { Locale } from "@/i18n/messages";
 import { useI18n } from "@/i18n/provider";
 import { getOlderPosts } from "@/server/options-traders";
@@ -217,6 +221,36 @@ function isOnlyDefault(language: string, locale: Locale): boolean {
 }
 
 /** Ticker and kind-of-trade chips, the post language and the order, over the grid. */
+/** How many of the feed's most-named tickers TradingView's tape shows. */
+const TAPE_TICKERS = 12;
+
+/**
+ * TradingView's ticker tape: logo, live price and day's move for the tickers the latest posts name
+ * most. One widget for the whole feed, so the cards stay light.
+ */
+export function FeedTickerTape({ feed }: { feed: Feed }) {
+	const { t } = useUiText();
+	const tickers = feed.facets.tickers.values
+		.slice(0, TAPE_TICKERS)
+		.map(({ value }) => value);
+	if (tickers.length === 0) return null;
+	return (
+		<TradingViewWidget
+			widget="ticker-tape"
+			label={t("optionsTraders.tickerTape")}
+			config={{
+				symbols: tickers.map((ticker) => ({
+					proName: tradingViewSymbol(ticker),
+					title: ticker,
+				})),
+				showSymbolLogo: true,
+				displayMode: "adaptive",
+			}}
+			className="trader-surface min-h-[46px] overflow-hidden"
+		/>
+	);
+}
+
 export function FeedFilterBar({ feed }: { feed: Feed }) {
 	const { t, lang } = useUiText();
 	const languageName = useLanguageName();

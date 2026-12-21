@@ -21,7 +21,7 @@ import {
 	SourceUnavailableNotice,
 } from "./snapshot-ui";
 import { useUiText } from "./ui-text";
-import { FeedFilterBar, useFeed, XFeed } from "./x-feed";
+import { FeedFilterBar, FeedTickerTape, useFeed, XFeed } from "./x-feed";
 
 const TITLE = "What options traders are saying";
 const DESCRIPTION =
@@ -230,6 +230,7 @@ function TradersPage({ page, listed }: { page: XPage; listed: number }) {
 				aria-label={t("optionsTraders.postList")}
 				className="flex scroll-mt-24 flex-col gap-5"
 			>
+				<FeedTickerTape feed={feed} />
 				<FeedFilterBar feed={feed} />
 				<XFeed feed={feed} />
 			</section>

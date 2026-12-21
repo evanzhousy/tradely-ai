@@ -2,6 +2,10 @@ import { buttonVariants } from "@tradely/ui/components/button";
 import { AppLink } from "@/components/app-link";
 import { EnglishOnlyNote } from "@/components/english-only-note";
 import { PageIntro } from "@/components/page-intro";
+import {
+	TradingViewWidget,
+	tradingViewSymbol,
+} from "@/components/tradingview-widget";
 import type { TickerPageData } from "@/server/tickers.server";
 import { Disclaimer } from "./snapshot-ui";
 
@@ -17,6 +21,41 @@ const day = (iso: string) =>
 		year: "numeric",
 		timeZone: "UTC",
 	});
+
+/** TradingView's quote and chart for the ticker: its logo, live price, day's move and price history. */
+function Market({ symbol }: { symbol: string }) {
+	const name = tradingViewSymbol(symbol);
+	return (
+		<section aria-labelledby="market-title" className="flex flex-col gap-3">
+			<h2 id="market-title" className="sr-only">
+				${symbol} price from TradingView
+			</h2>
+			<TradingViewWidget
+				widget="symbol-info"
+				label={`$${symbol} quote`}
+				config={{ symbol: name, width: "100%" }}
+				className="trader-surface min-h-[11rem] overflow-hidden px-2 py-1"
+			/>
+			<TradingViewWidget
+				widget="advanced-chart"
+				label={`$${symbol} price chart`}
+				config={{
+					symbol: name,
+					autosize: true,
+					interval: "D",
+					style: "1",
+					timezone: "America/New_York",
+					allow_symbol_change: false,
+					hide_side_toolbar: true,
+					save_image: false,
+					calendar: false,
+					support_host: "https://www.tradingview.com",
+				}}
+				className="trader-surface h-[26rem] overflow-hidden sm:h-[30rem]"
+			/>
+		</section>
+	);
+}
 
 function Stat({ label, value }: { label: string; value: string }) {
 	return (
@@ -203,6 +242,7 @@ export function TickerPage({ data }: { data: TickerPageData }) {
 					</AppLink>
 				</div>
 			</PageIntro>
+			<Market symbol={data.symbol} />
 			<Stats data={data} />
 			<BiasBar data={data} />
 			<Posts data={data} />
