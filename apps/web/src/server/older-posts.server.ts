@@ -26,6 +26,12 @@ const X_POST_URL =
 /** Rows read for one page; some fail the checks, so a page reads a few more than it shows. */
 const ROWS_PER_PAGE = FEED_STEP + 10;
 
+const TOPIC_NAMES = {
+	fundamentals: "Fundamentals",
+	technicals: "Technicals",
+	options_flow: "Options Flow",
+} as const;
+
 const EMPTY: OlderPostsPage = { posts: [], authors: [], next: null };
 
 export async function olderPosts(
@@ -57,6 +63,9 @@ export async function olderPosts(
 					? sql`(${arrayContains(tradelyPost.tickers, [ticker])} or ${arrayContains(tradelyPost.tickers, [`$${ticker}`])})`
 					: undefined,
 				request.kind ? eq(tradelyPost.structure, request.kind) : undefined,
+				request.topic
+					? eq(tradelyPost.topic, TOPIC_NAMES[request.topic])
+					: undefined,
 				request.languages
 					? sql`coalesce(${tradelyPost.language}, 'other') in (${sql.join(
 							request.languages.map((language) => sql`${language}`),

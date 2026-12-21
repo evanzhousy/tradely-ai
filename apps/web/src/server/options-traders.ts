@@ -72,6 +72,7 @@ export const getOlderPosts = createServerFn({ method: "GET" })
 				postedAt: z.iso.datetime({ offset: true }),
 				id: z.string().regex(/^\d{15,25}$/),
 			}),
+			topic: z.enum(["fundamentals", "technicals", "options_flow"]).nullable(),
 			ticker: z.string().min(1).max(30).nullable(),
 			kind: z.enum(TRADE_KINDS).nullable(),
 			languages: z
