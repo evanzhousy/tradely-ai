@@ -2,6 +2,7 @@ import { cn } from "@tradely/ui/lib/utils";
 import { ArrowUpRightIcon, XIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useAnalytics } from "@/analytics/context";
+import { AppLink } from "@/components/app-link";
 import { getPostText } from "@/server/options-traders";
 import { PlatformIcon } from "./brand-icons";
 import {
@@ -53,9 +54,14 @@ export function PostTags({ post }: { post: FeedPost }) {
 				{t("optionsTraders.filedUnder")}{" "}
 			</span>
 			{post.tickers.map((ticker) => (
-				<span key={ticker} className="feed-tag font-mono">
+				<AppLink
+					key={ticker}
+					to="/tickers/$symbol"
+					params={{ symbol: ticker }}
+					className="feed-tag feed-tag-link font-mono"
+				>
 					{ticker}
-				</span>
+				</AppLink>
 			))}
 			{post.kind ? (
 				<span lang={lang} className="feed-tag">
@@ -83,6 +89,8 @@ const loadFullText = (id: string) => {
 const notEmbeddable = new Set<string>();
 /** How long a mouse rests on a card before the whole post opens over it. */
 const HOVER_MS = 350;
+/** How long the mouse can be off a hover-opened post before it closes. */
+const LEAVE_MS = 200;
 const useIsomorphicLayoutEffect =
 	typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -164,12 +172,18 @@ export function XPostCard({
 			ref={card}
 			className={cn("relative", open && "z-30")}
 			onPointerEnter={(event) => {
-				if (event.pointerType !== "mouse" || open) return;
+				if (event.pointerType !== "mouse") return;
+				clearTimeout(timer.current);
+				if (open) return;
 				timer.current = setTimeout(() => show("hover"), HOVER_MS);
 			}}
 			onPointerLeave={() => {
 				clearTimeout(timer.current);
-				setOpen((current) => (current === "hover" ? null : current));
+				// A short grace, so passing over the edge of X's frame doesn't snap the post shut.
+				timer.current = setTimeout(
+					() => setOpen((current) => (current === "hover" ? null : current)),
+					LEAVE_MS,
+				);
 			}}
 		>
 			<div className="trader-surface feed-card">
