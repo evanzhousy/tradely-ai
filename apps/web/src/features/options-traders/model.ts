@@ -2,7 +2,7 @@ import type { Tweet } from "react-tweet/api";
 
 /** The public directory: traders built from their posts, the X posts saved, and how a reader narrows both. */
 
-export type TraderPlatform = "x.com" | "reddit.com";
+export type TraderPlatform = "x.com" | "reddit.com" | "youtube.com";
 
 export const PLATFORMS: readonly {
 	id: TraderPlatform;
@@ -24,6 +24,13 @@ export const PLATFORMS: readonly {
 		label: "Reddit",
 		audience: null,
 		handlePrefix: "u/",
+	},
+	{
+		id: "youtube.com",
+		anchor: "youtube",
+		label: "YouTube",
+		audience: null,
+		handlePrefix: "",
 	},
 ];
 
@@ -196,7 +203,7 @@ export function snapshotPosts<
 	];
 }
 
-/** Platform first, then reach: views on X, score on Reddit; then post count, then handle. */
+/** Platform first, then reach: views on X and YouTube, score on Reddit; then post count, then handle. */
 export function compareTraders(a: TraderProfile, b: TraderProfile): number {
 	const platformOrder = (profile: TraderProfile) =>
 		PLATFORMS.findIndex((item) => item.id === profile.platform);

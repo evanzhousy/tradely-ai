@@ -9,6 +9,7 @@ import {
 	tradingViewUrl,
 } from "@/components/tradingview-widget";
 import type { TickerPageData } from "@/server/tickers.server";
+import { SourceLogo } from "./brand-icons";
 import { Disclaimer } from "./snapshot-ui";
 
 type Ready = Extract<TickerPageData, { state: "ready" }>;
@@ -192,7 +193,11 @@ function Posts({ data }: { data: Ready }) {
 						key={`${post.source}:${post.id}`}
 						className="trader-surface flex flex-col gap-2 p-4"
 					>
-						<div className="flex flex-wrap items-baseline gap-x-2 text-sm">
+						<div className="flex flex-wrap items-center gap-x-2 text-sm">
+							<SourceLogo
+								platform={post.source === "x" ? "x.com" : "reddit.com"}
+								size={20}
+							/>
 							<a
 								href={post.authorUrl}
 								target="_blank"

@@ -13,7 +13,7 @@ import {
 	type XPageData,
 } from "./feed-model";
 import { FeedPanel, formatRange, KindMeaning } from "./feed-ui";
-import { PostsTradersSwitch } from "./section-switch";
+import { PostsTradersSwitch, SourceSwitch } from "./section-switch";
 import {
 	Disclaimer,
 	FreshnessPanel,
@@ -230,6 +230,7 @@ function TradersPage({ page, listed }: { page: XPage; listed: number }) {
 				aria-label={t("optionsTraders.postList")}
 				className="flex scroll-mt-24 flex-col gap-5"
 			>
+				<SourceSwitch />
 				<FeedTickerTape feed={feed} />
 				<FeedFilterBar feed={feed} />
 				<XFeed feed={feed} />

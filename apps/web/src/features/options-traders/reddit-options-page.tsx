@@ -24,6 +24,7 @@ import {
 	selectRedditPosts,
 	subredditCounts,
 } from "./reddit-model";
+import { SourceSwitch } from "./section-switch";
 import {
 	FreshnessPanel,
 	isDelayed,
@@ -255,9 +256,6 @@ export function RedditOptionsPage({
 				className="options-traders-intro"
 			>
 				<div className="flex flex-wrap gap-2 sm:gap-3">
-					<AppLink to="/" className={buttonVariants()}>
-						See traders on X
-					</AppLink>
 					<OpenOptionTrades
 						surface="options_traders_reddit"
 						variant="outline"
@@ -275,6 +273,7 @@ export function RedditOptionsPage({
 				aria-label={t("optionsTraders.postsAndSubreddits")}
 				className="flex scroll-mt-24 flex-col gap-5"
 			>
+				<SourceSwitch />
 				{posts.length > 0 ? (
 					<>
 						<RedditFilterBar

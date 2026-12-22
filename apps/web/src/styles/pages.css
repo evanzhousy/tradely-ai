@@ -1269,6 +1269,50 @@
 	min-width: 0;
 	padding: 20px 22px;
 }
+/* The card's last line: counts on the left, the link to the post on the right. */
+.feed-card-foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 16px;
+	margin-top: auto;
+	padding-top: 12px;
+	border-top: 1px solid var(--border);
+}
+/* A source's logo in its own colours. X's glyph sits on a disc of the text colour. */
+.source-logo {
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	border-radius: 999px;
+}
+.source-logo[data-source="x.com"] {
+	background: #000;
+	color: #fff;
+}
+.dark .source-logo[data-source="x.com"] {
+	background: #fff;
+	color: #000;
+}
+.source-logo[data-source="reddit.com"] {
+	background: #fff;
+	color: #ff4500;
+}
+.source-logo[data-source="youtube.com"] {
+	color: #f00;
+}
+.source-switch {
+	margin-bottom: 0;
+}
+/* TradingView's tag or our plain one: one size for both, so a card keeps its height while it loads. */
+.ticker-slot {
+	display: inline-flex;
+	align-items: center;
+	min-width: 136px;
+	height: 34px;
+}
 /* The whole post, opened over its card: as wide as the card, scrolling when it runs long. */
 .feed-card-full {
 	max-height: min(70vh, 40rem);
