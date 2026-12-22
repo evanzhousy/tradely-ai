@@ -19,6 +19,48 @@ export type BlogPost = {
 
 export const blogPosts: BlogPost[] = [
 	{
+		slug: "ask-claude-what-options-traders-are-saying",
+		title: "Ask Claude what options traders are saying",
+		description:
+			"Tradely’s MCP server gives Claude and Claude Code the options-trader posts we collect from X and Reddit, by ticker and by trader. New accounts start with 50 free credits.",
+		published: "2026-12-22",
+		minutes: 4,
+		action: { href: "/connector", label: "Connect Tradely" },
+		image: {
+			src: "/brand/share/trader-data-in-claude.png",
+			alt: "A question typed to Claude, “What are options traders saying about NVDA this week?”, above the four things Tradely can return: ticker sentiment, trader posts, a list of traders and one trader’s record.",
+			caption:
+				"One question, and the four kinds of trader data Claude can ask Tradely for.",
+		},
+		sections: [
+			{
+				id: "what-it-does",
+				title: "Trader posts, where you already ask questions",
+				body: "Every weekday, Tradely collects public posts by options traders on X and Reddit and records what each one is about: the tickers, the topic and, for X posts, whether the author sounds bullish or bearish. Until now you read that on [tradely.ai](/).\n\nNow your assistant can read it too. Connect Tradely to Claude or Claude Code, ask in plain words, and the answer comes back with the posts it is based on and links to the originals.",
+			},
+			{
+				id: "ask",
+				title: "What to ask",
+				body: "- *What are options traders saying about NVDA this week?*\n- *Show me the latest bearish posts about TSLA, with links.*\n- *Which traders post most about SPY, and what is their latest view?*\n- *What has this trader posted lately, and do they lean bullish or bearish?*\n\nIn Claude Code you can go further: ask for the posts, then have it write them to a file, compare two weeks, or combine them with data you already have.",
+			},
+			{
+				id: "price",
+				title: "50 free credits, then $19 a month",
+				body: "Every answered request for trader data uses one credit. A new account starts with **50 free credits**, with no card. A request that fails or finds nothing gives its credit back.\n\nWhen they run out, Claude tells you and shows the plans. **Tradely Pro** is $19 a month, or $190 a year, for 2,000 credits every month. The [pricing page](/pricing) has the details and the questions people ask.\n\nWhat was free stays free: the trader feed on tradely.ai, every options lesson, and the lessons that play inside Claude.",
+			},
+			{
+				id: "connect",
+				title: "How to connect",
+				body: "**Claude on the web or desktop.** Open **Settings**, then **Connectors**, add a custom connector and paste `https://www.tradely.ai/mcp`. The first time you ask about a ticker or a trader, Claude asks you to sign in to Tradely with Google or an email code.\n\n**Claude Code.** Run `claude mcp add --transport http tradely https://www.tradely.ai/mcp`, start Claude Code, type `/mcp`, choose **tradely** and authenticate in the browser window that opens.\n\nThe [connector page](/connector) has every step.",
+			},
+			{
+				id: "limits",
+				title: "What it is not",
+				body: "These are other people’s opinions, collected from public posts. They can be wrong, late, or written by someone who already holds the trade. Tradely does not score how past calls turned out yet, and a crowded ticker is not a signal by itself. Nothing here is investment advice.\n\nTradely never receives your conversation. It sees the request Claude makes, and keeps a count of the credits your account has used, not what you asked. The [privacy policy](/privacy) has the details.\n\nSomething missing or wrong? Email [support@tradely.ai](mailto:support@tradely.ai).",
+			},
+		],
+	},
+	{
 		slug: "tradely-lessons-in-claude",
 		title: "Tradely’s options lessons now play inside Claude",
 		description:
