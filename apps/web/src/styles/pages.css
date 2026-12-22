@@ -1308,10 +1308,18 @@
 }
 /* TradingView's tag or our plain one: one size for both, so a card keeps its height while it loads. */
 .ticker-slot {
+	position: relative;
 	display: inline-flex;
 	align-items: center;
-	min-width: 136px;
+	min-width: 146px;
 	height: 34px;
+}
+/* TradingView's tag has its real size while it waits for a quote, but isn't seen. */
+.ticker-slot-waiting {
+	position: absolute;
+	inset-inline-start: 0;
+	visibility: hidden;
+	pointer-events: none;
 }
 /* The whole post, opened over its card: as wide as the card, scrolling when it runs long. */
 .feed-card-full {

@@ -36,7 +36,7 @@ const loadFullText = (id: string) => {
 	}
 	return text;
 };
-/** Posts X couldn't draw, so a card opened again shows its own text at once. */
+/** Posts X says it can't show, so a card opened again shows its own text at once. */
 const notEmbeddable = new Set<string>();
 /** How long a mouse rests on a card before X's embed opens over it. */
 const HOVER_MS = 350;
@@ -221,9 +221,13 @@ export function XPostCard({
 					) : (
 						<XEmbed
 							id={post.id}
-							onResult={(drawn) => {
-								if (!drawn) notEmbeddable.add(post.id);
-								setEmbed(drawn ? "drawn" : "none");
+							onResult={(result) => {
+								// The card is still up under a resting mouse, so a slow post can take its time;
+								// a reader who asked for the whole post gets our text instead.
+								if (result === "slow" && open === "hover") return;
+								// Only X's own "no" is remembered: the next try may find X quicker.
+								if (result === "gone") notEmbeddable.add(post.id);
+								setEmbed(result === "drawn" ? "drawn" : "none");
 							}}
 						/>
 					)}
