@@ -1,4 +1,5 @@
 import { AppLink } from "@/components/app-link";
+import { SourceLogo } from "./brand-icons";
 import { useUiText } from "./ui-text";
 
 /**
@@ -30,6 +31,36 @@ export function PostsTradersSwitch({ traders }: { traders?: number }) {
 				{t("optionsTraders.traderList")}
 				{traders ? <span className="ot-switch-count">{traders}</span> : null}
 			</AppLink>
+		</nav>
+	);
+}
+
+const SOURCES = [
+	{ platform: "x.com", name: "X", to: "/" },
+	{ platform: "reddit.com", name: "Reddit", to: "/options-traders/reddit" },
+	{ platform: "youtube.com", name: "YouTube", to: "/options-traders/youtube" },
+] as const;
+
+/** Where the posts come from: one page each for X, Reddit and YouTube, under its own logo. */
+export function SourceSwitch() {
+	const { t, lang } = useUiText();
+	return (
+		<nav
+			aria-label={t("optionsTraders.sources")}
+			lang={lang}
+			className="ot-switch source-switch"
+		>
+			{SOURCES.map(({ platform, name, to }) => (
+				<AppLink
+					key={platform}
+					to={to}
+					activeOptions={{ exact: true }}
+					className="ot-switch-item"
+				>
+					<SourceLogo platform={platform} size={20} />
+					{name}
+				</AppLink>
+			))}
 		</nav>
 	);
 }

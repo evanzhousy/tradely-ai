@@ -93,3 +93,10 @@ export const getPostText = createServerFn({ method: "GET" })
 		const { postTextImpl } = await import("./post-text.server");
 		return postTextImpl(data.id);
 	});
+
+export const getYouTubePage = createServerFn({ method: "GET" }).handler(
+	async () => {
+		const { loadYouTubePage } = await import("./options-traders-store.server");
+		return loadYouTubePage();
+	},
+);

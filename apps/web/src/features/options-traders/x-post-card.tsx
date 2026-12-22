@@ -1,10 +1,8 @@
 import { cn } from "@tradely/ui/lib/utils";
-import { ArrowUpRightIcon, XIcon } from "lucide-react";
+import { EyeIcon, HeartIcon, Repeat2Icon, XIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useAnalytics } from "@/analytics/context";
-import { AppLink } from "@/components/app-link";
 import { getPostText } from "@/server/options-traders";
-import { PlatformIcon } from "./brand-icons";
 import {
 	type FeedPost,
 	type PostAuthor,
@@ -13,64 +11,17 @@ import {
 } from "./feed-model";
 import { KIND_TEXT, useFormatDay } from "./feed-ui";
 import { formatMetric } from "./model";
-import { TraderAvatar } from "./trader-avatar";
+import { PostFooter, PostHeader, PostStats } from "./post-card-parts";
+import { TickerTags } from "./ticker-tags";
 import { useUiText } from "./ui-text";
 import { XEmbed } from "./x-embed";
 
-const textLanguage = (language: string) =>
-	language === "other" ? undefined : language;
-
-/** A count the collector didn't read shows as a dash, in either language. */
+/** A count the collector didn't read is a dash, in either language. */
 const count = (value: number | null) =>
 	value === null ? "–" : formatMetric(value);
 
-/**
- * The collector's numbers for a post, the only counts the page shows; the filter bar's one line
- * says when they were read.
- */
-export function PostMetrics({ post }: { post: FeedPost }) {
-	const { t, lang } = useUiText();
-	return (
-		<p
-			lang={lang}
-			className="font-mono text-muted-foreground text-xs tabular-nums"
-		>
-			{t("optionsTraders.postMetrics", {
-				views: count(post.views),
-				likes: count(post.likes),
-				reposts: count(post.reposts),
-			})}
-		</p>
-	);
-}
-
-/** A post's tickers and kind of trade, as our collection filed them. */
-export function PostTags({ post }: { post: FeedPost }) {
-	const { t, lang } = useUiText();
-	if (post.tickers.length === 0 && !post.kind) return null;
-	return (
-		<p className="flex flex-wrap gap-1.5">
-			<span lang={lang} className="sr-only">
-				{t("optionsTraders.filedUnder")}{" "}
-			</span>
-			{post.tickers.map((ticker) => (
-				<AppLink
-					key={ticker}
-					to="/tickers/$symbol"
-					params={{ symbol: ticker }}
-					className="feed-tag feed-tag-link font-mono"
-				>
-					{ticker}
-				</AppLink>
-			))}
-			{post.kind ? (
-				<span lang={lang} className="feed-tag">
-					{t(KIND_TEXT[post.kind].label)}
-				</span>
-			) : null}
-		</p>
-	);
-}
+const textLanguage = (language: string) =>
+	language === "other" ? undefined : language;
 
 /** Whole texts already loaded, by post id, so a card opened twice asks once. */
 const fullTexts = new Map<string, Promise<string | null>>();
@@ -87,7 +38,7 @@ const loadFullText = (id: string) => {
 };
 /** Posts X couldn't draw, so a card opened again shows its own text at once. */
 const notEmbeddable = new Set<string>();
-/** How long a mouse rests on a card before the whole post opens over it. */
+/** How long a mouse rests on a card before X's embed opens over it. */
 const HOVER_MS = 350;
 /** How long the mouse can be off a hover-opened post before it closes. */
 const LEAVE_MS = 200;
@@ -97,8 +48,10 @@ const useIsomorphicLayoutEffect =
 /**
  * A post as Tradely's own card: the author, the opening of the text as written, its tags and the
  * collector's numbers. The text is not a link: a screen reader would read the whole post as one name.
- * When the text is cut, resting the mouse on the card, or "Show full post" (for touch and keyboard),
- * opens the whole post over the card without moving the grid; Escape or a click outside closes it.
+ * Resting the mouse on the card opens X's own embed in its place, and nothing of ours shows with it;
+ * the card stays as it is until X has drawn the post, and when X can't. "Show full post" (for touch
+ * and keyboard) opens the same embed, or the whole text when X can't draw it. Neither moves the grid;
+ * Escape or a click outside closes it.
  */
 export function XPostCard({
 	post,
@@ -155,6 +108,10 @@ export function XPostCard({
 	}, [open]);
 
 	function show(mode: "hover" | "pinned") {
+		const known = notEmbeddable.has(post.id);
+		// Nothing of X's to show, and the card already shows ours.
+		if (known && mode === "hover") return;
+		if (!open) setEmbed(known ? "none" : "loading");
 		setOpen(mode);
 		// A tapped card may sit under the sticky header; bring the opened post's top into view.
 		if (mode === "pinned")
@@ -174,7 +131,12 @@ export function XPostCard({
 			onPointerEnter={(event) => {
 				if (event.pointerType !== "mouse") return;
 				clearTimeout(timer.current);
-				if (open) return;
+			}}
+			onPointerMove={(event) => {
+				if (event.pointerType !== "mouse" || open) return;
+				clearTimeout(timer.current);
+				// TradingView's tags open their own chart, so the post stays out of its way.
+				if ((event.target as Element).closest("[data-ticker-tags]")) return;
 				timer.current = setTimeout(() => show("hover"), HOVER_MS);
 			}}
 			onPointerLeave={() => {
@@ -186,7 +148,13 @@ export function XPostCard({
 				);
 			}}
 		>
-			<div className="trader-surface feed-card">
+			<div
+				className={cn(
+					"trader-surface feed-card",
+					// X's embed can be shorter than the card, which must not show around it.
+					open && embed === "drawn" && "pointer-events-none opacity-0",
+				)}
+			>
 				<CardBody
 					post={post}
 					author={author}
@@ -194,44 +162,44 @@ export function XPostCard({
 					placement={placement}
 					text={post.text}
 					textRef={preview}
+					busy={open !== null && embed === "loading"}
 					clamp
+					after={
+						clamped ? (
+							<button
+								type="button"
+								lang={lang}
+								aria-expanded={open !== null}
+								onClick={() =>
+									open === "pinned" ? setOpen(null) : show("pinned")
+								}
+								className="trader-link -mt-1 self-start font-medium text-sm"
+							>
+								{open === "pinned" && embed === "loading"
+									? t("optionsTraders.loadingFullPost")
+									: t("optionsTraders.showFullPost")}
+							</button>
+						) : null
+					}
 				/>
-				{clamped ? (
-					<button
-						type="button"
-						lang={lang}
-						aria-expanded={open !== null}
-						onClick={() => (open ? setOpen(null) : show("pinned"))}
-						className="trader-link -mt-1 self-start font-medium text-sm"
-					>
-						{t("optionsTraders.showFullPost")}
-					</button>
-				) : null}
 			</div>
-			{open ? (
+			{open && (embed !== "none" || open === "pinned") ? (
 				<div
 					ref={panel}
 					role="dialog"
 					aria-label={t("optionsTraders.fullPost", { handle: author.handle })}
 					aria-busy={embed === "loading"}
 					className={cn(
-						"feed-card-full absolute inset-x-0 top-0 scroll-mt-24",
-						embed === "drawn" ? "feed-card-embed" : "trader-surface feed-card",
+						"absolute inset-x-0 top-0 scroll-mt-24",
+						embed === "none"
+							? "feed-card-full trader-surface feed-card"
+							: // X draws into this box out of sight, and it shows once X is done.
+								embed === "drawn"
+								? "feed-card-full feed-card-embed"
+								: "x-embed-pending",
 					)}
 				>
-					{embed === "none" ? null : (
-						// X draws into this box out of sight, and it shows once X is done.
-						<div className={embed === "drawn" ? undefined : "x-embed-pending"}>
-							<XEmbed
-								id={post.id}
-								onResult={(drawn) => {
-									if (!drawn) notEmbeddable.add(post.id);
-									setEmbed(drawn ? "drawn" : "none");
-								}}
-							/>
-						</div>
-					)}
-					{embed === "drawn" ? null : (
+					{embed === "none" ? (
 						<>
 							<CardBody
 								post={post}
@@ -239,24 +207,25 @@ export function XPostCard({
 								position={position}
 								placement={placement}
 								text={full ?? post.text}
-								after={
-									embed === "loading" ? (
-										<p lang={lang} className="text-muted-foreground text-sm">
-											{t("optionsTraders.loadingFullPost")}
-										</p>
-									) : null
-								}
 							/>
 							<button
 								type="button"
 								lang={lang}
 								onClick={() => setOpen(null)}
 								aria-label={t("common.close")}
-								className="absolute end-3 top-3 rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+								className="absolute end-12 top-4 rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
 							>
 								<XIcon aria-hidden="true" size={16} />
 							</button>
 						</>
+					) : (
+						<XEmbed
+							id={post.id}
+							onResult={(drawn) => {
+								if (!drawn) notEmbeddable.add(post.id);
+								setEmbed(drawn ? "drawn" : "none");
+							}}
+						/>
 					)}
 				</div>
 			) : null}
@@ -273,6 +242,7 @@ function CardBody({
 	text,
 	textRef,
 	clamp = false,
+	busy = false,
 	after,
 }: {
 	post: FeedPost;
@@ -282,6 +252,8 @@ function CardBody({
 	text: string;
 	textRef?: React.Ref<HTMLParagraphElement>;
 	clamp?: boolean;
+	busy?: boolean;
+	/** Shown under the text: the button that opens all of it. */
 	after?: React.ReactNode;
 }) {
 	const { capture } = useAnalytics();
@@ -289,9 +261,11 @@ function CardBody({
 	const formatDay = useFormatDay();
 	return (
 		<>
-			<div className="flex min-w-0 items-center gap-3">
-				<TraderAvatar profile={author} size={40} />
-				<div className="min-w-0">
+			<PostHeader
+				platform="x.com"
+				author={author}
+				busy={busy}
+				name={
 					<a
 						href={traderUrl(author)}
 						target="_blank"
@@ -312,14 +286,16 @@ function CardBody({
 							{t("optionsTraders.opensXProfile")}
 						</span>
 					</a>
-					<p className="mt-0.5 font-mono text-muted-foreground text-xs [overflow-wrap:anywhere]">
+				}
+				meta={
+					<>
 						@{author.handle} ·{" "}
 						<time lang={lang} dateTime={post.postedAt}>
 							{formatDay(post.postedAt)}
 						</time>
-					</p>
-				</div>
-			</div>
+					</>
+				}
+			/>
 			<p
 				ref={textRef}
 				lang={textLanguage(post.language)}
@@ -332,39 +308,48 @@ function CardBody({
 				{text}
 			</p>
 			{after}
-			<PostTags post={post} />
-			<div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-				<PostMetrics post={post} />
-				<a
-					href={postUrl(post)}
-					target="_blank"
-					rel="noopener noreferrer"
-					className="trader-link inline-flex items-center gap-1 font-medium text-sm"
-					onClick={() =>
-						capture("options_post_opened", {
-							surface: "options_traders",
-							placement,
-							platform: "x",
-							post_id: post.id,
-							position,
-							handle: author.handle,
-						})
-					}
-				>
-					<PlatformIcon platform="x.com" size={12} />
-					<span lang={lang}>{t("optionsTraders.openOnX")}</span>
-					<ArrowUpRightIcon aria-hidden="true" size={14} />
-					<span lang={lang} className="sr-only">
-						{" "}
-						(
-						{t("optionsTraders.postBy", {
-							handle: author.handle,
-							date: formatDay(post.postedAt),
+			<TickerTags
+				tickers={post.tickers}
+				labels={post.kind ? [t(KIND_TEXT[post.kind].label)] : []}
+			/>
+			<PostFooter
+				href={postUrl(post)}
+				onOpen={() =>
+					capture("options_post_opened", {
+						surface: "options_traders",
+						placement,
+						platform: "x",
+						post_id: post.id,
+						position,
+						handle: author.handle,
+					})
+				}
+				stats={
+					<PostStats
+						label={t("optionsTraders.postMetrics", {
+							views: count(post.views),
+							likes: count(post.likes),
+							reposts: count(post.reposts),
 						})}
-						)
-					</span>
-				</a>
-			</div>
+						stats={[
+							{ icon: EyeIcon, value: post.views },
+							{ icon: HeartIcon, value: post.likes },
+							{ icon: Repeat2Icon, value: post.reposts },
+						]}
+					/>
+				}
+			>
+				<span lang={lang}>{t("optionsTraders.openOnX")}</span>
+				<span lang={lang} className="sr-only">
+					{" "}
+					(
+					{t("optionsTraders.postBy", {
+						handle: author.handle,
+						date: formatDay(post.postedAt),
+					})}
+					)
+				</span>
+			</PostFooter>
 		</>
 	);
 }

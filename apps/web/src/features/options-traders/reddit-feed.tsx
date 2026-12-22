@@ -1,11 +1,12 @@
-import { ArrowUpRightIcon } from "lucide-react";
+import { ArrowBigUpIcon, MessageSquareIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { useAnalytics } from "@/analytics/context";
-import { PlatformIcon } from "./brand-icons";
 import { FeedPanel, useFormatDay } from "./feed-ui";
 import { formatMetric } from "./model";
+import { PostFooter, PostHeader, PostStats } from "./post-card-parts";
 import type { RedditPost } from "./reddit-model";
+import { TickerTags } from "./ticker-tags";
 import { TOPIC_LABELS } from "./topic-tabs";
 import { useUiText } from "./ui-text";
 
@@ -18,12 +19,6 @@ const userUrl = (name: string) => `https://www.reddit.com/user/${name}/`;
 /** Summaries are written in Chinese in Tradely Posts; one in another language gets no lang of its own. */
 const summaryLang = (summary: string) =>
 	/[㐀-鿿]/.test(summary) ? "zh-Hans" : undefined;
-
-/** "Other" is the database's placeholder, not a ticker or a structure a reader can look up. */
-const postTags = (post: RedditPost) => [
-	...post.tickers.filter((ticker) => ticker !== "Other"),
-	...(post.structure && post.structure !== "Other" ? [post.structure] : []),
-];
 
 const count = (value: number | null) =>
 	value === null ? "–" : formatMetric(value);
@@ -72,7 +67,6 @@ export function RedditPostCard({
 	const { capture } = useAnalytics();
 	const { t, lang } = useUiText();
 	const formatDay = useFormatDay();
-	const tags = postTags(post);
 	const openPost = () =>
 		capture("options_post_opened", {
 			surface: SURFACE,
@@ -84,45 +78,47 @@ export function RedditPostCard({
 		});
 	return (
 		<article className="trader-surface feed-card">
-			<div className="flex min-w-0 items-start justify-between gap-3">
-				<p className="min-w-0 font-mono text-muted-foreground text-xs leading-relaxed">
-					<RedditLink
-						href={subredditUrl(post.subreddit)}
-						onClick={() =>
-							capture("options_subreddit_opened", {
-								surface: SURFACE,
-								placement: "post",
-								subreddit: post.subreddit,
-							})
-						}
-					>
-						r/{post.subreddit}
-					</RedditLink>
-					{" · "}
-					<RedditLink
-						href={userUrl(post.author)}
-						onClick={() =>
-							capture("options_profile_opened", {
-								surface: SURFACE,
-								placement: "post_author",
-								platform: "reddit",
-								handle: post.author,
-							})
-						}
-					>
-						u/{post.author}
-					</RedditLink>
-					{" · "}
-					<time lang={lang} dateTime={post.postedAt}>
-						{formatDay(post.postedAt)}
-					</time>
-				</p>
-				{post.topic ? (
-					<span lang={lang} className="feed-tag shrink-0">
-						{t(TOPIC_LABELS[post.topic])}
-					</span>
-				) : null}
-			</div>
+			<PostHeader
+				platform="reddit.com"
+				author={{ name: post.author, handle: post.author, avatar: null }}
+				name={
+					<p className="font-semibold leading-tight">
+						<RedditLink
+							href={userUrl(post.author)}
+							onClick={() =>
+								capture("options_profile_opened", {
+									surface: SURFACE,
+									placement: "post_author",
+									platform: "reddit",
+									handle: post.author,
+								})
+							}
+						>
+							u/{post.author}
+						</RedditLink>
+					</p>
+				}
+				meta={
+					<>
+						<RedditLink
+							href={subredditUrl(post.subreddit)}
+							onClick={() =>
+								capture("options_subreddit_opened", {
+									surface: SURFACE,
+									placement: "post",
+									subreddit: post.subreddit,
+								})
+							}
+						>
+							r/{post.subreddit}
+						</RedditLink>
+						{" · "}
+						<time lang={lang} dateTime={post.postedAt}>
+							{formatDay(post.postedAt)}
+						</time>
+					</>
+				}
+			/>
 			<h3
 				id={`title-${post.id}`}
 				dir="auto"
@@ -138,41 +134,34 @@ export function RedditPostCard({
 					{post.summary}
 				</p>
 			) : null}
-			{tags.length > 0 ? (
-				<p className="flex flex-wrap gap-1.5">
-					<span lang={lang} className="sr-only">
-						{t("optionsTraders.filedUnder")}{" "}
-					</span>
-					{tags.map((tag) => (
-						<span key={tag} className="feed-tag font-mono">
-							{tag}
-						</span>
-					))}
-				</p>
-			) : null}
-			<div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-				<p
-					lang={lang}
-					className="font-mono text-muted-foreground text-xs tabular-nums"
-				>
-					{t("optionsTraders.redditPostMetrics", {
-						upvotes: count(post.score),
-						comments: count(post.comments),
-					})}
-				</p>
-				<a
-					href={post.url}
-					target="_blank"
-					rel="noopener noreferrer"
-					aria-describedby={`title-${post.id}`}
-					className="trader-link inline-flex items-center gap-1 font-medium text-sm"
-					onClick={openPost}
-				>
-					<PlatformIcon platform="reddit.com" size={12} />
-					<span lang={lang}>{t("optionsTraders.openOnReddit")}</span>
-					<ArrowUpRightIcon aria-hidden="true" size={14} />
-				</a>
-			</div>
+			<TickerTags
+				tickers={post.tickers.filter((ticker) => ticker !== "Other")}
+				labels={[
+					...(post.topic ? [t(TOPIC_LABELS[post.topic])] : []),
+					...(post.structure && post.structure !== "Other"
+						? [post.structure]
+						: []),
+				]}
+			/>
+			<PostFooter
+				href={post.url}
+				onOpen={openPost}
+				describedBy={`title-${post.id}`}
+				stats={
+					<PostStats
+						label={t("optionsTraders.redditPostMetrics", {
+							upvotes: count(post.score),
+							comments: count(post.comments),
+						})}
+						stats={[
+							{ icon: ArrowBigUpIcon, value: post.score },
+							{ icon: MessageSquareIcon, value: post.comments },
+						]}
+					/>
+				}
+			>
+				<span lang={lang}>{t("optionsTraders.openOnReddit")}</span>
+			</PostFooter>
 		</article>
 	);
 }
