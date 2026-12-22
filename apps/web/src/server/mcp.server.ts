@@ -13,8 +13,21 @@ import {
 	mcpLessonSlugs,
 } from "@/content/mcp-lessons";
 import { syllabus } from "@/content/syllabus";
+import {
+	type CreditBalance,
+	dollars,
+	MCP_PLANS,
+	PRICING_URL,
+} from "@/domain/mcp-plans";
 // Built by `pnpm --filter web mcp-app:build` (part of `build`): the lesson view as one HTML file.
 import viewerHtml from "../../mcp-app/dist/index.html?raw";
+import {
+	accountFromRequest,
+	callsMeteredTool,
+	connectorAccountsEnabled,
+	signInRequired,
+} from "./mcp-auth.server";
+import { creditBalance, returnCredit, useCredit } from "./mcp-credits.server";
 import { loadStore } from "./options-traders-store.server";
 import { historyPosts } from "./post-history.server";
 import {
@@ -37,10 +50,11 @@ import {
 } from "./trader-data.server";
 
 /**
- * Tradely's MCP server for AI assistants (Claude, ChatGPT and other MCP clients). Read-only, no
- * sign-in. Its main tools answer what options traders on X and Reddit are saying, by ticker and by
- * trader, from the same stored read the options-traders pages show. It also lists the free course
- * and shows five lessons' films and practice inside the conversation through MCP Apps.
+ * Tradely's MCP server for AI assistants (Claude, ChatGPT and other MCP clients). Read-only. Its
+ * main tools answer what options traders on X and Reddit are saying, by ticker and by trader, from
+ * the same stored read the options-traders pages show; they need a Tradely account and use its
+ * credits. Without an account it lists the free course, shows five lessons' films and practice
+ * inside the conversation through MCP Apps, and shows the plans.
  */
 
 /** Hosts cache a view by its URI, so a changed view gets a new one. */
@@ -131,12 +145,100 @@ const unavailable = () => ({
 	],
 });
 
-export function createTradelyMcpServer() {
+type ToolResult = {
+	isError?: boolean;
+	content: { type: "text"; text: string }[];
+	structuredContent?: Record<string, unknown>;
+};
+
+const pro = `Tradely Pro is ${dollars(MCP_PLANS.prices.month.unitAmount)} a month or ${dollars(MCP_PLANS.prices.year.unitAmount)} a year, with ${MCP_PLANS.proMonthlyCredits.toLocaleString("en-US")} credits a month`;
+
+/** What the plans view needs; `null` for someone who hasn't signed in. */
+const plansContent = (balance: CreditBalance | null) => ({
+	view: "plans" as const,
+	balance,
+	pricingUrl: PRICING_URL,
+});
+
+function balanceLine(balance: CreditBalance): string {
+	if (balance.plan === "pro")
+		return `Tradely Pro: ${balance.remaining.toLocaleString("en-US")} credits left. The monthly allowance starts again on ${balance.resetsAt?.slice(0, 10)}.`;
+	return `Tradely credits: ${balance.remaining} of ${balance.freeGranted} free credits left.`;
+}
+
+/** Out of credits: a plain answer the assistant can pass on, with what it costs to continue. */
+const outOfCredits = (balance: CreditBalance): ToolResult => ({
+	content: [
+		{
+			type: "text",
+			text:
+				balance.plan === "pro"
+					? `This request wasn't answered: the account has used this month's ${balance.proAllowance.toLocaleString("en-US")} Tradely Pro credits. They start again on ${balance.resetsAt?.slice(0, 10)}. Tradely's lessons still work.`
+					: `This request wasn't answered: the account has used its ${balance.freeGranted} free Tradely credits. ${pro}. The plans are at ${PRICING_URL}, and show_plans shows them in the conversation. Tradely's lessons stay free, and the posts can still be browsed at ${POSTS_URL}.`,
+		},
+	],
+	structuredContent: { paywall: true, ...plansContent(balance) },
+});
+
+/**
+ * Runs a trader-data tool against the account's credits. `run` says whether it found anything: a
+ * request that fails or finds nothing gives its credit back.
+ */
+async function metered(
+	account: string | null,
+	run: () => Promise<{ result: ToolResult; found: boolean }>,
+): Promise<ToolResult> {
+	// Only where no auth server is set (local previews); elsewhere the 401 came first.
+	if (!account) return (await run()).result;
+	let credit: Awaited<ReturnType<typeof useCredit>>;
+	try {
+		credit = await useCredit(account);
+	} catch (error) {
+		console.error(
+			JSON.stringify({
+				event: "mcp_credit_failed",
+				reason: error instanceof Error ? error.name : "unknown",
+			}),
+		);
+		return unavailable();
+	}
+	if (!credit.allowed) {
+		logToolCall("paywall", { plan: credit.balance.plan });
+		return outOfCredits(credit.balance);
+	}
+	const { source, balance } = credit;
+	const giveBack = () => returnCredit(account, source).catch(() => undefined);
+	let answer: Awaited<ReturnType<typeof run>>;
+	try {
+		answer = await run();
+	} catch (error) {
+		await giveBack();
+		throw error;
+	}
+	const { result, found } = answer;
+	if (result.isError || !found) {
+		await giveBack();
+		return result;
+	}
+	if (balance.remaining > MCP_PLANS.lowCredits) return result;
+	return {
+		...result,
+		content: [
+			...result.content,
+			{
+				type: "text",
+				text: `${balanceLine(balance)}${balance.plan === "free" ? ` ${pro}: ${PRICING_URL}` : ""}`,
+			},
+		],
+	};
+}
+
+export function createTradelyMcpServer(account: string | null = null) {
 	const server = new McpServer(
-		{ name: "tradely", title: "Tradely", version: "2.0.0" },
+		{ name: "tradely", title: "Tradely", version: "3.0.0" },
 		{
 			instructions:
-				"Tradely shows what options traders on X and Reddit are saying, by ticker and by trader. When someone asks what traders think about a ticker, call get_ticker_sentiment, then get_trader_posts for the posts behind it. When someone asks who to follow or about one trader, call list_traders or get_trader. Always say which dates the posts cover and link the original posts. Posts are traders' public opinions, not investment advice. Tradely also has a free visual options course: when someone wants to learn an options concept that show_lesson covers, call show_lesson; for other concepts, call list_lessons and point to the matching lesson's link.",
+				"Tradely shows what options traders on X and Reddit are saying, by ticker and by trader. When someone asks what traders think about a ticker, call get_ticker_sentiment, then get_trader_posts for the posts behind it. When someone asks who to follow or about one trader, call list_traders or get_trader. Always say which dates the posts cover and link the original posts. Posts are traders' public opinions, not investment advice. Trader data uses the person's Tradely credits, one for each answered request; when someone asks about their credits or Tradely's plans, or a result says the credits are used up, call show_plans. Tradely also has a free visual options course: when someone wants to learn an options concept that show_lesson covers, call show_lesson; for other concepts, call list_lessons and point to the matching lesson's link.",
 		},
 	);
 
@@ -224,7 +326,7 @@ export function createTradelyMcpServer() {
 		{
 			title: "Get options traders' posts",
 			description:
-				"Recent posts by options traders on X and Reddit that Tradely collects every weekday, newest first: author, date, topic (fundamentals, technicals or options_flow), tickers, the trader's bias (bullish, bearish, neutral or mixed; X only), a short excerpt and a link to the original. Filter by ticker, topic, bias, source or trader. Use it when someone asks what traders are posting about a stock or the market. Not investment advice.",
+				"Recent posts by options traders on X and Reddit that Tradely collects every weekday, newest first: author, date, topic (fundamentals, technicals or options_flow), tickers, the trader's bias (bullish, bearish, neutral or mixed; X only), a short excerpt and a link to the original. Filter by ticker, topic, bias, source or trader. Use it when someone asks what traders are posting about a stock or the market. Uses one Tradely credit. Not investment advice.",
 			inputSchema: z.object({
 				ticker: z
 					.string()
@@ -259,26 +361,31 @@ export function createTradelyMcpServer() {
 				bias: filters.bias ?? "",
 				source: filters.source ?? "",
 			});
-			const data = await traderData();
-			if (!data) return unavailable();
-			const found = await postsFor(data, filters);
-			const posts = found.posts.slice(0, limit);
-			const { window } = found;
-			return {
-				content: [
-					{
-						type: "text",
-						text: [
-							`Tradely trader posts (${posts.length} shown, posts from ${window.from.slice(0, 10)} to ${window.to.slice(0, 10)}). Browse them at ${POSTS_URL}`,
-							...(posts.length
-								? posts.map(postLine)
-								: ["No posts match these filters in this window."]),
-							POSTS_NOT_ADVICE,
-						].join("\n"),
+			return metered(account, async () => {
+				const data = await traderData();
+				if (!data) return { result: unavailable(), found: false };
+				const found = await postsFor(data, filters);
+				const posts = found.posts.slice(0, limit);
+				const { window } = found;
+				return {
+					found: posts.length > 0,
+					result: {
+						content: [
+							{
+								type: "text",
+								text: [
+									`Tradely trader posts (${posts.length} shown, posts from ${window.from.slice(0, 10)} to ${window.to.slice(0, 10)}). Browse them at ${POSTS_URL}`,
+									...(posts.length
+										? posts.map(postLine)
+										: ["No posts match these filters in this window."]),
+									POSTS_NOT_ADVICE,
+								].join("\n"),
+							},
+						],
+						structuredContent: { coverage: window, posts },
 					},
-				],
-				structuredContent: { coverage: window, posts },
-			};
+				};
+			});
 		},
 	);
 
@@ -287,7 +394,7 @@ export function createTradelyMcpServer() {
 		{
 			title: "Get traders' sentiment on a ticker",
 			description:
-				"How tracked options traders on X and Reddit see one ticker right now: how many posts and traders mention it, the bullish, bearish, neutral and mixed counts (from X posts), the share that is bullish, its mindshare (its share of all ticker mentions in the window, and its rank), and the most-engaged posts. Use it for questions like 'what do traders think about TSLA?'. Not investment advice.",
+				"How tracked options traders on X and Reddit see one ticker right now: how many posts and traders mention it, the bullish, bearish, neutral and mixed counts (from X posts), the share that is bullish, its mindshare (its share of all ticker mentions in the window, and its rank), and the most-engaged posts. Use it for questions like 'what do traders think about TSLA?'. Uses one Tradely credit. Not investment advice.",
 			inputSchema: z.object({
 				ticker: z.string().min(1).max(12).describe("A ticker such as NVDA."),
 				days: z
@@ -304,34 +411,39 @@ export function createTradelyMcpServer() {
 		},
 		async ({ ticker, days }) => {
 			logToolCall("get_ticker_sentiment", { ticker });
-			const data = await traderData();
-			if (!data) return unavailable();
-			const { posts, window } = await postsFor(data, { days });
-			const result = tickerSentiment(posts, ticker);
-			const share = (value: number | null) =>
-				value === null ? "n/a" : `${Math.round(value * 100)}%`;
-			const leaders = topTickers(posts, 5)
-				.map((item) => `$${item.ticker} (${item.posts})`)
-				.join(", ");
-			return {
-				content: [
-					{
-						type: "text",
-						text: [
-							`$${result.ticker} among tracked options traders, posts from ${window.from.slice(0, 10)} to ${window.to.slice(0, 10)}:`,
-							`- ${result.posts} posts by ${result.traders} traders`,
-							`- Bias (X posts): ${result.bias.bullish} bullish, ${result.bias.bearish} bearish, ${result.bias.neutral} neutral, ${result.bias.mixed} mixed; bullish share ${share(result.bullishShare)}`,
-							`- Mindshare: ${share(result.mindshare)} of ticker mentions${result.mindshareRank ? `, rank #${result.mindshareRank}` : ""}. Most mentioned: ${leaders || "none"}`,
-							...(result.top.length
-								? ["Most-engaged posts:", ...result.top.map(postLine)]
-								: []),
-							`More: ${POSTS_URL}`,
-							POSTS_NOT_ADVICE,
-						].join("\n"),
+			return metered(account, async () => {
+				const data = await traderData();
+				if (!data) return { result: unavailable(), found: false };
+				const { posts, window } = await postsFor(data, { days });
+				const result = tickerSentiment(posts, ticker);
+				const share = (value: number | null) =>
+					value === null ? "n/a" : `${Math.round(value * 100)}%`;
+				const leaders = topTickers(posts, 5)
+					.map((item) => `$${item.ticker} (${item.posts})`)
+					.join(", ");
+				return {
+					found: result.posts > 0,
+					result: {
+						content: [
+							{
+								type: "text",
+								text: [
+									`$${result.ticker} among tracked options traders, posts from ${window.from.slice(0, 10)} to ${window.to.slice(0, 10)}:`,
+									`- ${result.posts} posts by ${result.traders} traders`,
+									`- Bias (X posts): ${result.bias.bullish} bullish, ${result.bias.bearish} bearish, ${result.bias.neutral} neutral, ${result.bias.mixed} mixed; bullish share ${share(result.bullishShare)}`,
+									`- Mindshare: ${share(result.mindshare)} of ticker mentions${result.mindshareRank ? `, rank #${result.mindshareRank}` : ""}. Most mentioned: ${leaders || "none"}`,
+									...(result.top.length
+										? ["Most-engaged posts:", ...result.top.map(postLine)]
+										: []),
+									`More: ${POSTS_URL}`,
+									POSTS_NOT_ADVICE,
+								].join("\n"),
+							},
+						],
+						structuredContent: { coverage: window, ...result },
 					},
-				],
-				structuredContent: { coverage: window, ...result },
-			};
+				};
+			});
 		},
 	);
 
@@ -340,7 +452,7 @@ export function createTradelyMcpServer() {
 		{
 			title: "List options traders",
 			description:
-				"Options traders on X and Reddit whose recent posts Tradely collects, with post count, the tickers they post about most, their bullish and bearish counts, their most-viewed post and when they last posted. Sort by posts, views or latest, and filter by source, topic or ticker. Use it when someone asks which options traders to follow or who is posting about a ticker.",
+				"Options traders on X and Reddit whose recent posts Tradely collects, with post count, the tickers they post about most, their bullish and bearish counts, their most-viewed post and when they last posted. Sort by posts, views or latest, and filter by source, topic or ticker. Use it when someone asks which options traders to follow or who is posting about a ticker. Uses one Tradely credit.",
 			inputSchema: z.object({
 				source: z.enum(["x", "reddit"]).optional(),
 				topic: z.enum(TOPICS).optional(),
@@ -357,27 +469,32 @@ export function createTradelyMcpServer() {
 				ticker: filters.ticker ?? "",
 				sort,
 			});
-			const data = await traderData();
-			if (!data) return unavailable();
-			const traders = sortTraders(
-				tradersFrom(filterPosts(allPosts(data), filters), data.x.profiles),
-				sort,
-			).slice(0, limit);
-			const window = coverage(data);
-			return {
-				content: [
-					{
-						type: "text",
-						text: [
-							`Options traders Tradely tracks (${traders.length} shown, by ${sort}, posts from ${window.from.slice(0, 10)} to ${window.to.slice(0, 10)}). Full list: ${TRADERS_URL}`,
-							...(traders.length
-								? traders.map(traderLine)
-								: ["No traders match these filters in this window."]),
-						].join("\n"),
+			return metered(account, async () => {
+				const data = await traderData();
+				if (!data) return { result: unavailable(), found: false };
+				const traders = sortTraders(
+					tradersFrom(filterPosts(allPosts(data), filters), data.x.profiles),
+					sort,
+				).slice(0, limit);
+				const window = coverage(data);
+				return {
+					found: traders.length > 0,
+					result: {
+						content: [
+							{
+								type: "text",
+								text: [
+									`Options traders Tradely tracks (${traders.length} shown, by ${sort}, posts from ${window.from.slice(0, 10)} to ${window.to.slice(0, 10)}). Full list: ${TRADERS_URL}`,
+									...(traders.length
+										? traders.map(traderLine)
+										: ["No traders match these filters in this window."]),
+								].join("\n"),
+							},
+						],
+						structuredContent: { coverage: window, traders },
 					},
-				],
-				structuredContent: { coverage: window, traders },
-			};
+				};
+			});
 		},
 	);
 
@@ -386,7 +503,7 @@ export function createTradelyMcpServer() {
 		{
 			title: "Get one options trader",
 			description:
-				"One options trader Tradely tracks on X or Reddit: their summary (posts, top tickers, bullish and bearish counts, most-viewed post) and their recent posts with links. Use it when someone asks about a specific trader or handle. Not investment advice.",
+				"One options trader Tradely tracks on X or Reddit: their summary (posts, top tickers, bullish and bearish counts, most-viewed post) and their recent posts with links. Use it when someone asks about a specific trader or handle. Uses one Tradely credit. Not investment advice.",
 			inputSchema: z.object({
 				handle: z
 					.string()
@@ -400,37 +517,79 @@ export function createTradelyMcpServer() {
 		},
 		async ({ handle, source, limit }) => {
 			logToolCall("get_trader", { source: source ?? "" });
-			const data = await traderData();
-			if (!data) return unavailable();
-			const posts = filterPosts(allPosts(data), { trader: handle, source });
-			const trader = tradersFrom(posts, data.x.profiles)[0];
-			const window = coverage(data);
-			if (!trader)
-				return {
-					content: [
-						{
-							type: "text",
-							text: `Tradely has no posts from ${handle} between ${window.from.slice(0, 10)} and ${window.to.slice(0, 10)}. Try list_traders to see who it tracks.`,
+			return metered(account, async () => {
+				const data = await traderData();
+				if (!data) return { result: unavailable(), found: false };
+				const posts = filterPosts(allPosts(data), { trader: handle, source });
+				const trader = tradersFrom(posts, data.x.profiles)[0];
+				const window = coverage(data);
+				if (!trader)
+					return {
+						found: false,
+						result: {
+							content: [
+								{
+									type: "text",
+									text: `Tradely has no posts from ${handle} between ${window.from.slice(0, 10)} and ${window.to.slice(0, 10)}. Try list_traders to see who it tracks.`,
+								},
+							],
 						},
-					],
+					};
+				return {
+					found: true,
+					result: {
+						content: [
+							{
+								type: "text",
+								text: [
+									traderLine(trader),
+									"Recent posts:",
+									...posts.slice(0, limit).map(postLine),
+									POSTS_NOT_ADVICE,
+								].join("\n"),
+							},
+						],
+						structuredContent: {
+							coverage: window,
+							trader,
+							posts: posts.slice(0, limit),
+						},
+					},
 				};
+			});
+		},
+	);
+
+	registerAppTool(
+		server,
+		"show_plans",
+		{
+			title: "Show Tradely credits and plans",
+			description:
+				"Shows the person's remaining Tradely credits, if they are signed in, and compares Tradely's free and Pro plans, with a link to the pricing page. Use it when someone asks about Tradely's price, plans or their credits, or when a Tradely result says the credits are used up. It buys nothing and uses no credits.",
+			inputSchema: z.object({}),
+			annotations: { ...readOnly, title: "Show Tradely credits and plans" },
+			_meta: { ui: { resourceUri: VIEWER_URI } },
+		},
+		async () => {
+			logToolCall("show_plans", {});
+			const balance = account
+				? await creditBalance(account, { recheck: true }).catch(() => null)
+				: null;
 			return {
 				content: [
 					{
 						type: "text",
 						text: [
-							traderLine(trader),
-							"Recent posts:",
-							...posts.slice(0, limit).map(postLine),
-							POSTS_NOT_ADVICE,
+							...(balance ? [balanceLine(balance)] : []),
+							`- Free: ${MCP_PLANS.freeCredits} credits, given once with a new Tradely account. No card needed.`,
+							`- Pro: ${pro.replace("Tradely Pro is ", "")}. Cancel any time.`,
+							"One credit is one answered request for trader posts, ticker sentiment or trader profiles. Requests that fail or find nothing use none, and lessons are always free.",
+							`Plans and questions: ${PRICING_URL}`,
 						].join("\n"),
 					},
 				],
-				structuredContent: {
-					coverage: window,
-					trader,
-					posts: posts.slice(0, limit),
-				},
+				structuredContent: plansContent(balance),
 			};
 		},
 	);
@@ -459,8 +618,29 @@ export function createTradelyMcpServer() {
 	return server;
 }
 
-const handler = createMcpHandler(createTradelyMcpServer);
+const handler = createMcpHandler(({ authInfo }) => {
+	const account = authInfo?.extra?.account;
+	return createTradelyMcpServer(typeof account === "string" ? account : null);
+});
 
-export function handleMcpRequest(request: Request) {
-	return handler.fetch(request);
+export async function handleMcpRequest(request: Request) {
+	if (request.method !== "POST" || !connectorAccountsEnabled())
+		return handler.fetch(request);
+	const account = await accountFromRequest(request);
+	if (!account) {
+		const body = await request
+			.clone()
+			.json()
+			.catch(() => null);
+		return callsMeteredTool(body) ? signInRequired() : handler.fetch(request);
+	}
+	return handler.fetch(request, {
+		authInfo: {
+			// The token has done its work; nothing past here needs it.
+			token: "",
+			clientId: "",
+			scopes: [],
+			extra: { account },
+		},
+	});
 }

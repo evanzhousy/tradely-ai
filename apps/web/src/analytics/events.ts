@@ -17,7 +17,7 @@ export type BillingActionFailureReason =
 	| "not_found"
 	| "unavailable";
 
-export type BillingAction = "portal" | "course_pass_restore";
+export type BillingAction = "portal" | "course_pass_restore" | "pro_checkout";
 
 export type VisualLessonPlaybackMode = "autoplay" | "manual";
 export type VisualLessonSurface = "film" | "walkthrough" | "playground";
@@ -493,7 +493,8 @@ export function analyticsRouteName(pathname: string): AnalyticsRouteName {
 	if (pathname === "/terms") return "terms";
 	if (pathname === "/risk-disclosure") return "risk_disclosure";
 	if (pathname === "/cookies") return "cookies";
-	if (pathname === "/connector") return "connector";
+	if (pathname === "/connector" || pathname === "/connect/approve")
+		return "connector";
 	return "not_found";
 }
 

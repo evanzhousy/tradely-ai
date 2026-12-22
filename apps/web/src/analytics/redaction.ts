@@ -48,6 +48,7 @@ export function isExpectedBillingError(error: unknown): boolean {
 	return [
 		"Sign in before starting checkout",
 		"This membership is already active",
+		"Tradely Pro is already active",
 		"Billing status could not be confirmed",
 		"Sign in to manage billing",
 		"Sign in to verify lifetime access",

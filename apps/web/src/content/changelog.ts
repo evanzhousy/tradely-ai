@@ -1,6 +1,31 @@
 /** Newest first. Add a dated entry here when a user-facing update is ready. */
 export const changelog = [
 	{
+		id: "2026-12-22-trader-data-in-claude",
+		date: "2026-12-22",
+		dateLabel: "December 22, 2026",
+		title: "Trader data in Claude, with 50 free credits",
+		summary:
+			"Claude and Claude Code can now ask Tradely what options traders are saying, by ticker and by trader. New accounts start with 50 free credits; Tradely Pro is $19 a month.",
+		changes: [
+			{
+				title: "Sign in once from your assistant",
+				description:
+					"The first time you ask about a ticker or a trader, your assistant asks you to sign in to Tradely. Lessons still need no account.",
+			},
+			{
+				title: "Credits and Tradely Pro",
+				description:
+					"One answered request uses one credit, and requests that find nothing use none. Pro includes 2,000 credits a month.",
+			},
+			{
+				title: "A new pricing page",
+				description:
+					"See your credits, compare the plans, and read what counts as a credit. The trader feed and every lesson on tradely.ai stay free.",
+			},
+		],
+	},
+	{
 		id: "2026-12-07-tradely-in-claude",
 		date: "2026-12-07",
 		dateLabel: "December 7, 2026",

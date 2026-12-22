@@ -6,7 +6,7 @@ import {
 	AlertDescription,
 	AlertTitle,
 } from "@tradely/ui/components/alert";
-import { Button, buttonVariants } from "@tradely/ui/components/button";
+import { Button } from "@tradely/ui/components/button";
 import {
 	Card,
 	CardContent,
@@ -14,15 +14,23 @@ import {
 	CardHeader,
 	CardTitle,
 } from "@tradely/ui/components/card";
-import { InteractiveHoverLink } from "@tradely/ui/components/interactive-hover-button";
+import { DisclosurePanel } from "@tradely/ui/components/disclosure";
 import { Spinner } from "@tradely/ui/components/spinner";
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "@tradely/ui/components/table";
 import { useEffect, useState } from "react";
 import { authIsConfigured, useAuth } from "@/auth/client";
-import { AppLink } from "@/components/app-link";
 import { PageIntro } from "@/components/page-intro";
 import { PricingAccountActions } from "@/components/pricing-actions";
+import { PricingPlans } from "@/components/pricing-plans";
 import { SignInLink } from "@/components/sign-in-link";
-import { tradingFlowCourse } from "@/content/course";
+import { getPricingPage } from "@/content/pricing";
 import { parsePricingSearch } from "@/domain/pricing-search";
 import { useI18n } from "@/i18n/provider";
 import { pageHead } from "@/seo/pages";
@@ -132,61 +140,65 @@ function AccountSupport() {
 }
 
 function PricingPage() {
-	const { t } = useI18n();
+	const { locale, t } = useI18n();
+	const { checkout } = Route.useSearch();
+	const page = getPricingPage(locale);
+	const [question, tool, credits] = page.compare.columns;
 	return (
 		<main className="page-shell pricing-page">
 			<PageIntro
-				eyebrow={t("common.free")}
-				title={t("pricing.freeHeading")}
-				description={t("pricing.freeDescription", {
-					count: tradingFlowCourse.lessons.length,
-				})}
+				eyebrow={page.eyebrow}
+				title={page.title}
+				description={page.intro}
+			/>
+			<PricingPlans checkout={checkout} />
+			<section
+				aria-labelledby="credit-use"
+				className="flex max-w-4xl flex-col gap-4"
 			>
-				<InteractiveHoverLink
-					size="lg"
-					render={
-						<AppLink
-							to="/learn/$lessonSlug"
-							params={{ lessonSlug: "option-contracts" }}
-						/>
-					}
-				>
-					{t("home.startFree")}
-				</InteractiveHoverLink>
-			</PageIntro>
-			<div className="access-options">
-				<Card>
-					<CardHeader>
-						<CardTitle>
-							<h2>{t("pricing.freeAccount")}</h2>
-						</CardTitle>
-						<CardDescription>
-							{t("pricing.freeAccountDescription")}
-						</CardDescription>
-					</CardHeader>
-					<CardContent>
-						<AppLink
-							to="/courses/tradingflow-foundations"
-							className={buttonVariants({ variant: "outline" })}
+				<h2 id="credit-use" className="font-semibold text-2xl text-display">
+					{page.compareTitle}
+				</h2>
+				<Table className="text-base">
+					<caption className="sr-only">{page.compare.caption}</caption>
+					<TableHeader>
+						<TableRow>
+							<TableHead>{question}</TableHead>
+							<TableHead className="max-sm:hidden">{tool}</TableHead>
+							<TableHead className="text-right">{credits}</TableHead>
+						</TableRow>
+					</TableHeader>
+					<TableBody>
+						{page.compare.rows.map(([ask, name, cost]) => (
+							<TableRow key={ask}>
+								<TableCell className="whitespace-normal">{ask}</TableCell>
+								<TableCell className="font-mono text-muted-foreground text-sm max-sm:hidden">
+									{name}
+								</TableCell>
+								<TableCell className="text-right tabular-nums">
+									{cost}
+								</TableCell>
+							</TableRow>
+						))}
+					</TableBody>
+				</Table>
+			</section>
+			<section className="pricing-faq" aria-labelledby="pricing-questions">
+				<h2 id="pricing-questions">{page.faqTitle}</h2>
+				<div className="flex flex-col divide-y divide-border">
+					{page.faq.map((item) => (
+						<DisclosurePanel
+							key={item.question}
+							headingLevel={3}
+							summary={item.question}
+							triggerClassName="min-h-11 py-4 font-medium text-base"
+							bodyClassName="max-w-prose pb-5 text-base text-muted-foreground leading-7"
 						>
-							{t("common.returnCourse")}
-						</AppLink>
-					</CardContent>
-				</Card>
-				<Card>
-					<CardHeader>
-						<CardTitle>
-							<h2>{t("pricing.coachingTitle")}</h2>
-						</CardTitle>
-						<CardDescription>
-							{t("pricing.coachingDescription")}
-						</CardDescription>
-					</CardHeader>
-				</Card>
-			</div>
-			<p className="text-muted-foreground text-sm">
-				{t("practice.disclosure")}
-			</p>
+							{item.answer}
+						</DisclosurePanel>
+					))}
+				</div>
+			</section>
 			<Card id="past-purchases">
 				<CardHeader>
 					<CardTitle>

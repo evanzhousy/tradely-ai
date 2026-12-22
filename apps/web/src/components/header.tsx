@@ -22,6 +22,7 @@ const navigation = [
 	{ to: "/options-traders/traders", key: "nav.traders", englishOnly: true },
 	{ to: "/learn", key: "nav.learn", englishOnly: false },
 	{ to: "/guides", key: "nav.guides", englishOnly: true },
+	{ to: "/pricing", key: "nav.pricing", englishOnly: false },
 ] as const;
 
 function NavigationLinks({
@@ -71,7 +72,7 @@ export default function Header() {
 				<div className="flex items-center gap-8">
 					<TradelyBrand compactOnMobile />
 					<nav
-						className="app-navigation hidden items-center gap-1 lg:flex"
+						className="app-navigation hidden items-center gap-1 xl:flex"
 						aria-label={t("nav.primary")}
 					>
 						<NavigationLinks />
@@ -81,7 +82,7 @@ export default function Header() {
 				<div className="flex items-center gap-0.5 sm:gap-1.5">
 					<SymbolSearch
 						shortcut
-						className="me-1 hidden w-44 md:block xl:w-56"
+						className="me-1 hidden w-44 md:block 2xl:w-56"
 					/>
 					<HeroLink
 						href="https://app.tradingflow.com/?utm_source=tradely&utm_medium=header"
@@ -102,13 +103,13 @@ export default function Header() {
 							aria-hidden="true"
 						/>
 						{/* Between lg and xl the four menu links need the room: the logo stands in, the name stays for screen readers. */}
-						<span className="lg:max-xl:sr-only">
+						<span className="lg:max-2xl:sr-only">
 							{t("nav.openTradingFlow")}
 						</span>
 						<ExternalLinkIcon
 							data-icon="inline-end"
 							aria-hidden="true"
-							className="lg:max-xl:hidden"
+							className="lg:max-2xl:hidden"
 						/>
 					</HeroLink>
 					{/* On phones the menu carries the language switcher, so the bar fits at 320px. */}
@@ -121,7 +122,7 @@ export default function Header() {
 						<Drawer.Trigger
 							className={cn(
 								buttonVariants({ variant: "ghost", size: "icon-sm" }),
-								"lg:hidden",
+								"xl:hidden",
 							)}
 							aria-label={t("nav.openMenu")}
 						>

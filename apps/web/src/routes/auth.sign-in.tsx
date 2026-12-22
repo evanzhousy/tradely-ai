@@ -357,46 +357,43 @@ export function SignInPage() {
 			<section className="sign-in-story" aria-labelledby="sign-in-story-title">
 				<DotPattern />
 				<p className="page-eyebrow">
-					{locale === "zh" ? "你的学习空间" : "Your learning space"}
+					{locale === "zh" ? "你的 Tradely 账户" : "Your Tradely account"}
 				</p>
 				<h2 id="sign-in-story-title">
 					{locale === "zh"
-						? "把每一次学习，连成自己的研究路径。"
-						: "A place for every step of your research."}
+						? "在 AI 助手里，查看期权交易者的观点。"
+						: "Options traders’ views, in your assistant."}
 				</h2>
 				<p className="page-description">
 					{locale === "zh"
-						? "保存完成记录，回顾已学内容，继续你的下一节课。"
-						: "Record your progress, revisit what you have learned, and return to your next lesson."}
+						? "新账户赠送 50 个免费额度，可在 Claude 中查询交易者数据。"
+						: "New accounts get 50 free credits for trader data in Claude and Claude Code."}
 				</p>
 				<ItemGroup>
 					{[
 						{
 							icon: BookOpenIcon,
-							title: locale === "zh" ? "循序学习" : "Follow a clear path",
+							title: locale === "zh" ? "按股票查询" : "Ask by ticker",
 							description:
 								locale === "zh"
-									? "从基础概念到独立研究。"
-									: "From foundational concepts to independent research.",
+									? "看看交易者对一只股票的多空观点。"
+									: "See who is bullish or bearish, with the posts behind it.",
 						},
 						{
 							icon: ListChecksIcon,
-							title:
-								locale === "zh"
-									? "通过练习理解"
-									: "Learn by working through it",
+							title: locale === "zh" ? "按交易者查询" : "Ask by trader",
 							description:
 								locale === "zh"
-									? "用交互案例检验自己的理解。"
-									: "Check your understanding with interactive cases.",
+									? "查看一位交易者的近期帖子与关注的股票。"
+									: "Read one trader’s recent posts and the tickers they follow.",
 						},
 						{
 							icon: BookmarkCheckIcon,
-							title: locale === "zh" ? "保留完成记录" : "Keep your progress",
+							title: locale === "zh" ? "课程始终免费" : "Lessons stay free",
 							description:
 								locale === "zh"
-									? "在账户中记录已完成的课程。"
-									: "Record completed lessons in your account.",
+									? "课程和网站上的交易者动态无需账户。"
+									: "Lessons and the trader feed on the site need no account.",
 						},
 					].map((item) => (
 						<Item key={item.title} render={<li />} size="sm">

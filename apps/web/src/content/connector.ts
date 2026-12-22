@@ -30,13 +30,13 @@ const pages: Record<Locale, ConnectorPage> = {
 		eyebrow: "AI assistants",
 		title: "Tradely in Claude and ChatGPT",
 		intro:
-			"Tradely's connector lets Claude, ChatGPT and other assistants that support MCP answer what options traders on X and Reddit are saying, by ticker and by trader, with links to the original posts. It can also play Tradely's free options lessons in the conversation. It is read-only and needs no account.",
+			"Tradely's connector lets Claude, ChatGPT and other assistants that support MCP answer what options traders on X and Reddit are saying, by ticker and by trader, with links to the original posts. New accounts start with 50 free credits. It can also play Tradely's free options lessons in the conversation, without an account. It is read-only.",
 		addressLabel: "Connector address",
 		sections: [
 			{
 				heading: "Add it to Claude",
 				paragraphs: [
-					"Tradely is in Claude's connector directory. Open its listing and choose Connect. There is nothing to sign in to.",
+					"Tradely is in Claude's connector directory. Open its listing and choose Connect. The first time you ask about a ticker or a trader, Claude asks you to sign in to Tradely with Google or an email code. Lessons need no sign-in.",
 					"In a chat, open the + menu in the message box and check that Tradely is on under Connectors. Then ask what traders are saying about a ticker, or about an options concept.",
 				],
 				link: {
@@ -48,16 +48,24 @@ const pages: Record<Locale, ConnectorPage> = {
 				heading: "Add it by address",
 				paragraphs: [
 					"In Claude, you can also open Settings, then Connectors, choose Add custom connector, name it Tradely and enter the address below. Custom connectors depend on your Claude plan.",
-					"In ChatGPT, turn on developer mode in the Apps settings, then create a connector with the address below and no authentication.",
+					"In ChatGPT, turn on developer mode in the Apps settings, then create a connector with the address below and OAuth sign-in.",
 				],
 				code: CONNECTOR_URL,
 			},
 			{
 				heading: "Add it to Claude Code",
 				paragraphs: [
-					"Add it from the terminal. Coding tools show the lesson's title, summary and link instead of the film.",
+					"Add it from the terminal with the command below. Then start Claude Code, type /mcp, choose tradely and authenticate: your browser opens so you can sign in and allow it.",
+					"Coding tools show a lesson's title, summary and link instead of the film.",
 				],
 				code: `claude mcp add --transport http tradely ${CONNECTOR_URL}`,
+			},
+			{
+				heading: "Credits and price",
+				paragraphs: [
+					"Each answered request for trader data uses one credit. A new account gets 50 free credits, with no card. After that, Tradely Pro is $19 a month or $190 a year for 2,000 credits a month. Requests that fail or find nothing use none, and lessons are always free.",
+				],
+				link: { href: "/pricing", label: "See the plans" },
 			},
 			{
 				heading: "Lessons it can play",
@@ -81,6 +89,7 @@ const pages: Record<Locale, ConnectorPage> = {
 					"get_trader (read-only): one trader's summary and recent posts.",
 					"list_lessons (read-only): every lesson in the course, in order, with its summary and link, in English or Chinese.",
 					"show_lesson (read-only): plays one of the five lessons above in the conversation. Assistants that can't show it get the lesson's title, summary and link.",
+					"show_plans (read-only): your remaining credits and Tradely's plans.",
 				],
 			},
 			{
@@ -99,7 +108,7 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "Privacy and limits",
 				paragraphs: [
-					"The connector receives only what the assistant asks for: a lesson, a ticker, a trader handle or filters, and a language if given. It receives no account, name or conversation, and records no analytics. Posts are traders' public opinions and lessons are educational; neither is investment advice.",
+					"The connector receives only what the assistant asks for: a lesson, a ticker, a trader handle or filters, and a language if given. It never receives your conversation. When you sign in, Tradely keeps a count of the credits your account has used, not what you asked. Posts are traders' public opinions and lessons are educational; neither is investment advice.",
 				],
 				link: { href: "/privacy", label: "Read the privacy policy" },
 			},
@@ -115,13 +124,13 @@ const pages: Record<Locale, ConnectorPage> = {
 		eyebrow: "AI 助手",
 		title: "在 Claude 和 ChatGPT 中使用 Tradely",
 		intro:
-			"通过 Tradely 连接器，Claude、ChatGPT 以及其他支持 MCP 的助手可以按股票代码或交易者，回答 X 和 Reddit 上的期权交易者在说什么，并附原帖链接；也可以在对话中播放 Tradely 的免费期权课程。连接器只读，无需账户。",
+			"通过 Tradely 连接器，Claude、ChatGPT 以及其他支持 MCP 的助手可以按股票代码或交易者，回答 X 和 Reddit 上的期权交易者在说什么，并附原帖链接；新账户赠送 50 个免费额度。也可以在对话中播放 Tradely 的免费期权课程，无需账户。连接器只读。",
 		addressLabel: "连接器地址",
 		sections: [
 			{
 				heading: "添加到 Claude",
 				paragraphs: [
-					"Tradely 已收录在 Claude 的连接器目录中。打开它的目录页并点击“Connect”（连接），无需登录。",
+					"Tradely 已收录在 Claude 的连接器目录中。打开它的目录页并点击“Connect”（连接）。第一次询问股票或交易者时，Claude 会请你用 Google 或邮箱验证码登录 Tradely。课程无需登录。",
 					"在对话中，打开输入框的“+”菜单，在“Connectors”（连接器）下确认 Tradely 已开启，然后问问交易者对某只股票怎么看，或提问期权概念。",
 				],
 				link: {
@@ -133,16 +142,24 @@ const pages: Record<Locale, ConnectorPage> = {
 				heading: "通过地址添加",
 				paragraphs: [
 					"在 Claude 中，也可以打开“设置”，进入“连接器”，选择“添加自定义连接器”，命名为 Tradely 并填入下方地址。能否添加自定义连接器取决于你的 Claude 套餐。",
-					"在 ChatGPT 中，于 Apps 设置里开启开发者模式，然后用下方地址创建连接器，认证方式选择“无”。",
+					"在 ChatGPT 中，于 Apps 设置里开启开发者模式，然后用下方地址创建连接器，认证方式选择 OAuth。",
 				],
 				code: CONNECTOR_URL,
 			},
 			{
 				heading: "添加到 Claude Code",
 				paragraphs: [
-					"在终端中添加。编程工具会显示课程标题、简介和链接，而不是动画。",
+					"在终端中运行下面的命令添加。然后启动 Claude Code，输入 /mcp，选择 tradely 并进行认证：浏览器会打开，供你登录并允许连接。",
+					"编程工具会显示课程标题、简介和链接，而不是动画。",
 				],
 				code: `claude mcp add --transport http tradely ${CONNECTOR_URL}`,
+			},
+			{
+				heading: "额度与价格",
+				paragraphs: [
+					"每次有结果的交易者数据请求消耗一个额度。新账户赠送 50 个免费额度，无需银行卡。之后可购买 Tradely Pro：每月 $19 或每年 $190，每月 2,000 个额度。请求失败或没有找到内容时不消耗额度，课程始终免费。",
+				],
+				link: { href: "/pricing", label: "查看方案" },
 			},
 			{
 				heading: "可播放的课程",
@@ -166,6 +183,7 @@ const pages: Record<Locale, ConnectorPage> = {
 					"get_trader（只读）：单个交易者的概况和近期帖子。",
 					"list_lessons（只读）：按顺序列出全部课程及其简介和链接，可选英文或中文。",
 					"show_lesson（只读）：在对话中播放上面五节课之一；无法显示的助手会收到课程标题、简介和链接。",
+					"show_plans（只读）：你的剩余额度和 Tradely 的方案。",
 				],
 			},
 			{
@@ -184,7 +202,7 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "隐私与限制",
 				paragraphs: [
-					"连接器只收到助手请求的内容：课程、股票代码、交易者账号或筛选条件，以及语言（如有）；不会收到账户、姓名或对话内容，也不记录分析数据。帖子是交易者的公开观点，课程仅供学习，均不构成投资建议。",
+					"连接器只收到助手请求的内容：课程、股票代码、交易者账号或筛选条件，以及语言（如有）；不会收到你的对话内容。登录后，Tradely 只记录你的账户用了多少额度，不记录你问了什么。帖子是交易者的公开观点，课程仅供学习，均不构成投资建议。",
 				],
 				link: { href: "/privacy", label: "阅读隐私政策" },
 			},

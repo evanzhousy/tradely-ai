@@ -37,7 +37,7 @@ export type ServerExceptionContext = {
 	operation: string;
 	userId?: string | null;
 	lessonId?: string;
-	action?: "portal" | "course_pass_restore";
+	action?: "portal" | "course_pass_restore" | "pro_checkout";
 };
 
 let serverClient: PostHog | null = null;

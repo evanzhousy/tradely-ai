@@ -71,6 +71,13 @@
 			"when": 1797789475007,
 			"tag": "0009_tradely_posts",
 			"breakpoints": true
+		},
+		{
+			"idx": 10,
+			"version": "7",
+			"when": 1797909785989,
+			"tag": "0010_mcp_credits",
+			"breakpoints": true
 		}
 	]
 }

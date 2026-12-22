@@ -100,6 +100,15 @@ See [Neon production configuration](https://neon.com/docs/auth/production-checkl
 and the SDK's `BUILDING-AN-ADAPTER.md`. Managed Better Auth is currently beta;
 review the SDK changelog before upgrading the pinned server toolkit.
 
+## Assistants signing in to the connector
+
+`/mcp` accepts connections without an account. A trader-data call without a valid token gets a 401
+that points to `/.well-known/oauth-protected-resource/mcp`, and the assistant then signs the user in
+through the Neon Auth OAuth server. On the production branch that server must be enabled with login
+page `https://www.tradely.ai/connect/authorize`, consent page `https://www.tradely.ai/connect/consent`
+and MCP resource `https://www.tradely.ai/mcp`. Tokens are checked for issuer and audience in
+`apps/web/src/server/mcp-auth.server.ts`.
+
 ## Google OAuth configuration
 
 Google's shared testing provider is enabled on both `production` and `test`.
