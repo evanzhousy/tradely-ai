@@ -1306,12 +1306,15 @@
 .source-switch {
 	margin-bottom: 0;
 }
-/* TradingView's tag or our plain one: one size for both, so a card keeps its height while it loads. */
+/* TradingView's tag or our plain one. Once quotes reach the page every slot has a pill's size, so a
+   card keeps its height while its own load; until then, or without them, plain tags sit close. */
 .ticker-slot {
 	position: relative;
 	display: inline-flex;
 	align-items: center;
-	min-width: 146px;
+}
+[data-live-tags] .ticker-slot {
+	min-width: 152px;
 	height: 34px;
 }
 /* TradingView's tag has its real size while it waits for a quote, but isn't seen. */

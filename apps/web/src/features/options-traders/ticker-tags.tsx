@@ -43,8 +43,9 @@ function PlainTag({
 }
 
 /**
- * The plain tag, with TradingView's in its place once it has drawn a quote. The slot's size never
- * changes. TradingView's tag can't be reached by keyboard, so the plain link stays for it.
+ * The plain tag, with TradingView's in its place once it has drawn a quote. Once one tag on the page
+ * has drawn, every slot keeps a pill's size, so later cards don't move. TradingView's tag can't be
+ * reached by keyboard, so the plain link stays for it.
  */
 function LiveTag({
 	ticker,

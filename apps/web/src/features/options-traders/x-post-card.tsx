@@ -36,8 +36,6 @@ const loadFullText = (id: string) => {
 	}
 	return text;
 };
-/** Posts X says it can't show, so a card opened again shows its own text at once. */
-const notEmbeddable = new Set<string>();
 /** How long a mouse rests on a card before X's embed opens over it. */
 const HOVER_MS = 350;
 /** How long the mouse can be off a hover-opened post before it closes. */
@@ -74,9 +72,7 @@ export function XPostCard({
 	const [open, setOpen] = useState<"hover" | "pinned" | null>(null);
 	const [full, setFull] = useState<string | null>(null);
 	// X's embed: being drawn, drawn, or not available (the card's own text shows then).
-	const [embed, setEmbed] = useState<"loading" | "drawn" | "none">(() =>
-		notEmbeddable.has(post.id) ? "none" : "loading",
-	);
+	const [embed, setEmbed] = useState<"loading" | "drawn" | "none">("loading");
 
 	// A post shorter than the cut can still run past the card's six lines.
 	useIsomorphicLayoutEffect(() => {
@@ -108,10 +104,8 @@ export function XPostCard({
 	}, [open]);
 
 	function show(mode: "hover" | "pinned") {
-		const known = notEmbeddable.has(post.id);
-		// Nothing of X's to show, and the card already shows ours.
-		if (known && mode === "hover") return;
-		if (!open) setEmbed(known ? "none" : "loading");
+		// Each try asks X again: its script answers a failed connection as it does a deleted post.
+		if (!open || embed === "none") setEmbed("loading");
 		setOpen(mode);
 		// A tapped card may sit under the sticky header; bring the opened post's top into view.
 		if (mode === "pinned")
@@ -225,8 +219,6 @@ export function XPostCard({
 								// The card is still up under a resting mouse, so a slow post can take its time;
 								// a reader who asked for the whole post gets our text instead.
 								if (result === "slow" && open === "hover") return;
-								// Only X's own "no" is remembered: the next try may find X quicker.
-								if (result === "gone") notEmbeddable.add(post.id);
 								setEmbed(result === "drawn" ? "drawn" : "none");
 							}}
 						/>
