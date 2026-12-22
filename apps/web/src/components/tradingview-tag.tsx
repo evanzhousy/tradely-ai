@@ -110,7 +110,12 @@ export function TradingViewTag({
 					void navigate({ to: "/tickers/$symbol", params: { symbol: ticker } });
 				});
 				element.replaceChildren(tag);
-				observer = new ResizeObserver(() => report.current(hasDrawn(tag)));
+				observer = new ResizeObserver(() => {
+					const drawn = hasDrawn(tag);
+					// Quotes reach this reader, so every slot now holds room for one (pages.css).
+					if (drawn) document.documentElement.dataset.liveTags = "";
+					report.current(drawn);
+				});
 				observer.observe(tag);
 			})
 			.catch(() => live && report.current(false));

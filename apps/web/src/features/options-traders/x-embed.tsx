@@ -41,10 +41,10 @@ function loadWidgets(): Promise<Widgets> {
 }
 
 /**
- * How X's drawing went: `drawn`; `slow` past {@link TIMEOUT_MS}, though it may still come; `failed`
- * when X can't be reached now; or `gone` when X has no such post to show (deleted, protected).
+ * How X's drawing went: `drawn`; `slow` past {@link TIMEOUT_MS}, though it may still come; or `failed`
+ * when X can't be reached or has no such post to show (deleted, protected), which it doesn't tell apart.
  */
-export type EmbedResult = "drawn" | "slow" | "failed" | "gone";
+export type EmbedResult = "drawn" | "slow" | "failed";
 
 /** How long X gets to draw a post before it counts as slow. */
 const TIMEOUT_MS = 8000;
@@ -77,7 +77,7 @@ export function XEmbed({
 			)
 			.then((drawn) => {
 				clearTimeout(timer);
-				if (live) report.current(drawn ? "drawn" : "gone");
+				if (live) report.current(drawn ? "drawn" : "failed");
 			})
 			.catch(() => {
 				clearTimeout(timer);
