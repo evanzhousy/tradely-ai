@@ -65,10 +65,13 @@ export function XEmbed({
 		const element = target.current;
 		if (!element) return;
 		let live = true;
+		// Each draw gets its own box: X can't be told to stop, and a late post must not join the next one.
+		const box = document.createElement("div");
+		element.append(box);
 		const timer = setTimeout(() => live && report.current("slow"), TIMEOUT_MS);
 		loadWidgets()
 			.then((twttr) =>
-				twttr.widgets.createTweet(id, element, {
+				twttr.widgets.createTweet(id, box, {
 					dnt: true,
 					theme: resolvedTheme === "dark" ? "dark" : "light",
 					align: "center",
@@ -86,7 +89,7 @@ export function XEmbed({
 		return () => {
 			live = false;
 			clearTimeout(timer);
-			element.replaceChildren();
+			box.remove();
 		};
 	}, [id, resolvedTheme]);
 
