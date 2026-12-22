@@ -40,7 +40,13 @@ function loadWidgets(): Promise<Widgets> {
 	return script;
 }
 
-/** How long X gets to draw a post before the card's own text stays. */
+/**
+ * How X's drawing went: `drawn`; `slow` past {@link TIMEOUT_MS}, though it may still come; `failed`
+ * when X can't be reached now; or `gone` when X has no such post to show (deleted, protected).
+ */
+export type EmbedResult = "drawn" | "slow" | "failed" | "gone";
+
+/** How long X gets to draw a post before it counts as slow. */
 const TIMEOUT_MS = 8000;
 
 export function XEmbed({
@@ -48,8 +54,7 @@ export function XEmbed({
 	onResult,
 }: {
 	id: string;
-	/** True once X has drawn the post; false when X can't (deleted, protected, blocked, too slow). */
-	onResult: (drawn: boolean) => void;
+	onResult: (result: EmbedResult) => void;
 }) {
 	const target = useRef<HTMLDivElement>(null);
 	const { resolvedTheme } = useTheme();
@@ -60,7 +65,7 @@ export function XEmbed({
 		const element = target.current;
 		if (!element) return;
 		let live = true;
-		const timer = setTimeout(() => live && report.current(false), TIMEOUT_MS);
+		const timer = setTimeout(() => live && report.current("slow"), TIMEOUT_MS);
 		loadWidgets()
 			.then((twttr) =>
 				twttr.widgets.createTweet(id, element, {
@@ -72,11 +77,11 @@ export function XEmbed({
 			)
 			.then((drawn) => {
 				clearTimeout(timer);
-				if (live) report.current(Boolean(drawn));
+				if (live) report.current(drawn ? "drawn" : "gone");
 			})
 			.catch(() => {
 				clearTimeout(timer);
-				if (live) report.current(false);
+				if (live) report.current("failed");
 			});
 		return () => {
 			live = false;

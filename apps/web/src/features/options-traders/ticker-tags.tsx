@@ -24,19 +24,28 @@ function useNearScreen<T extends HTMLElement>() {
 	return [ref, near] as const;
 }
 
-function PlainTag({ ticker }: { ticker: string }) {
+function PlainTag({
+	ticker,
+	className,
+}: {
+	ticker: string;
+	className?: string;
+}) {
 	return (
 		<AppLink
 			to="/tickers/$symbol"
 			params={{ symbol: ticker }}
-			className="feed-tag feed-tag-link font-mono"
+			className={cn("feed-tag feed-tag-link font-mono", className)}
 		>
 			{ticker}
 		</AppLink>
 	);
 }
 
-/** The plain tag, with TradingView's in its place once drawn. The slot's size never changes. */
+/**
+ * The plain tag, with TradingView's in its place once it has drawn a quote. The slot's size never
+ * changes. TradingView's tag can't be reached by keyboard, so the plain link stays for it.
+ */
 function LiveTag({
 	ticker,
 	symbol,
@@ -49,9 +58,14 @@ function LiveTag({
 	const [ready, setReady] = useState(false);
 	return (
 		<span className="ticker-slot">
-			{ready ? null : <PlainTag ticker={ticker} />}
+			<PlainTag
+				ticker={ticker}
+				className={ready ? "sr-only focus-visible:not-sr-only" : undefined}
+			/>
 			{near ? (
-				<TradingViewTag ticker={ticker} symbol={symbol} onReady={setReady} />
+				<span className={ready ? undefined : "ticker-slot-waiting"}>
+					<TradingViewTag ticker={ticker} symbol={symbol} onReady={setReady} />
+				</span>
 			) : null}
 		</span>
 	);
