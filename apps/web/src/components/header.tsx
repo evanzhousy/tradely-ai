@@ -22,6 +22,7 @@ const navigation = [
 	{ to: "/options-traders/traders", key: "nav.traders", englishOnly: true },
 	{ to: "/learn", key: "nav.learn", englishOnly: false },
 	{ to: "/guides", key: "nav.guides", englishOnly: true },
+	{ to: "/pricing", key: "nav.pricing", englishOnly: false },
 ] as const;
 
 function NavigationLinks({

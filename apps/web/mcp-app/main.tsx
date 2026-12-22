@@ -18,6 +18,7 @@ import {
 	type McpLessonSlug,
 } from "@/content/mcp-lessons";
 import { syllabus } from "@/content/syllabus";
+import { type CreditBalance, PRICING_URL } from "@/domain/mcp-plans";
 import { getDiagramPalette } from "@/features/learning/diagram-palette";
 import { LessonMotion } from "@/features/learning/lesson-motion";
 import { DeltaWalkthrough } from "@/features/learning/lessons/delta";
@@ -26,6 +27,7 @@ import { ImpliedRealizedVolatilityWalkthrough } from "@/features/learning/lesson
 import { PremiumPayoffWalkthrough } from "@/features/learning/lessons/premium-payoff";
 import { WhatOptionsAreWalkthrough } from "@/features/learning/lessons/what-options-are";
 import type { Locale } from "@/i18n/messages";
+import { Plans } from "./plans";
 import "./viewer.css";
 
 const lessons: Record<McpLessonSlug, ComponentType<{ locale: Locale }>> = {
@@ -41,7 +43,7 @@ const copy = {
 		en: "Open the full lesson on Tradely",
 		zh: "在 Tradely 打开完整课程",
 	},
-	waiting: { en: "Loading lesson…", zh: "正在加载课程…" },
+	waiting: { en: "Loading…", zh: "正在加载…" },
 	unknown: {
 		en: "This lesson can't be shown here.",
 		zh: "这节课无法在这里显示。",
@@ -76,11 +78,18 @@ const noAnalytics: AnalyticsContextValue = {
 
 type Selection = {
 	lesson: McpLessonSlug | "unknown" | null;
+	/** Set by show_plans, whose result this view also draws. */
+	plans: { balance: CreditBalance | null } | null;
 	locale: Locale | null;
 	hostLocale: Locale;
 };
 
-let selection: Selection = { lesson: null, locale: null, hostLocale: "en" };
+let selection: Selection = {
+	lesson: null,
+	plans: null,
+	locale: null,
+	hostLocale: "en",
+};
 const listeners = new Set<() => void>();
 const update = (next: Partial<Selection>) => {
 	selection = { ...selection, ...next };
@@ -94,7 +103,9 @@ const subscribe = (listener: () => void) => {
 /** Tool arguments and the tool's structured result carry the same `lesson` and `locale`. */
 function select(value: unknown) {
 	if (!value || typeof value !== "object") return;
-	const { lesson, locale } = value as Record<string, unknown>;
+	const { lesson, locale, view, balance } = value as Record<string, unknown>;
+	if (view === "plans")
+		update({ plans: { balance: (balance as CreditBalance | null) ?? null } });
 	if (lesson !== undefined)
 		update({ lesson: isMcpLesson(lesson) ? lesson : "unknown" });
 	if (locale === "en" || locale === "zh") update({ locale });
@@ -136,10 +147,21 @@ class LessonBoundary extends Component<
 function Viewer() {
 	const {
 		lesson,
+		plans,
 		locale: chosen,
 		hostLocale,
 	} = useSyncExternalStore(subscribe, () => selection);
 	const locale = chosen ?? hostLocale;
+	if (plans)
+		return (
+			<Plans
+				balance={plans.balance}
+				locale={locale}
+				onOpen={() =>
+					void app.openLink({ url: PRICING_URL }).catch(() => undefined)
+				}
+			/>
+		);
 	if (lesson === null)
 		return (
 			<p role="status" className="p-4 text-muted-foreground text-sm">

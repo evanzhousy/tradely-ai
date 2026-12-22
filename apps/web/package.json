@@ -38,6 +38,7 @@
 		"dotenv": "catalog:",
 		"drizzle-orm": "^0.45.2",
 		"gsap": "^3.15.0",
+		"jose": "6.2.9",
 		"lucide-react": "catalog:",
 		"motion": "13.2.0",
 		"next-themes": "catalog:",

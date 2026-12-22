@@ -41,6 +41,30 @@ export const appUser = pgTable("app_user", {
 export type AppUser = typeof appUser.$inferSelect;
 
 /**
+ * One row per account that has used the connector's trader data or opened its plan: the credits it
+ * was given and has used. It holds counts only, never what was asked. `proUntil` caches what Stripe
+ * last said about the subscription, so most requests don't wait for Stripe.
+ */
+export const mcpCreditAccount = pgTable("mcp_credit_account", {
+	userId: text("user_id").primaryKey(),
+	freeGranted: integer("free_granted").notNull(),
+	freeUsed: integer("free_used").notNull().default(0),
+	/** The month `proUsed` counts, such as `2026-12`. */
+	proMonth: text("pro_month"),
+	proUsed: integer("pro_used").notNull().default(0),
+	proUntil: timestamp("pro_until", { withTimezone: true }),
+	proCheckedAt: timestamp("pro_checked_at", { withTimezone: true }),
+	createdAt: timestamp("created_at", { withTimezone: true })
+		.defaultNow()
+		.notNull(),
+	updatedAt: timestamp("updated_at", { withTimezone: true })
+		.defaultNow()
+		.notNull(),
+});
+
+export type McpCreditAccount = typeof mcpCreditAccount.$inferSelect;
+
+/**
  * Tradely Posts: one row per public post that a collector found, the only store the site reads.
  * Collectors upsert by `post_id` (`x:<id>`, `reddit:<id>`, `youtube:<id>`); `hidden` keeps a row off
  * the site. Columns mirror the Notion database it replaced, which stays as a read-only backup.

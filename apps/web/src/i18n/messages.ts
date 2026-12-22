@@ -28,19 +28,52 @@ const messages = {
 			"Guided labs connect concepts to a repeatable research routine in TradingFlow. Read the lessons and worked examples free; TradingFlow access is required to run the labs.",
 		"lab.prerequisites": "Suggested preparation:",
 		"lab.open": "Explore this lab",
-		"pricing.freeHeading": "Every current lesson is free.",
-		"pricing.freeDescription":
-			"Explore all {count} lessons through animated diagrams and worked examples, without paying or creating an account.",
-		"pricing.freeAccount": "No account needed",
-		"pricing.freeAccountDescription":
-			"Practice is checked when you submit it and nothing is saved. Your last visual scene is remembered on this device.",
-		"pricing.coachingTitle": "Learn visually, at your pace",
-		"pricing.coachingDescription":
-			"Watch the explanation, pause or replay it, and explore the controls when you want. Continue freely between lessons.",
 		"pricing.pastPurchases": "Previous purchases",
 		"pricing.pastPurchasesDescription":
-			"Tradely no longer sells course access. Sign in to manage previous billing or recover a purchase record. Learning is free regardless of previous purchases. Existing subscriptions require a separate cancellation; opening this page does not cancel billing.",
+			"Bought the course or a membership before? Sign in to manage that billing or recover a purchase record. Lessons are free regardless of previous purchases. Existing subscriptions require a separate cancellation; opening this page does not cancel billing.",
 		"pricing.signInHistory": "Sign in to manage previous purchases",
+		"pricing.connect": "Connect your assistant",
+		"pricing.getPro": "Get Pro",
+		"pricing.signInForPro": "Sign in to get Pro",
+		"pricing.proActive": "Pro is active on this account",
+		"pricing.proStarted": "You’re on Tradely Pro",
+		"pricing.proStartedNext":
+			"Go back to your assistant and ask again. The new credits are ready.",
+		"pricing.proConfirming": "Confirming your payment",
+		"pricing.proConfirmingNext":
+			"This usually takes a few seconds. If Pro doesn’t appear within a minute, reload this page or email support@tradely.ai.",
+		"pricing.checkoutCanceled":
+			"Checkout was canceled and nothing was charged.",
+		"pricing.checkoutClosed":
+			"Pro can’t be bought right now. Your free credits still work.",
+		"pricing.checkoutFailed":
+			"Billing couldn’t be opened. Try again, or email support@tradely.ai.",
+		"pricing.yourFreeCredits": "Your free credits",
+		"pricing.yourProCredits": "Your Pro credits this month",
+		"pricing.creditsLeft": "{left} of {total} left",
+		"pricing.creditsReset": "The count starts again on {date}.",
+		"connect.signInTitle": "Connect your assistant to Tradely",
+		"connect.signInDescription":
+			"Sign in to let your assistant use Tradely’s trader data. New accounts start with {credits} free credits, no card needed.",
+		"connect.signIn": "Sign in or create an account",
+		"connect.approveTitle": "Let {app} use Tradely?",
+		"connect.approveDescription":
+			"It will be able to request trader data with your credits. It can’t buy anything or change your account.",
+		"connect.anApp": "this app",
+		"connect.account": "Tradely account",
+		"connect.app": "App address",
+		"connect.returnsTo": "Returns to",
+		"connect.unknown": "Unknown",
+		"connect.loopback":
+			"The answer goes to a program on this computer. Allow it only if you started this yourself, for example from Claude Code.",
+		"connect.allow": "Allow",
+		"connect.deny": "Don’t allow",
+		"connect.failed":
+			"This request couldn’t be completed. It may have expired: go back to your assistant and connect again.",
+		"connect.invalidTitle": "This link can’t be used",
+		"connect.invalid":
+			"Start from your assistant: add Tradely there and choose Connect.",
+		"connect.setup": "How to connect Tradely",
 		"home.cardConcept": "Concept map",
 		"home.cardPractice": "Explore {tool}",
 		"home.seeInside": "Take a look inside",
@@ -305,7 +338,7 @@ const messages = {
 		"home.claudeLabel": "Tradely in Claude",
 		"home.claudeTitle": "Watch a lesson without leaving the chat.",
 		"home.claudeDescription":
-			"Tradely is now listed in Claude’s connector directory. Connect it, ask about an options idea, and Claude can play the lesson’s film and practice in the conversation. Free, read-only, no account.",
+			"Tradely is now listed in Claude’s connector directory. Connect it, ask about an options idea, and Claude can play the lesson’s film and practice in the conversation. Lessons are free and need no account.",
 		"home.claudeAskLabel": "Try asking",
 		"home.claudeAsk": "Explain calls vs puts with the Tradely lesson.",
 		"home.claudeOpen": "Open Tradely in Claude",
@@ -318,7 +351,8 @@ const messages = {
 		"home.guidesTitle": "Start with a question about options.",
 		"home.guidesDescription":
 			"Six free guides, from choosing a strike to reading gamma exposure. Worked examples, clear assumptions and a chance to check your understanding.",
-		"nav.pricing": "Free learning",
+		"nav.pricing": "Pricing",
+		"nav.connector": "Tradely for AI assistants",
 		"nav.openTradingFlow": "Open TradingFlow",
 		"nav.openMenu": "Open menu",
 		"nav.mobileTitle": "Tradely",
@@ -505,19 +539,47 @@ const messages = {
 			"引导实践把概念连接到 TradingFlow 中可重复的研究流程。课程和解析示例免费阅读，进行实践需要 TradingFlow 访问权限。",
 		"lab.prerequisites": "建议先学：",
 		"lab.open": "查看本实践",
-		"pricing.freeHeading": "所有现有课程均免费。",
-		"pricing.freeDescription":
-			"无需付费或注册，通过动画图解与示例学习全部 {count} 节课。",
-		"pricing.freeAccount": "无需账户",
-		"pricing.freeAccountDescription":
-			"练习在提交时检查，不保存任何记录；上次查看的视觉场景保存在本设备。",
-		"pricing.coachingTitle": "按自己的节奏，直观学习",
-		"pricing.coachingDescription":
-			"观看讲解，随时暂停、重播，按需探索控件，自由切换课程。",
 		"pricing.pastPurchases": "历史购买",
 		"pricing.pastPurchasesDescription":
-			"Tradely 不再出售课程访问权。登录可管理历史账单或恢复购买记录，无论是否购买过，学习均免费。已有订阅需单独取消，打开此页面不会取消扣费。",
+			"以前购买过课程或会员？登录可管理这些账单或恢复购买记录，无论是否购买过，学习均免费。已有订阅需单独取消，打开此页面不会取消扣费。",
 		"pricing.signInHistory": "登录管理历史购买",
+		"pricing.connect": "连接你的助手",
+		"pricing.getPro": "购买 Pro 版",
+		"pricing.signInForPro": "登录后购买 Pro 版",
+		"pricing.proActive": "此账户的 Pro 版已生效",
+		"pricing.proStarted": "你已开通 Tradely Pro",
+		"pricing.proStartedNext": "回到你的助手再问一次，新的额度已经可用。",
+		"pricing.proConfirming": "正在确认付款",
+		"pricing.proConfirmingNext":
+			"通常只需几秒。如果一分钟内没有显示 Pro 版，请刷新页面，或发送邮件至 support@tradely.ai。",
+		"pricing.checkoutCanceled": "付款已取消，没有产生任何费用。",
+		"pricing.checkoutClosed": "暂时无法购买 Pro 版。你的免费额度仍可使用。",
+		"pricing.checkoutFailed":
+			"无法打开付款页面。请重试，或发送邮件至 support@tradely.ai。",
+		"pricing.yourFreeCredits": "你的免费额度",
+		"pricing.yourProCredits": "你本月的 Pro 额度",
+		"pricing.creditsLeft": "剩余 {left} / {total} 个",
+		"pricing.creditsReset": "额度将在 {date} 重新计算。",
+		"connect.signInTitle": "将你的助手连接到 Tradely",
+		"connect.signInDescription":
+			"登录后，你的助手就能使用 Tradely 的交易者数据。新账户赠送 {credits} 个免费额度，无需银行卡。",
+		"connect.signIn": "登录或创建账户",
+		"connect.approveTitle": "允许 {app} 使用 Tradely？",
+		"connect.approveDescription":
+			"它可以使用你的额度请求交易者数据，但不能购买任何内容，也不能更改你的账户。",
+		"connect.anApp": "此应用",
+		"connect.account": "Tradely 账户",
+		"connect.app": "应用地址",
+		"connect.returnsTo": "返回到",
+		"connect.unknown": "未知",
+		"connect.loopback":
+			"结果会发送到这台电脑上的程序。只有当这是你自己发起的（例如通过 Claude Code）时才允许。",
+		"connect.allow": "允许",
+		"connect.deny": "不允许",
+		"connect.failed": "无法完成此请求，它可能已过期。请回到你的助手重新连接。",
+		"connect.invalidTitle": "此链接无法使用",
+		"connect.invalid": "请从你的助手开始：在其中添加 Tradely 并选择连接。",
+		"connect.setup": "如何连接 Tradely",
 		"home.cardConcept": "概念图解",
 		"home.cardPractice": "探索 {tool}",
 		"home.seeInside": "看看如何学习",
@@ -766,7 +828,7 @@ const messages = {
 		"home.claudeLabel": "在 Claude 中学习",
 		"home.claudeTitle": "不离开对话，也能看 Tradely 的课程。",
 		"home.claudeDescription":
-			"Tradely 已收录在 Claude 的连接器目录中。连接后提问期权概念，Claude 可以在对话中播放这节课的动画和练习。免费、只读，无需账户。",
+			"Tradely 已收录在 Claude 的连接器目录中。连接后提问期权概念，Claude 可以在对话中播放这节课的动画和练习。课程免费，无需账户。",
 		"home.claudeAskLabel": "可以这样问",
 		"home.claudeAsk": "用 Tradely 的课程讲讲看涨期权和看跌期权的区别。",
 		"home.claudeOpen": "在 Claude 目录中打开 Tradely",
@@ -779,7 +841,8 @@ const messages = {
 		"home.guidesTitle": "从一个期权问题开始。",
 		"home.guidesDescription":
 			"六篇免费英文指南，从选择行权价到解读 Gamma 敞口：示例计算、明确假设与理解检查。",
-		"nav.pricing": "免费学习",
+		"nav.pricing": "价格",
+		"nav.connector": "在 AI 助手中使用",
 		"nav.openTradingFlow": "打开 TradingFlow",
 		"nav.openMenu": "打开菜单",
 		"nav.mobileTitle": "Tradely",

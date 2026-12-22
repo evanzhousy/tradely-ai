@@ -95,6 +95,16 @@ export function Footer() {
 						</AppLink>
 					</li>
 					<li>
+						<AppLink to="/connector" className={footerLink}>
+							{t("nav.connector")}
+						</AppLink>
+					</li>
+					<li>
+						<AppLink to="/pricing" className={footerLink}>
+							{t("nav.pricing")}
+						</AppLink>
+					</li>
+					<li>
 						<AppLink to="/pricing" hash="past-purchases" className={footerLink}>
 							{t("pricing.pastPurchases")}
 						</AppLink>

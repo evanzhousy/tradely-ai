@@ -88,17 +88,17 @@ const staticPages: SeoPage[] = [
 	},
 	{
 		path: "/connector",
-		title: "Tradely in Claude and ChatGPT: Options Lessons in Chat | Tradely",
+		title: "Tradely MCP Server for Claude: Options Trader Data | Tradely",
 		description:
-			"Add Tradely's free connector to Claude, ChatGPT or Claude Code and play animated options lessons in the conversation: calls and puts, payoff, delta, GEX and volatility.",
+			"Add Tradely to Claude or Claude Code and ask what options traders on X and Reddit are saying, by ticker and by trader. 50 free credits. Options lessons included.",
 		index: true,
 		sitemap: true,
 	},
 	{
 		path: "/pricing",
-		title: "Free Learning & Previous Purchases | Tradely",
+		title: "Pricing: Trader Data in Claude, 50 Free Credits | Tradely",
 		description:
-			"All current Tradely lessons and exercises are free, with no account needed. Manage previous purchases here.",
+			"Ask Claude what options traders are saying. New accounts get 50 free credits; Pro is $19 a month for 2,000. Lessons and the site stay free.",
 		index: true,
 		sitemap: true,
 	},
@@ -142,6 +142,13 @@ const staticPages: SeoPage[] = [
 		sitemap: false,
 	},
 	{
+		path: "/connect/approve",
+		title: "Connect Your Assistant | Tradely",
+		description: "Let an AI assistant use your Tradely account.",
+		index: false,
+		sitemap: false,
+	},
+	{
 		path: "/house",
 		title: "8311 Kirkland — House explorer | Tradely",
 		description: "Interactive house explorer.",
@@ -174,13 +181,14 @@ const chineseStaticMetadata: Record<
 			"学习期权如何运作、什么推动价格，以及如何为第一笔交易选择合约、决定张数并计划离场。免费视觉化课程，无需任何经验。",
 	},
 	"/connector": {
-		title: "在 Claude 和 ChatGPT 中学习期权 | Tradely",
+		title: "在 Claude 中查询期权交易者数据 | Tradely",
 		description:
-			"把 Tradely 的免费连接器添加到 Claude、ChatGPT 或 Claude Code，在对话中播放期权动画课程：看涨与看跌、盈亏、Delta、GEX 与波动率。",
+			"把 Tradely 添加到 Claude 或 Claude Code，按股票代码或交易者查询 X 和 Reddit 上期权交易者的观点。赠送 50 个免费额度，并包含期权课程。",
 	},
 	"/pricing": {
-		title: "免费学习与历史购买 | Tradely",
-		description: "Tradely 当前全部课程与练习均免费开放；无需账户。",
+		title: "价格：在 Claude 中查询交易者数据 | Tradely",
+		description:
+			"让 Claude 告诉你期权交易者在说什么。新账户赠送 50 个免费额度；Pro 版每月 $19，含 2,000 个额度。课程和网站始终免费。",
 	},
 	"/privacy": {
 		title: "隐私政策 | Tradely",
@@ -197,6 +205,10 @@ const chineseStaticMetadata: Record<
 	"/risk-disclosure": {
 		title: "风险披露 | Tradely",
 		description: "了解 Tradely 的教育范围以及期权交易相关风险。",
+	},
+	"/connect/approve": {
+		title: "连接你的助手 | Tradely",
+		description: "允许 AI 助手使用你的 Tradely 账户。",
 	},
 	"/auth/sign-in": {
 		title: "登录 | Tradely",

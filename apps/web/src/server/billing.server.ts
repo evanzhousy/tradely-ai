@@ -23,12 +23,12 @@ import {
 	hasManualAllAccess,
 } from "./users.server";
 
-function stripeClient(): Stripe {
+export function stripeClient(): Stripe {
 	if (!env.STRIPE_API_KEY) throw new Error("Stripe is not configured");
 	return new Stripe(env.STRIPE_API_KEY, { apiVersion: "2026-07-29.dahlia" });
 }
 
-function checkoutBaseUrl(): string {
+export function checkoutBaseUrl(): string {
 	if (env.VERCEL_ENV === "preview") {
 		const hostname = env.VERCEL_URL?.trim().toLowerCase();
 		if (!hostname?.endsWith(".vercel.app")) {

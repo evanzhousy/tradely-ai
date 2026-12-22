@@ -7,6 +7,8 @@ const checkoutResultSchema = z.enum([
 	"membership-cancel",
 	"lifetime-success",
 	"lifetime-cancel",
+	"pro-success",
+	"pro-cancel",
 ]);
 
 const checkoutSessionIdSchema = z.string().startsWith("cs_").max(200);
