@@ -256,7 +256,7 @@ export function PricingPlans({
 						<CardDescription>{page.free.summary}</CardDescription>
 					</CardHeader>
 					<CardContent className="flex grow flex-col gap-6">
-						<div className="min-h-24">
+						<div className="min-h-20">
 							<p className="flex flex-wrap items-baseline gap-2">
 								<span className="pricing-price">{page.free.price}</span>
 								<span className="text-muted-foreground">{page.free.unit}</span>
@@ -285,7 +285,7 @@ export function PricingPlans({
 						<CardDescription>{page.pro.summary}</CardDescription>
 					</CardHeader>
 					<CardContent className="flex grow flex-col gap-6">
-						<div className="min-h-24" aria-live="polite">
+						<div className="min-h-20" aria-live="polite">
 							<p className="flex flex-wrap items-baseline gap-2">
 								<span className="pricing-price">
 									{dollars(price.unitAmount)}

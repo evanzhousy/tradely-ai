@@ -34,6 +34,12 @@ export const Route = createFileRoute("/connect/approve")({
 		step: search.step === "approve" ? "approve" : "sign-in",
 		request: typeof search.request === "string" ? search.request : "",
 	}),
+	/** Another site must not be able to frame the Allow button. */
+	headers: () => ({
+		"X-Frame-Options": "DENY",
+		"Content-Security-Policy": "frame-ancestors 'none'",
+		"Referrer-Policy": "no-referrer",
+	}),
 	head: ({ matches }) => pageHead("/connect/approve", matches),
 	component: ConnectPage,
 });
@@ -74,7 +80,7 @@ function ConnectPage() {
 	const { step, request } = Route.useSearch();
 	const query = decodeConnectRequest(request);
 	return (
-		<main className="page-shell flex justify-center">
+		<main className="page-shell items-center">
 			<div className="w-full max-w-lg">
 				{query && authIsConfigured ? (
 					<ConnectCard query={query} step={step} />
