@@ -12,9 +12,18 @@ import {
 	ToggleGroup,
 	ToggleGroupItem,
 } from "@tradely/ui/components/toggle-group";
-import { CheckIcon } from "lucide-react";
+import {
+	CheckIcon,
+	CodeXmlIcon,
+	GiftIcon,
+	LayersIcon,
+	LayoutGridIcon,
+	PlugZapIcon,
+	PlusIcon,
+} from "lucide-react";
 import { useDeferredValue, useId, useState } from "react";
 import { AppLink } from "@/components/app-link";
+import { BrandOwl } from "@/components/brand-owl";
 import { EnglishOnlyNote } from "@/components/english-only-note";
 import { PageIntro } from "@/components/page-intro";
 import {
@@ -26,23 +35,28 @@ import {
 	type ToolSupport,
 	toolCategoryIds,
 } from "@/domain/tools";
+import { CATEGORY_ICONS, ToolIcon } from "./tool-icon";
 import { RelationNote } from "./tool-page";
 
 const FILTERS = {
 	options: {
 		label: "Covers options",
+		Icon: LayersIcon,
 		test: (tool: ToolListing) => tool.options === "yes",
 	},
 	mcp: {
 		label: "Has an MCP server",
+		Icon: PlugZapIcon,
 		test: (tool: ToolListing) => tool.mcp === "yes",
 	},
 	api: {
 		label: "Has an API",
+		Icon: CodeXmlIcon,
 		test: (tool: ToolListing) => tool.api === "yes",
 	},
 	free: {
 		label: "Free plan",
+		Icon: GiftIcon,
 		test: (tool: ToolListing) => tool.freePlan,
 	},
 } as const;
@@ -72,23 +86,26 @@ function ToolRow({ tool }: { tool: ToolListing }) {
 	];
 	return (
 		<li className="tools-row">
-			<div className="flex min-w-0 flex-col gap-1">
-				<h2 className="font-semibold text-base">
-					<AppLink
-						to="/tools/$slug"
-						params={{ slug: tool.slug }}
-						className="plain-link underline-offset-4 hover:underline"
-					>
-						{tool.name}
-					</AppLink>
-				</h2>
-				<p className="text-muted-foreground text-sm leading-6">
-					{tool.summary}
-				</p>
-				<RelationNote
-					relation={tool.relation}
-					className="text-muted-foreground text-xs"
-				/>
+			<div className="flex min-w-0 gap-3.5">
+				<ToolIcon slug={tool.slug} />
+				<div className="flex min-w-0 flex-col gap-1">
+					<h2 className="font-semibold text-base">
+						<AppLink
+							to="/tools/$slug"
+							params={{ slug: tool.slug }}
+							className="plain-link underline-offset-4 hover:underline"
+						>
+							{tool.name}
+						</AppLink>
+					</h2>
+					<p className="text-muted-foreground text-sm leading-6">
+						{tool.summary}
+					</p>
+					<RelationNote
+						relation={tool.relation}
+						className="text-muted-foreground text-xs"
+					/>
+				</div>
 			</div>
 			<dl className="tools-facts">
 				{COLUMNS.map((column, index) => (
@@ -133,6 +150,7 @@ export function ToolsPage({
 			<EnglishOnlyNote />
 			<PageIntro
 				className="tools-intro"
+				aside={<BrandOwl pose="curious" size={160} className="mx-auto" />}
 				eyebrow="Tools directory"
 				title={
 					category
@@ -149,23 +167,29 @@ export function ToolsPage({
 					to="/tools/submit"
 					className={buttonVariants({ variant: "outline" })}
 				>
+					<PlusIcon data-icon="inline-start" aria-hidden="true" />
 					Submit a tool
 				</AppLink>
 			</PageIntro>
 			<section aria-label="Tools" className="flex flex-col gap-6">
 				<nav aria-label="Tool categories" className="tools-categories">
 					<AppLink to="/tools" activeOptions={{ exact: true }}>
+						<LayoutGridIcon aria-hidden="true" size={16} />
 						All tools
 					</AppLink>
-					{toolCategoryIds.map((id) => (
-						<AppLink
-							key={id}
-							to="/tools/category/$category"
-							params={{ category: id }}
-						>
-							{TOOL_CATEGORIES[id].name}
-						</AppLink>
-					))}
+					{toolCategoryIds.map((id) => {
+						const Icon = CATEGORY_ICONS[id];
+						return (
+							<AppLink
+								key={id}
+								to="/tools/category/$category"
+								params={{ category: id }}
+							>
+								<Icon aria-hidden="true" size={16} />
+								{TOOL_CATEGORIES[id].name}
+							</AppLink>
+						);
+					})}
 				</nav>
 				<div className="flex flex-wrap items-end gap-4">
 					<Field className="w-full sm:w-72">
@@ -196,11 +220,15 @@ export function ToolsPage({
 							setFilters(filterIds.filter((id) => values.includes(id)))
 						}
 					>
-						{filterIds.map((id) => (
-							<ToggleGroupItem key={id} value={id}>
-								{FILTERS[id].label}
-							</ToggleGroupItem>
-						))}
+						{filterIds.map((id) => {
+							const { Icon, label } = FILTERS[id];
+							return (
+								<ToggleGroupItem key={id} value={id}>
+									<Icon aria-hidden="true" size={15} />
+									{label}
+								</ToggleGroupItem>
+							);
+						})}
 					</ToggleGroup>
 				</div>
 				<p className="text-muted-foreground text-sm">

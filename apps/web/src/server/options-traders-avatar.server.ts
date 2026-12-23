@@ -36,8 +36,8 @@ type Fetched =
 	| { kind: "missing" }
 	| { kind: "failed"; sMaxAge: number };
 
-/** One request to X's image host: the picture, a 404, or any other failure. */
-async function fetchImage(url: string): Promise<Fetched> {
+/** One request to an image host this server chose: the picture, a 404, or any other failure. */
+export async function fetchImage(url: string): Promise<Fetched> {
 	let upstream: Response;
 	try {
 		upstream = await fetch(url, {

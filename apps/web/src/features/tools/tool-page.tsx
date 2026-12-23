@@ -1,6 +1,15 @@
 import { Breadcrumb, BreadcrumbItem } from "@tradely/ui/components/breadcrumb";
 import { buttonVariants } from "@tradely/ui/components/button";
-import { ExternalLinkIcon } from "lucide-react";
+import {
+	ClockIcon,
+	CodeXmlIcon,
+	ExternalLinkIcon,
+	GiftIcon,
+	LayersIcon,
+	type LucideIcon,
+	PlugZapIcon,
+	TagIcon,
+} from "lucide-react";
 import { useAnalytics } from "@/analytics/context";
 import { AppLink } from "@/components/app-link";
 import { EnglishOnlyNote } from "@/components/english-only-note";
@@ -12,6 +21,7 @@ import {
 	TOOL_TIMING,
 	type Tool,
 } from "@/domain/tools";
+import { ToolIcon } from "./tool-icon";
 
 export function RelationNote({
 	relation,
@@ -47,13 +57,13 @@ export function ToolPage({
 }) {
 	const { capture } = useAnalytics();
 	const category = TOOL_CATEGORIES[tool.category];
-	const facts = [
-		["Covers options", TOOL_SUPPORT_LABELS[tool.options]],
-		["Data timing", TOOL_TIMING[tool.timing]],
-		["MCP server", TOOL_SUPPORT_LABELS[tool.mcp]],
-		["API", TOOL_SUPPORT_LABELS[tool.api]],
-		["Free plan", tool.freePlan ? "Yes" : "No"],
-		["Price", tool.price],
+	const facts: [LucideIcon, string, string][] = [
+		[LayersIcon, "Covers options", TOOL_SUPPORT_LABELS[tool.options]],
+		[ClockIcon, "Data timing", TOOL_TIMING[tool.timing]],
+		[PlugZapIcon, "MCP server", TOOL_SUPPORT_LABELS[tool.mcp]],
+		[CodeXmlIcon, "API", TOOL_SUPPORT_LABELS[tool.api]],
+		[GiftIcon, "Free plan", tool.freePlan ? "Yes" : "No"],
+		[TagIcon, "Price", tool.price],
 	];
 	return (
 		<main lang="en" className="page-shell">
@@ -68,7 +78,12 @@ export function ToolPage({
 			</Breadcrumb>
 			<PageIntro
 				eyebrow={category.name}
-				title={tool.name}
+				title={
+					<span className="flex flex-wrap items-center gap-x-5 gap-y-3">
+						<ToolIcon slug={tool.slug} size={72} />
+						{tool.name}
+					</span>
+				}
 				description={tool.detail}
 			>
 				<a
@@ -104,12 +119,15 @@ export function ToolPage({
 					Data, access and price
 				</h2>
 				<dl className="divide-y divide-border border-border border-y">
-					{facts.map(([label, value]) => (
+					{facts.map(([Icon, label, value]) => (
 						<div
 							key={label}
 							className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 py-3"
 						>
-							<dt className="text-muted-foreground">{label}</dt>
+							<dt className="flex items-center gap-2.5 text-muted-foreground">
+								<Icon aria-hidden="true" size={17} className="shrink-0" />
+								{label}
+							</dt>
 							<dd className="font-medium">{value}</dd>
 						</div>
 					))}
@@ -146,15 +164,20 @@ export function ToolPage({
 					</h2>
 					<ul className="divide-y divide-border border-border border-y">
 						{related.map((item) => (
-							<li key={item.slug} className="flex flex-col gap-1 py-3">
-								<AppLink
-									to="/tools/$slug"
-									params={{ slug: item.slug }}
-									className="plain-link w-fit font-medium underline-offset-4 hover:underline"
-								>
-									{item.name}
-								</AppLink>
-								<p className="text-muted-foreground text-sm">{item.summary}</p>
+							<li key={item.slug} className="flex items-start gap-3 py-3">
+								<ToolIcon slug={item.slug} size={32} className="mt-0.5" />
+								<div className="flex min-w-0 flex-col gap-1">
+									<AppLink
+										to="/tools/$slug"
+										params={{ slug: item.slug }}
+										className="plain-link w-fit font-medium underline-offset-4 hover:underline"
+									>
+										{item.name}
+									</AppLink>
+									<p className="text-muted-foreground text-sm">
+										{item.summary}
+									</p>
+								</div>
 							</li>
 						))}
 					</ul>

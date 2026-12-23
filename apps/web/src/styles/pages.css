@@ -1723,6 +1723,18 @@
 .page-intro.tools-intro {
 	padding-block: 8px 0;
 }
+.page-intro-split.tools-intro {
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 32px;
+}
+@media (max-width: 767px) {
+	.page-intro-split.tools-intro {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.tools-intro .page-intro-aside {
+		display: none;
+	}
+}
 .tools-intro .page-intro-copy {
 	gap: 14px;
 }
@@ -1738,6 +1750,9 @@
 	border-bottom: 1px solid var(--border);
 }
 .tools-categories a {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
 	flex-shrink: 0;
 	padding-block: 10px;
 	border-bottom: 2px solid transparent;
