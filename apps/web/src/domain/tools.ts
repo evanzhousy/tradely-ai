@@ -50,7 +50,7 @@ export type ToolSupport = (typeof TOOL_SUPPORT)[number];
 
 export const TOOL_TIMING = {
 	"real-time": "Real-time",
-	"paid-real-time": "Real-time on some plans",
+	"paid-real-time": "Real-time (paid)",
 	delayed: "Delayed",
 	"end-of-day": "End of day",
 	historical: "Historical",
