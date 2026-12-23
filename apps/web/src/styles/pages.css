@@ -1718,3 +1718,102 @@
 		width: 44px;
 	}
 }
+/* The tools directory: one list that reads as a table from 1024px and as stacked facts below. */
+/* The list is the page, so its opening is smaller than a reading page's. */
+.page-intro.tools-intro {
+	padding-block: 8px 0;
+}
+.tools-intro .page-intro-copy {
+	gap: 14px;
+}
+.tools-intro .page-intro-copy h1 {
+	max-width: 32ch;
+	font-size: clamp(2rem, 3.4vw, 2.75rem);
+}
+.tools-categories {
+	display: flex;
+	gap: 20px;
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	border-bottom: 1px solid var(--border);
+}
+.tools-categories a {
+	flex-shrink: 0;
+	padding-block: 10px;
+	border-bottom: 2px solid transparent;
+	border-radius: 0;
+	color: var(--muted-foreground);
+	font-size: 0.9375rem;
+	text-decoration: none;
+}
+.tools-categories a:hover,
+.tools-categories a[aria-current="page"] {
+	color: var(--foreground);
+}
+.tools-categories a[aria-current="page"] {
+	border-color: var(--foreground);
+	font-weight: 600;
+}
+.tools-list {
+	border-top: 1px solid var(--border);
+}
+.tools-head {
+	display: none;
+}
+.tools-row {
+	display: grid;
+	gap: 14px;
+	padding-block: 20px;
+	border-bottom: 1px solid var(--border);
+}
+.tools-facts {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px 20px;
+	font-size: 0.875rem;
+	line-height: 1.5;
+}
+.tools-facts dt {
+	color: var(--muted-foreground);
+	font-size: 0.75rem;
+}
+.tools-submit {
+	display: grid;
+	gap: 48px;
+}
+@media (min-width: 640px) {
+	.tools-row .tools-facts {
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+	}
+}
+@media (min-width: 1024px) {
+	.tools-head,
+	.tools-row {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+		gap: 32px;
+	}
+	.tools-head {
+		padding-block: 12px;
+		border-bottom: 1px solid var(--border);
+		color: var(--muted-foreground);
+		font-size: 0.8125rem;
+	}
+	.tools-head .tools-facts,
+	.tools-row .tools-facts {
+		grid-template-columns: 0.9fr 1.2fr 0.9fr 0.9fr 1.5fr;
+		font-size: 0.875rem;
+	}
+	.tools-row .tools-facts dt {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+	.tools-submit {
+		grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+		gap: 64px;
+	}
+}

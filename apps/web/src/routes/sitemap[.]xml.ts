@@ -13,9 +13,11 @@ export const Route = createFileRoute("/sitemap.xml")({
 					"@/server/options-traders-store.server"
 				);
 				const { sitemapTickers } = await import("@/server/tickers.server");
-				const [{ updated, listsTraders }, tickers] = await Promise.all([
+				const { toolListImpl } = await import("@/server/tools.server");
+				const [{ updated, listsTraders }, tickers, tools] = await Promise.all([
 					directoryIndexState(),
 					sitemapTickers(),
+					toolListImpl(),
 				]);
 				return new Response(
 					sitemapXml(
@@ -26,10 +28,16 @@ export const Route = createFileRoute("/sitemap.xml")({
 								}
 							: {},
 						listsTraders === false ? ["/options-traders/traders"] : [],
-						tickers.map((ticker) => ({
-							path: `/tickers/${ticker}`,
-							updated: updated ?? undefined,
-						})),
+						[
+							...tickers.map((ticker) => ({
+								path: `/tickers/${ticker}`,
+								updated: updated ?? undefined,
+							})),
+							...tools.map((tool) => ({
+								path: `/tools/${tool.slug}`,
+								updated: tool.checked,
+							})),
+						],
 					),
 					{ headers: { "Content-Type": "application/xml; charset=utf-8" } },
 				);

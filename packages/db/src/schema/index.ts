@@ -114,3 +114,49 @@ export const tradelyPost = pgTable(
 );
 
 export type TradelyPostRow = typeof tradelyPost.$inferSelect;
+
+/**
+ * Tools that people sent to the directory at /tools. An approved row is a live listing, so it holds
+ * the listing's own text. `email` is how the reviewer reaches the sender; it is never shown publicly.
+ * Stripe is the truth for a paid review: `paidAt` records what a Checkout Session said.
+ */
+export const toolSubmission = pgTable(
+	"tool_submission",
+	{
+		id: text("id").primaryKey(),
+		userId: text("user_id").notNull(),
+		email: text("email").notNull(),
+		/** `pending`, `approved`, `rejected` or `removed`. */
+		status: text("status").notNull().default("pending"),
+		/** The listing's address, given when it is approved. */
+		slug: text("slug").unique(),
+		name: text("name").notNull(),
+		url: text("url").notNull(),
+		category: text("category").notNull(),
+		summary: text("summary").notNull(),
+		detail: text("detail").notNull(),
+		options: text("options").notNull(),
+		timing: text("timing").notNull(),
+		mcp: text("mcp").notNull(),
+		api: text("api").notNull(),
+		freePlan: boolean("free_plan").notNull(),
+		price: text("price").notNull(),
+		/** `maker` or `user`: what the sender said they are to the tool. */
+		relationship: text("relationship").notNull(),
+		reviewerNote: text("reviewer_note").notNull().default(""),
+		stripeCheckoutSessionId: text("stripe_checkout_session_id"),
+		stripePaymentIntentId: text("stripe_payment_intent_id"),
+		paidAt: timestamp("paid_at", { withTimezone: true }),
+		refundedAt: timestamp("refunded_at", { withTimezone: true }),
+		submittedAt: timestamp("submitted_at", { withTimezone: true })
+			.defaultNow()
+			.notNull(),
+		reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+	},
+	(table) => [
+		index("tool_submission_status_idx").on(table.status, table.submittedAt),
+		index("tool_submission_user_idx").on(table.userId),
+	],
+);
+
+export type ToolSubmissionRow = typeof toolSubmission.$inferSelect;

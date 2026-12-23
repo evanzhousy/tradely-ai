@@ -3,6 +3,7 @@ import type {
 	TradingFlowLab,
 	TradingFlowLabId,
 } from "@/content/tradingflow-labs";
+import type { ToolCategory } from "@/domain/tools";
 import type { Locale } from "@/i18n/messages";
 import { redactAnalyticsPersonProperties } from "./redaction";
 
@@ -17,7 +18,11 @@ export type BillingActionFailureReason =
 	| "not_found"
 	| "unavailable";
 
-export type BillingAction = "portal" | "course_pass_restore" | "pro_checkout";
+export type BillingAction =
+	| "portal"
+	| "course_pass_restore"
+	| "pro_checkout"
+	| "tool_review_checkout";
 
 export type VisualLessonPlaybackMode = "autoplay" | "manual";
 export type VisualLessonSurface = "film" | "walkthrough" | "playground";
@@ -64,6 +69,9 @@ export type AnalyticsRouteName =
 	| "risk_disclosure"
 	| "cookies"
 	| "connector"
+	| "tools"
+	| "tool"
+	| "tool_submit"
 	| "not_found";
 
 type LabEventProperties = {
@@ -123,7 +131,12 @@ export type AnalyticsEventMap = {
 		to_locale: Locale;
 	};
 	auth_sign_in_opened: {
-		surface: "header" | "lesson_access" | "pricing" | "lesson_completion";
+		surface:
+			| "header"
+			| "lesson_access"
+			| "pricing"
+			| "lesson_completion"
+			| "tool_submit";
 	};
 	auth_sign_in_completed: {
 		provider: "neon";
@@ -199,6 +212,9 @@ export type AnalyticsEventMap = {
 		surface: "home" | "blog";
 		destination: "claude_directory" | "connector_page" | "blog_post";
 	};
+	/** A listed tool's own site opened from its page; `tool` is the listing's address. */
+	tool_link_opened: { tool: string; category: ToolCategory };
+	tool_submitted: { category: ToolCategory; relationship: "maker" | "user" };
 	/** A list filter changed by the visitor. Search text is never sent, only that a search ran. */
 	options_list_filtered: {
 		surface: OptionsTradersSurface;
@@ -287,6 +303,8 @@ export const ANALYTICS_EVENT_NAMES = {
 	options_post_opened: true,
 	options_subreddit_opened: true,
 	connector_link_opened: true,
+	tool_link_opened: true,
+	tool_submitted: true,
 	options_list_filtered: true,
 	lesson_opened: true,
 	lesson_video_started: true,
@@ -399,6 +417,8 @@ export const ANALYTICS_EVENT_PROPERTY_KEYS = {
 	],
 	options_subreddit_opened: ["surface", "placement", "subreddit"],
 	connector_link_opened: ["surface", "destination"],
+	tool_link_opened: ["tool", "category"],
+	tool_submitted: ["category", "relationship"],
 	options_list_filtered: [
 		"surface",
 		"filter",
@@ -497,6 +517,11 @@ export function analyticsRouteName(pathname: string): AnalyticsRouteName {
 	if (pathname === "/terms") return "terms";
 	if (pathname === "/risk-disclosure") return "risk_disclosure";
 	if (pathname === "/cookies") return "cookies";
+	if (pathname === "/tools/submit" || pathname === "/tools/review")
+		return "tool_submit";
+	if (pathname === "/tools" || pathname.startsWith("/tools/category/"))
+		return "tools";
+	if (pathname.startsWith("/tools/")) return "tool";
 	if (pathname === "/connector" || pathname === "/connect/approve")
 		return "connector";
 	return "not_found";

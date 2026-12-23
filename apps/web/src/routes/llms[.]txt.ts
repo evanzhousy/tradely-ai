@@ -9,9 +9,16 @@ export const Route = createFileRoute("/llms.txt")({
 				const { directoryIndexState } = await import(
 					"@/server/options-traders-store.server"
 				);
-				const { listsTraders } = await directoryIndexState();
+				const { toolListImpl } = await import("@/server/tools.server");
+				const [{ listsTraders }, tools] = await Promise.all([
+					directoryIndexState(),
+					toolListImpl(),
+				]);
 				return new Response(
-					llmsTxt(listsTraders === false ? ["/options-traders/traders"] : []),
+					llmsTxt(
+						listsTraders === false ? ["/options-traders/traders"] : [],
+						tools,
+					),
 					{ headers: { "Content-Type": "text/plain; charset=utf-8" } },
 				);
 			},

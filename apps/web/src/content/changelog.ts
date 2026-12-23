@@ -1,6 +1,26 @@
 /** Newest first. Add a dated entry here when a user-facing update is ready. */
 export const changelog = [
 	{
+		id: "2026-12-23-tools-directory",
+		date: "2026-12-23",
+		dateLabel: "December 23, 2026",
+		title: "A directory of stock and options tools",
+		summary:
+			"Compare 59 AI, data and research tools for US stocks and options in one place, before you sign up for any of them.",
+		changes: [
+			{
+				title: "The facts that are hard to find",
+				description:
+					"Each tool shows whether it covers options, how fresh its data is, whether it has an API or MCP server, its price, and the date those facts were checked.",
+			},
+			{
+				title: "Submit a tool",
+				description:
+					"Sending a tool is free, and each one is checked by hand. A $29 option gets you a decision within 48 hours, with a full refund if the tool is not accepted. Payment never changes the order.",
+			},
+		],
+	},
+	{
 		id: "2026-12-22-trader-data-in-claude",
 		date: "2026-12-22",
 		dateLabel: "December 22, 2026",

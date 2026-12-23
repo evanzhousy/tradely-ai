@@ -32,7 +32,11 @@ export async function proPaidUntil(
 	return ends.length ? new Date(Math.max(...ends) * 1000) : null;
 }
 
-async function customerFor(userId: string, email: string): Promise<string> {
+/** The account's Stripe Customer, created the first time it pays for something. */
+export async function customerFor(
+	userId: string,
+	email: string,
+): Promise<string> {
 	const user = await ensureAppUser(userId);
 	if (user.stripeCustomerId) return user.stripeCustomerId;
 	const customer = await stripeClient().customers.create(
