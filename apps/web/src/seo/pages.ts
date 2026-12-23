@@ -1,6 +1,12 @@
 import { blogPosts, getBlogPost } from "@/content/blog";
 import { getLesson, tradingFlowCourse } from "@/content/course";
 import { getGuide, guides } from "@/content/guides";
+import {
+	TOOL_CATEGORIES,
+	type Tool,
+	type ToolListing,
+	toolCategoryIds,
+} from "@/domain/tools";
 import { MIN_TRADER_POSTS } from "@/features/options-traders/trader-list-model";
 import { getLocalizedCourse } from "@/i18n/course";
 import { DEFAULT_LOCALE, type Locale } from "@/i18n/messages";
@@ -84,6 +90,36 @@ const staticPages: SeoPage[] = [
 		title: "YouTube Options Videos Worth Checking | Tradely",
 		description:
 			"Recent YouTube videos on technicals, fundamentals and options flow, each checked against its own link.",
+		index: false,
+		sitemap: false,
+	},
+	{
+		path: "/tools",
+		title: "AI Stock and Options Tools: Data, MCP, Prices | Tradely",
+		description:
+			"Compare AI, data and research tools for US stocks and options: which cover options, which have an API or MCP server, how fresh the data is, and what they cost.",
+		index: true,
+		sitemap: true,
+	},
+	...toolCategoryIds.map((id) => ({
+		path: `/tools/category/${id}`,
+		title: `${TOOL_CATEGORIES[id].title} | Tradely`,
+		description: `${TOOL_CATEGORIES[id].description} Compare options coverage, data timing, API and MCP access, and price.`,
+		index: true,
+		sitemap: true,
+	})),
+	{
+		path: "/tools/submit",
+		title: "Submit a Stock or Options Tool | Tradely",
+		description:
+			"Suggest an AI, data or research tool for US stocks and options. Listing is free and each one is checked by hand.",
+		index: true,
+		sitemap: true,
+	},
+	{
+		path: "/tools/review",
+		title: "Review Tools | Tradely",
+		description: "Review submitted tools.",
 		index: false,
 		sitemap: false,
 	},
@@ -179,6 +215,41 @@ const chineseStaticMetadata: Record<
 		title: "免费学习期权交易 | Tradely",
 		description:
 			"从第一个股票报价开始，一步步学会期权如何运作、什么推动价格，以及如何为一笔交易选择合约、决定张数并计划离场。动画课程与完整示例，无需任何经验。",
+	},
+	"/tools": {
+		title: "美股与期权 AI 工具导航 | Tradely",
+		description:
+			"对比美股和期权的 AI 分析、数据与研究工具：是否覆盖期权、有没有 API 或 MCP、数据是否实时，以及价格。",
+	},
+	"/tools/category/ai-analysis": {
+		title: "AI 股票分析工具 | Tradely",
+		description: "对比美股 AI 研究助手、股票评分、扫描与选股工具。",
+	},
+	"/tools/category/options-data": {
+		title: "期权流与 Gamma 敞口工具 | Tradely",
+		description: "对比期权流、异常成交、Gamma 敞口与期权筛选工具。",
+	},
+	"/tools/category/data-api": {
+		title: "美股与期权数据 API、MCP 服务 | Tradely",
+		description:
+			"对比可用代码调用或连接到 AI 助手的价格、期权、基本面与另类数据服务。",
+	},
+	"/tools/category/backtesting": {
+		title: "美股与期权回测工具 | Tradely",
+		description: "对比用历史数据测试并自动执行股票和期权策略的工具。",
+	},
+	"/tools/category/journals": {
+		title: "股票与期权交易日志工具 | Tradely",
+		description: "对比记录、标记和复盘自己交易的工具。",
+	},
+	"/tools/submit": {
+		title: "提交美股或期权工具 | Tradely",
+		description:
+			"推荐一个美股或期权的 AI、数据或研究工具。收录免费，每个都由人工审核。",
+	},
+	"/tools/review": {
+		title: "审核工具 | Tradely",
+		description: "审核提交的工具。",
 	},
 	"/changelog": {
 		title: "更新日志 | Tradely",
@@ -347,6 +418,22 @@ export function pageHead(
 			meta: [{ title }, { name: "robots", content: "noindex, follow" }],
 			links: [],
 		};
+	return headOf(page, title, description);
+}
+
+/** A tool's own page. Its facts come from the server, so they are not in `seoPage`. */
+export const toolPageHead = (tool: Tool) =>
+	headOf(
+		{ path: `/tools/${tool.slug}`, index: true },
+		`${tool.name}: Price, Data and API | Tradely`,
+		`${tool.summary} Price: ${tool.price}. Options coverage, data timing, API and MCP access, checked ${tool.checked}.`,
+	);
+
+function headOf(
+	page: Pick<SeoPage, "path" | "index" | "image" | "article">,
+	title: string,
+	description: string,
+) {
 	const index = page.index && import.meta.env.VITE_DEPLOYMENT_ENV !== "preview";
 	const url = canonicalUrl(page.path);
 	const image = canonicalUrl(page.image ?? "/brand/share/tradely.png");
@@ -422,7 +509,10 @@ const llmsLink = (page: SeoPage, note = "") =>
  * A plain map of the indexable site for AI assistants (llmstxt.org), from the same page list as the
  * sitemap, and leaving out the same pages.
  */
-export function llmsTxt(leaveOut: readonly string[] = []): string {
+export function llmsTxt(
+	leaveOut: readonly string[] = [],
+	tools: readonly ToolListing[] = [],
+): string {
 	const pages = indexablePages().filter(
 		(page) => !leaveOut.includes(page.path),
 	);
@@ -436,6 +526,7 @@ export function llmsTxt(leaveOut: readonly string[] = []): string {
 	const guidePages = section((path) => path.startsWith("/guides"));
 	const lessons = section((path) => path.startsWith("/learn/"));
 	const blog = section((path) => path.startsWith("/blog"));
+	const toolPages = section((path) => path.startsWith("/tools"));
 	const other = pages.filter(
 		(page) =>
 			![
@@ -445,6 +536,7 @@ export function llmsTxt(leaveOut: readonly string[] = []): string {
 				...guidePages,
 				...lessons,
 				...blog,
+				...toolPages,
 			].includes(page),
 	);
 	return [
@@ -464,6 +556,13 @@ export function llmsTxt(leaveOut: readonly string[] = []): string {
 				page,
 				" Counted from the same posts, Options Flow only; listing is not an endorsement.",
 			),
+		),
+		"",
+		"## Stock and options tools",
+		...toolPages.map((page) => llmsLink(page)),
+		...tools.map(
+			(tool) =>
+				`- [${tool.name}](${canonicalUrl(`/tools/${tool.slug}`)}): ${tool.summary} Price: ${tool.price}.`,
 		),
 		"",
 		"## Learn options",

@@ -15,11 +15,12 @@ import { LocaleSwitcher } from "./locale-switcher";
 import { SymbolSearch } from "./symbol-search";
 import { ThemeToggle } from "./theme-toggle";
 
-// Guides and the trader directory are written in English only; Chinese readers are told so.
+// Guides, the tools and the trader directory are written in English only; Chinese readers are told so.
 // Trader data leads; the free options course and guides follow.
 const navigation = [
 	{ to: "/", key: "nav.posts", englishOnly: true },
 	{ to: "/options-traders/traders", key: "nav.traders", englishOnly: true },
+	{ to: "/tools", key: "nav.tools", englishOnly: true },
 	{ to: "/learn", key: "nav.learn", englishOnly: false },
 	{ to: "/guides", key: "nav.guides", englishOnly: true },
 	{ to: "/pricing", key: "nav.pricing", englishOnly: false },

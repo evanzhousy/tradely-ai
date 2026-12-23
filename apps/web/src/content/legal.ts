@@ -28,7 +28,7 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 			title: "Privacy policy",
 			intro:
 				"This policy explains how Tradely collects, uses, and protects information when you use the Tradely learning hub at tradely.ai.",
-			lastUpdated: "Last updated: December 22, 2026",
+			lastUpdated: "Last updated: December 23, 2026",
 			sections: [
 				{
 					heading: "Information we collect",
@@ -47,9 +47,15 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 					],
 				},
 				{
+					heading: "Tools directory submissions",
+					paragraphs: [
+						"When you submit a tool to the directory, Tradely stores what you enter, your account identifier and email address, the reviewer's decision and note and, if you pay for a faster review, the Stripe references for that payment. If the tool is accepted, what you entered about it is published, along with whether its maker or a reader sent it and whether the review was paid for. Your name and email address are not published. You can ask Tradely support to remove a submission.",
+					],
+				},
+				{
 					heading: "Billing information",
 					paragraphs: [
-						"Stripe processes payments for Tradely Pro and remains the processor for previous course purchases, refunds, invoices, and subscription management. Tradely retains the customer and purchase references needed to support those records and to know whether Pro is active; payment status does not restrict lessons. Tradely never stores your full card number.",
+						"Stripe processes payments for Tradely Pro and faster tool reviews, and remains the processor for previous course purchases, refunds, invoices, and subscription management. Tradely retains the customer and purchase references needed to support those records and to know whether Pro is active; payment status does not restrict lessons. Tradely never stores your full card number.",
 					],
 				},
 				{
@@ -94,7 +100,7 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 			title: "Terms of service",
 			intro:
 				"These terms govern your use of the Tradely learning hub, its curriculum, and member features.",
-			lastUpdated: "Last updated: December 22, 2026",
+			lastUpdated: "Last updated: December 23, 2026",
 			sections: [
 				{
 					heading: "Educational service",
@@ -113,6 +119,13 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 					paragraphs: [
 						"Trader data in the connector for AI assistants is metered in credits. One answered request uses one credit; requests that fail or find nothing use none. A new account receives a one-time allowance of free credits. The current allowance, prices and monthly credits are on the pricing page. Creating several accounts to collect free credits, or reselling or bulk-copying the data, is not allowed.",
 						"Tradely Pro is a subscription that renews every month or year at the price shown at checkout, plus any tax, until you cancel. Pro credits reset at the start of each calendar month (UTC) and unused ones do not carry over. You can cancel at any time from the pricing page; Pro then stays active until the end of the period you paid for. Trader posts are the opinions of their authors, may be wrong or incomplete, and are not recommendations.",
+					],
+				},
+				{
+					heading: "Tools directory and faster reviews",
+					paragraphs: [
+						"The tools directory lists third-party products for information only. A listing is not a recommendation, and prices and features may have changed since the date shown. Submitting a tool is free. You must be allowed to share what you submit, it must be accurate, and you let Tradely edit and publish it. Tradely decides what is listed and may change or remove a listing at any time.",
+						"A faster review is a one-time payment, at the price shown at checkout, for a decision within 48 hours of payment. It buys speed, not approval or position. If the tool is not accepted, Tradely refunds the full amount to your original payment method. Its page says that the review was paid for.",
 					],
 				},
 				{
@@ -219,7 +232,7 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 			title: "隐私政策",
 			intro:
 				"本政策说明你使用 tradely.ai 学习中心时，Tradely 如何收集、使用和保护信息。",
-			lastUpdated: "最后更新：2026 年 12 月 22 日",
+			lastUpdated: "最后更新：2026 年 12 月 23 日",
 			sections: [
 				{
 					heading: "我们收集的信息",
@@ -238,9 +251,15 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 					],
 				},
 				{
+					heading: "工具导航的提交内容",
+					paragraphs: [
+						"向工具导航提交工具时，Tradely 会保存你填写的内容、你的账户标识符和邮箱地址、审核结果与留言；如果你购买加急审核，还会保存该笔付款的 Stripe 引用。工具通过后，你填写的工具信息会公开，并注明由制作方还是读者提交，以及是否付费审核。你的姓名和邮箱地址不会公开。你可以联系 Tradely 支持删除提交内容。",
+					],
+				},
+				{
 					heading: "账单信息",
 					paragraphs: [
-						"Stripe 处理 Tradely Pro 的付款，并继续处理历史课程购买、退款、发票和订阅管理。Tradely 保留处理这些账单以及判断 Pro 是否有效所需的客户和购买引用，付款状态不影响免费学习，且不会存储完整银行卡号。",
+						"Stripe 处理 Tradely Pro 和工具加急审核的付款，并继续处理历史课程购买、退款、发票和订阅管理。Tradely 保留处理这些账单以及判断 Pro 是否有效所需的客户和购买引用，付款状态不影响免费学习，且不会存储完整银行卡号。",
 					],
 				},
 				{
@@ -283,7 +302,7 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 		terms: {
 			title: "服务条款",
 			intro: "本条款约束你对 Tradely 学习中心、课程内容和会员功能的使用。",
-			lastUpdated: "最后更新：2026 年 12 月 22 日",
+			lastUpdated: "最后更新：2026 年 12 月 23 日",
 			sections: [
 				{
 					heading: "教育服务",
@@ -302,6 +321,13 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 					paragraphs: [
 						"通过 AI 助手连接器查询交易者数据按额度计算。每次有结果的请求消耗一个额度，失败或没有找到内容的请求不消耗。新账户获得一次性的免费额度。当前的免费额度、价格和每月额度以价格页为准。不得为领取免费额度而创建多个账户，也不得转售或批量复制数据。",
 						"Tradely Pro 是订阅服务，按结账时显示的价格（另加适用税费）每月或每年自动续订，直到你取消。Pro 额度在每个自然月初（UTC）重置，未用完的额度不结转。你可以随时在价格页取消，取消后 Pro 在已付费周期结束前仍然有效。交易者帖子是作者本人的观点，可能有误或不完整，不构成推荐。",
+					],
+				},
+				{
+					heading: "工具导航与加急审核",
+					paragraphs: [
+						"工具导航仅为提供信息而列出第三方产品。收录不构成推荐，价格和功能可能在所示日期之后有变化。提交工具免费。你须有权分享所提交的内容并保证其准确，并允许 Tradely 编辑和发布。Tradely 决定收录哪些工具，并可随时修改或移除。",
+						"加急审核是一次性付款，按结账时显示的价格，在付款后 48 小时内给出结果。付款只加快审核，不保证通过，也不影响排序。如果工具未通过，Tradely 会将全款退回原付款方式。该工具的页面会注明审核为付费审核。",
 					],
 				},
 				{

@@ -58,6 +58,8 @@ export function isExpectedBillingError(error: unknown): boolean {
 		"Course pass purchase could not be verified",
 		"This course pass purchase has been revoked",
 		"No verified lifetime purchase was found",
+		"This tool review is already active",
+		"This tool review was not found",
 	].some((prefix) => error.message.startsWith(prefix));
 }
 

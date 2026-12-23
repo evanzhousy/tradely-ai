@@ -5,6 +5,7 @@ import { env } from "@tradely/env/server";
 import { type EventMessage, PostHog } from "posthog-node";
 
 import { ANALYTICS_CONSENT_COOKIE_NAME } from "@/analytics/consent";
+import type { BillingAction } from "@/analytics/events";
 import {
 	ANALYTICS_EVENT_SCHEMA_VERSION,
 	type AnalyticsEventMap,
@@ -33,11 +34,12 @@ export type ServerExceptionContext = {
 		| "media"
 		| "progress"
 		| "learning"
-		| "coaching";
+		| "coaching"
+		| "tools";
 	operation: string;
 	userId?: string | null;
 	lessonId?: string;
-	action?: "portal" | "course_pass_restore" | "pro_checkout";
+	action?: BillingAction;
 };
 
 let serverClient: PostHog | null = null;

@@ -15,7 +15,8 @@ export type ExceptionContext = {
 		| "billing_action"
 		| "client_unhandled"
 		| "learning_read"
-		| "lesson_surface";
+		| "lesson_surface"
+		| "tools";
 	route_name?: AnalyticsRouteName;
 	lesson_id?: string;
 	operation?:

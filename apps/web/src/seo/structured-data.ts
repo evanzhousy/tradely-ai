@@ -1,5 +1,7 @@
 import type { BlogPost } from "@/content/blog";
 import type { Guide } from "@/content/guides";
+import type { Tool, ToolCategory, ToolListing } from "@/domain/tools";
+import { TOOL_CATEGORIES } from "@/domain/tools";
 import { guideShareCards } from "./share-cards";
 import { canonicalUrl, SITE_NAME, SITE_ORIGIN, serializeJsonLd } from "./site";
 
@@ -191,6 +193,86 @@ export function traderListStructuredData(
 						name: profile.name,
 						url: profile.url,
 					})),
+				},
+			],
+		}),
+	};
+}
+
+const breadcrumbs = (items: readonly { name: string; path: string }[]) => ({
+	"@type": "BreadcrumbList",
+	itemListElement: items.map((item, index) => ({
+		"@type": "ListItem",
+		position: index + 1,
+		name: item.name,
+		item: canonicalUrl(item.path),
+	})),
+});
+const toolsTrail = [
+	{ name: "Home", path: "/" },
+	{ name: "Tools", path: "/tools" },
+];
+
+export function toolListStructuredData(
+	tools: readonly ToolListing[],
+	category?: ToolCategory,
+) {
+	const path = category ? `/tools/category/${category}` : "/tools";
+	const name = category
+		? TOOL_CATEGORIES[category].title
+		: "AI, data and research tools for US stocks and options";
+	return {
+		type: "application/ld+json",
+		children: serializeJsonLd({
+			"@context": "https://schema.org",
+			"@graph": [
+				organization,
+				breadcrumbs(category ? [...toolsTrail, { name, path }] : toolsTrail),
+				{
+					"@type": "ItemList",
+					name,
+					url: canonicalUrl(path),
+					numberOfItems: tools.length,
+					itemListElement: tools.map((tool, index) => ({
+						"@type": "ListItem",
+						position: index + 1,
+						name: tool.name,
+						url: canonicalUrl(`/tools/${tool.slug}`),
+					})),
+				},
+			],
+		}),
+	};
+}
+
+/** No rating or offer: Tradely has not tested the tool, and prices are written as text. */
+export function toolStructuredData(tool: Tool) {
+	return {
+		type: "application/ld+json",
+		children: serializeJsonLd({
+			"@context": "https://schema.org",
+			"@graph": [
+				organization,
+				breadcrumbs([
+					...toolsTrail,
+					{
+						name: TOOL_CATEGORIES[tool.category].name,
+						path: `/tools/category/${tool.category}`,
+					},
+					{ name: tool.name, path: `/tools/${tool.slug}` },
+				]),
+				{
+					"@type": "WebPage",
+					name: tool.name,
+					description: tool.summary,
+					url: canonicalUrl(`/tools/${tool.slug}`),
+					dateModified: tool.checked,
+					about: {
+						"@type": "SoftwareApplication",
+						name: tool.name,
+						url: tool.url,
+						applicationCategory: "FinanceApplication",
+					},
 				},
 			],
 		}),
