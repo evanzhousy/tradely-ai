@@ -1792,6 +1792,38 @@
 	color: var(--muted-foreground);
 	font-size: 0.75rem;
 }
+.fact-tag {
+	--tag: var(--muted-foreground);
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 3px 9px;
+	border: 1px solid transparent;
+	border-radius: 12px;
+	/* Mixed with the text color so that small words stay readable on the tint, in both themes. */
+	background: color-mix(in oklab, var(--tag) 13%, transparent);
+	color: color-mix(in oklab, var(--tag) 60%, var(--foreground));
+	font-size: 0.75rem;
+	font-weight: 500;
+	line-height: 1.35;
+}
+.fact-tag svg {
+	flex-shrink: 0;
+}
+.fact-tag[data-tone="yes"] {
+	--tag: var(--success);
+}
+.fact-tag[data-tone="live"] {
+	--tag: var(--primary);
+}
+.fact-tag[data-tone="late"] {
+	--tag: var(--warning);
+}
+.fact-tag[data-tone="open"] {
+	border: 1px dashed var(--border);
+	background: transparent;
+	color: var(--muted-foreground);
+}
 .tools-submit {
 	display: grid;
 	gap: 48px;
@@ -1805,8 +1837,8 @@
 	.tools-head,
 	.tools-row {
 		display: grid;
-		grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
-		gap: 32px;
+		grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+		gap: 28px;
 	}
 	.tools-head {
 		padding-block: 12px;
@@ -1816,7 +1848,8 @@
 	}
 	.tools-head .tools-facts,
 	.tools-row .tools-facts {
-		grid-template-columns: 0.9fr 1.2fr 0.9fr 0.9fr 1.5fr;
+		grid-template-columns: 1fr 1.35fr 1fr 1fr 1.3fr;
+		column-gap: 14px;
 		font-size: 0.875rem;
 	}
 	.tools-row .tools-facts dt {

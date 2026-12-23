@@ -13,7 +13,6 @@ import {
 	ToggleGroupItem,
 } from "@tradely/ui/components/toggle-group";
 import {
-	CheckIcon,
 	CodeXmlIcon,
 	GiftIcon,
 	LayersIcon,
@@ -28,13 +27,11 @@ import { EnglishOnlyNote } from "@/components/english-only-note";
 import { PageIntro } from "@/components/page-intro";
 import {
 	TOOL_CATEGORIES,
-	TOOL_SUPPORT_LABELS,
-	TOOL_TIMING,
 	type ToolCategory,
 	type ToolListing,
-	type ToolSupport,
 	toolCategoryIds,
 } from "@/domain/tools";
+import { SupportTag, TimingTag } from "./fact-tag";
 import { CATEGORY_ICONS, ToolIcon } from "./tool-icon";
 import { RelationNote } from "./tool-page";
 
@@ -63,25 +60,14 @@ const FILTERS = {
 type Filter = keyof typeof FILTERS;
 const filterIds = Object.keys(FILTERS) as Filter[];
 
-function Support({ value }: { value: ToolSupport }) {
-	return value === "yes" ? (
-		<span className="inline-flex items-center gap-1 font-medium">
-			<CheckIcon aria-hidden="true" size={15} />
-			Yes
-		</span>
-	) : (
-		<span className="text-muted-foreground">{TOOL_SUPPORT_LABELS[value]}</span>
-	);
-}
-
 const COLUMNS = ["Options", "Data", "MCP", "API", "Price"];
 
 function ToolRow({ tool }: { tool: ToolListing }) {
 	const facts = [
-		<Support key="options" value={tool.options} />,
-		TOOL_TIMING[tool.timing],
-		<Support key="mcp" value={tool.mcp} />,
-		<Support key="api" value={tool.api} />,
+		<SupportTag key="options" value={tool.options} />,
+		<TimingTag key="timing" value={tool.timing} />,
+		<SupportTag key="mcp" value={tool.mcp} />,
+		<SupportTag key="api" value={tool.api} />,
 		tool.price,
 	];
 	return (

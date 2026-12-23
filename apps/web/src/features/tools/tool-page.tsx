@@ -10,17 +10,14 @@ import {
 	PlugZapIcon,
 	TagIcon,
 } from "lucide-react";
+import type { ReactNode } from "react";
 import { useAnalytics } from "@/analytics/context";
 import { AppLink } from "@/components/app-link";
 import { EnglishOnlyNote } from "@/components/english-only-note";
 import { PageIntro } from "@/components/page-intro";
 import { formatPostDate } from "@/content/blog";
-import {
-	TOOL_CATEGORIES,
-	TOOL_SUPPORT_LABELS,
-	TOOL_TIMING,
-	type Tool,
-} from "@/domain/tools";
+import { TOOL_CATEGORIES, type Tool } from "@/domain/tools";
+import { SupportTag, TimingTag } from "./fact-tag";
 import { ToolIcon } from "./tool-icon";
 
 export function RelationNote({
@@ -57,12 +54,20 @@ export function ToolPage({
 }) {
 	const { capture } = useAnalytics();
 	const category = TOOL_CATEGORIES[tool.category];
-	const facts: [LucideIcon, string, string][] = [
-		[LayersIcon, "Covers options", TOOL_SUPPORT_LABELS[tool.options]],
-		[ClockIcon, "Data timing", TOOL_TIMING[tool.timing]],
-		[PlugZapIcon, "MCP server", TOOL_SUPPORT_LABELS[tool.mcp]],
-		[CodeXmlIcon, "API", TOOL_SUPPORT_LABELS[tool.api]],
-		[GiftIcon, "Free plan", tool.freePlan ? "Yes" : "No"],
+	const facts: [LucideIcon, string, ReactNode][] = [
+		[
+			LayersIcon,
+			"Covers options",
+			<SupportTag key="tag" value={tool.options} />,
+		],
+		[ClockIcon, "Data timing", <TimingTag key="tag" value={tool.timing} />],
+		[PlugZapIcon, "MCP server", <SupportTag key="tag" value={tool.mcp} />],
+		[CodeXmlIcon, "API", <SupportTag key="tag" value={tool.api} />],
+		[
+			GiftIcon,
+			"Free plan",
+			<SupportTag key="tag" value={tool.freePlan ? "yes" : "no"} />,
+		],
 		[TagIcon, "Price", tool.price],
 	];
 	return (
