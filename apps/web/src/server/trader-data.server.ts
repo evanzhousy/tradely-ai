@@ -228,7 +228,7 @@ const DAY_MS = 86_400_000;
 
 /**
  * The three tickers most traders posted about in the day that ends at the newest post, each with its
- * most-engaged post. Everyone gets the same answer, so it can be given without an account.
+ * most-engaged post, one about that ticker alone where there is one. Everyone gets the same answer, so it can be given without an account.
  */
 export function dailyPreview(posts: readonly ToolPost[], now = Date.now()) {
 	const past = posts.filter((post) => Date.parse(post.postedAt) <= now);
@@ -248,8 +248,11 @@ export function dailyPreview(posts: readonly ToolPost[], now = Date.now()) {
 		.sort((a, b) => traders(b[1]) - traders(a[1]) || b[1].length - a[1].length)
 		.slice(0, 3)
 		.map(([ticker, mentioning]) => {
+			// Posts about this ticker alone come first: a long ticker list says little about any of them.
 			const ranked = [...mentioning].sort(
-				(a, b) => engagement(b) - engagement(a),
+				(a, b) =>
+					Number(a.tickers.length > 1) - Number(b.tickers.length > 1) ||
+					engagement(b) - engagement(a),
 			);
 			// A post that names several tickers stands for one of them only, where there is another.
 			const post = ranked.find((item) => !used.has(item.url)) ?? ranked[0];
