@@ -359,7 +359,7 @@ const messages = {
 		"home.claudeLabel": "Tradely in Claude",
 		"home.claudeTitle": "Watch a lesson without leaving the chat.",
 		"home.claudeDescription":
-			"Tradely is now listed in Claude’s connector directory. Connect it, ask about an options idea, and Claude can play the lesson’s film and practice in the conversation. Lessons are free and need no account.",
+			"Tradely is now listed in Claude’s connector directory. Connect it, ask about an options idea, and Claude can play the lesson’s film and practice in the conversation. Lessons are free; you sign in to Tradely when you connect.",
 		"home.claudeAskLabel": "Try asking",
 		"home.claudeAsk": "Explain calls vs puts with the Tradely lesson.",
 		"home.claudeOpen": "Open Tradely in Claude",
@@ -869,7 +869,7 @@ const messages = {
 		"home.claudeLabel": "在 Claude 中学习",
 		"home.claudeTitle": "不离开对话，也能看 Tradely 的课程。",
 		"home.claudeDescription":
-			"Tradely 已收录在 Claude 的连接器目录中。连接后提问期权概念，Claude 可以在对话中播放这节课的动画和练习。课程免费，无需账户。",
+			"Tradely 已收录在 Claude 的连接器目录中。连接后提问期权概念，Claude 可以在对话中播放这节课的动画和练习。课程免费；连接时需登录 Tradely。",
 		"home.claudeAskLabel": "可以这样问",
 		"home.claudeAsk": "用 Tradely 的课程讲讲看涨期权和看跌期权的区别。",
 		"home.claudeOpen": "在 Claude 目录中打开 Tradely",
