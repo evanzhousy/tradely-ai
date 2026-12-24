@@ -28,7 +28,7 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 			title: "Privacy policy",
 			intro:
 				"This policy explains how Tradely collects, uses, and protects information when you use the Tradely learning hub at tradely.ai.",
-			lastUpdated: "Last updated: December 23, 2026",
+			lastUpdated: "Last updated: December 24, 2026",
 			sections: [
 				{
 					heading: "Information we collect",
@@ -42,7 +42,7 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 				{
 					heading: "Tradely connector for AI assistants",
 					paragraphs: [
-						"Tradely offers a connector for AI assistants such as Claude and ChatGPT at https://www.tradely.ai/mcp. Lessons need no sign-in. Trader data does: you sign in to Tradely and allow the assistant to use your account, and the assistant receives an access token for it, not your password. When an assistant uses the connector, Tradely receives only the request: which lesson, list, ticker, trader handle or filters were asked for and, if the assistant gives one, the language. Tradely does not receive your messages or conversation. For your account it stores how many credits are left, how many were used this month, and your plan. It does not store which ticker or trader you asked about with your account.",
+						"Tradely offers a connector for AI assistants such as Claude and ChatGPT at https://www.tradely.ai/mcp. Lessons and a daily preview of trader data need no sign-in. Other trader data does: you sign in to Tradely and allow the assistant to use your account, and the assistant receives an access token for it, not your password. When an assistant uses the connector, Tradely receives only the request: which lesson, list, ticker, trader handle or filters were asked for and, if the assistant gives one, the language. Tradely does not receive your messages or conversation. For your account it stores how many credits are left, how many were used this month, and your plan. It does not store which ticker or trader you asked about with your account.",
 						"Our hosting provider, Vercel, keeps request logs, including the time, the lesson asked for and the IP address of the server or device that sent the request (usually the assistant's servers), for a limited time to run and secure the service. A lesson shown in an assistant runs inside that assistant's sandbox, loads nothing from tradely.ai and records no analytics. If you open the full lesson on tradely.ai, the rest of this policy applies. How the assistant handles your conversation is governed by its provider's policies.",
 					],
 				},
@@ -232,7 +232,7 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 			title: "隐私政策",
 			intro:
 				"本政策说明你使用 tradely.ai 学习中心时，Tradely 如何收集、使用和保护信息。",
-			lastUpdated: "最后更新：2026 年 12 月 23 日",
+			lastUpdated: "最后更新：2026 年 12 月 24 日",
 			sections: [
 				{
 					heading: "我们收集的信息",
@@ -246,7 +246,7 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 				{
 					heading: "面向 AI 助手的 Tradely 连接器",
 					paragraphs: [
-						"Tradely 在 https://www.tradely.ai/mcp 提供面向 Claude、ChatGPT 等 AI 助手的连接器，课程无需登录。交易者数据需要登录：你登录 Tradely 并允许助手使用你的账户，助手会收到该账户的访问令牌，而不是你的密码。助手使用连接器时，Tradely 只收到请求本身：请求的是哪节课、课程列表、股票代码、交易者账号或筛选条件，以及助手提供的语言（如有）。Tradely 不会收到你的消息或对话内容。对于你的账户，Tradely 保存剩余额度、本月已用额度和你的方案，不会随账户保存你查询了哪只股票或哪位交易者。",
+						"Tradely 在 https://www.tradely.ai/mcp 提供面向 Claude、ChatGPT 等 AI 助手的连接器，课程和交易者数据的每日预览无需登录。其他交易者数据需要登录：你登录 Tradely 并允许助手使用你的账户，助手会收到该账户的访问令牌，而不是你的密码。助手使用连接器时，Tradely 只收到请求本身：请求的是哪节课、课程列表、股票代码、交易者账号或筛选条件，以及助手提供的语言（如有）。Tradely 不会收到你的消息或对话内容。对于你的账户，Tradely 保存剩余额度、本月已用额度和你的方案，不会随账户保存你查询了哪只股票或哪位交易者。",
 						"我们的托管服务商 Vercel 会在有限时间内保存请求日志，包括时间、请求的课程，以及发送请求的服务器或设备的 IP 地址（通常是助手的服务器），用于运行和保护服务。助手中显示的课程在该助手的沙盒内运行，不从 tradely.ai 加载任何内容，也不记录分析数据。如果你在 tradely.ai 打开完整课程，则适用本政策其余部分。助手如何处理你的对话，适用其提供方的政策。",
 					],
 				},

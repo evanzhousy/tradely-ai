@@ -34,6 +34,7 @@ import {
 	allPosts,
 	BIASES,
 	coverage,
+	dailyPreview,
 	filterPosts,
 	NOT_ADVICE as POSTS_NOT_ADVICE,
 	POSTS_URL,
@@ -53,8 +54,8 @@ import {
  * Tradely's MCP server for AI assistants (Claude, ChatGPT and other MCP clients). Read-only. Its
  * main tools answer what options traders on X and Reddit are saying, by ticker and by trader, from
  * the same stored read the options-traders pages show; they need a Tradely account and use its
- * credits. Without an account it lists the free course, shows five lessons' films and practice
- * inside the conversation through MCP Apps, and shows the plans.
+ * credits. Without an account it gives a daily preview of that data, lists the free course, shows
+ * five lessons' films and practice inside the conversation through MCP Apps, and shows the plans.
  */
 
 /** Hosts cache a view by its URI, so a changed view gets a new one. */
@@ -233,12 +234,13 @@ async function metered(
 	};
 }
 
+const SIGN_IN_OFFER = `Sign in to get ${MCP_PLANS.freeCredits} free credits, no card needed`;
+
 export function createTradelyMcpServer(account: string | null = null) {
 	const server = new McpServer(
-		{ name: "tradely", title: "Tradely", version: "3.0.0" },
+		{ name: "tradely", title: "Tradely", version: "3.1.0" },
 		{
-			instructions:
-				"Tradely shows what options traders on X and Reddit are saying, by ticker and by trader. When someone asks what traders think about a ticker, call get_ticker_sentiment, then get_trader_posts for the posts behind it. When someone asks who to follow or about one trader, call list_traders or get_trader. Always say which dates the posts cover and link the original posts. Posts are traders' public opinions, not investment advice. Trader data uses the person's Tradely credits, one for each answered request; when someone asks about their credits or Tradely's plans, or a result says the credits are used up, call show_plans. Tradely also has a free visual options course: when someone wants to learn an options concept that show_lesson covers, call show_lesson; for other concepts, call list_lessons and point to the matching lesson's link.",
+			instructions: `Tradely shows what options traders on X and Reddit are saying, by ticker and by trader. When someone asks what traders are talking about today, or wants to see what Tradely offers, call get_daily_preview, which is free and needs no account. When someone asks what traders think about a ticker, call get_ticker_sentiment, then get_trader_posts for the posts behind it. When someone asks who to follow or about one trader, call list_traders or get_trader. Always say which dates the posts cover and link the original posts. Posts are traders' public opinions, not investment advice. Apart from the daily preview, trader data needs a free Tradely account and uses its credits, one for each answered request. A new account gets ${MCP_PLANS.freeCredits} free credits, with no card; if the person has to sign in, tell them so; when someone asks about their credits or Tradely's plans, or a result says the credits are used up, call show_plans. Tradely also has a free visual options course: when someone wants to learn an options concept that show_lesson covers, call show_lesson; for other concepts, call list_lessons and point to the matching lesson's link.`,
 		},
 	);
 
@@ -326,7 +328,7 @@ export function createTradelyMcpServer(account: string | null = null) {
 		{
 			title: "Get options traders' posts",
 			description:
-				"Recent posts by options traders on X and Reddit that Tradely collects every weekday, newest first: author, date, topic (fundamentals, technicals or options_flow), tickers, the trader's bias (bullish, bearish, neutral or mixed; X only), a short excerpt and a link to the original. Filter by ticker, topic, bias, source or trader. Use it when someone asks what traders are posting about a stock or the market. Uses one Tradely credit. Not investment advice.",
+				"Recent posts by options traders on X and Reddit that Tradely collects every weekday, newest first: author, date, topic (fundamentals, technicals or options_flow), tickers, the trader's bias (bullish, bearish, neutral or mixed; X only), a short excerpt and a link to the original. Filter by ticker, topic, bias, source or trader. Use it when someone asks what traders are posting about a stock or the market. Uses one Tradely credit and needs a free Tradely account. Not investment advice.",
 			inputSchema: z.object({
 				ticker: z
 					.string()
@@ -394,7 +396,7 @@ export function createTradelyMcpServer(account: string | null = null) {
 		{
 			title: "Get traders' sentiment on a ticker",
 			description:
-				"How tracked options traders on X and Reddit see one ticker right now: how many posts and traders mention it, the bullish, bearish, neutral and mixed counts (from X posts), the share that is bullish, its mindshare (its share of all ticker mentions in the window, and its rank), and the most-engaged posts. Use it for questions like 'what do traders think about TSLA?'. Uses one Tradely credit. Not investment advice.",
+				"How tracked options traders on X and Reddit see one ticker right now: how many posts and traders mention it, the bullish, bearish, neutral and mixed counts (from X posts), the share that is bullish, its mindshare (its share of all ticker mentions in the window, and its rank), and the most-engaged posts. Use it for questions like 'what do traders think about TSLA?'. Uses one Tradely credit and needs a free Tradely account. Not investment advice.",
 			inputSchema: z.object({
 				ticker: z.string().min(1).max(12).describe("A ticker such as NVDA."),
 				days: z
@@ -452,7 +454,7 @@ export function createTradelyMcpServer(account: string | null = null) {
 		{
 			title: "List options traders",
 			description:
-				"Options traders on X and Reddit whose recent posts Tradely collects, with post count, the tickers they post about most, their bullish and bearish counts, their most-viewed post and when they last posted. Sort by posts, views or latest, and filter by source, topic or ticker. Use it when someone asks which options traders to follow or who is posting about a ticker. Uses one Tradely credit.",
+				"Options traders on X and Reddit whose recent posts Tradely collects, with post count, the tickers they post about most, their bullish and bearish counts, their most-viewed post and when they last posted. Sort by posts, views or latest, and filter by source, topic or ticker. Use it when someone asks which options traders to follow or who is posting about a ticker. Uses one Tradely credit and needs a free Tradely account.",
 			inputSchema: z.object({
 				source: z.enum(["x", "reddit"]).optional(),
 				topic: z.enum(TOPICS).optional(),
@@ -503,7 +505,7 @@ export function createTradelyMcpServer(account: string | null = null) {
 		{
 			title: "Get one options trader",
 			description:
-				"One options trader Tradely tracks on X or Reddit: their summary (posts, top tickers, bullish and bearish counts, most-viewed post) and their recent posts with links. Use it when someone asks about a specific trader or handle. Uses one Tradely credit. Not investment advice.",
+				"One options trader Tradely tracks on X or Reddit: their summary (posts, top tickers, bullish and bearish counts, most-viewed post) and their recent posts with links. Use it when someone asks about a specific trader or handle. Uses one Tradely credit and needs a free Tradely account. Not investment advice.",
 			inputSchema: z.object({
 				handle: z
 					.string()
@@ -560,6 +562,50 @@ export function createTradelyMcpServer(account: string | null = null) {
 		},
 	);
 
+	server.registerTool(
+		"get_daily_preview",
+		{
+			title: "See what traders are discussing today",
+			description:
+				"The three tickers most options traders on X and Reddit posted about in the latest day, each with how many traders and posts, the bullish and bearish counts, and its most-engaged post with a link. Index tickers such as SPY are left out. Free: needs no account and uses no credits. Use it when someone asks what traders are talking about today or wants to try Tradely. For one chosen ticker or trader, use get_ticker_sentiment or get_trader. Not investment advice.",
+			inputSchema: z.object({}),
+			annotations: {
+				...readOnly,
+				title: "See what traders are discussing today",
+			},
+		},
+		async () => {
+			logToolCall("get_daily_preview", { signedIn: account ? "yes" : "no" });
+			const data = await traderData();
+			const preview = data && dailyPreview(allPosts(data));
+			if (!preview?.tickers.length) return unavailable();
+			const time = (value: string) =>
+				`${value.slice(0, 16).replace("T", " ")} UTC`;
+			return {
+				content: [
+					{
+						type: "text",
+						text: [
+							`Most-discussed tickers among tracked options traders, posts from ${time(preview.coverage.from)} to ${time(preview.coverage.to)} (index tickers left out):`,
+							...preview.tickers.flatMap((item, index) => [
+								`${index + 1}. $${item.ticker}: ${item.posts} posts by ${item.traders} traders; ${item.bullish} bullish, ${item.bearish} bearish (X posts)`,
+								...(item.post ? [postLine(item.post)] : []),
+							]),
+							...(account
+								? []
+								: [
+										`To ask about any ticker or trader: ${SIGN_IN_OFFER}. The assistant shows the sign-in when it's needed.`,
+									]),
+							`More: ${POSTS_URL}`,
+							POSTS_NOT_ADVICE,
+						].join("\n"),
+					},
+				],
+				structuredContent: preview,
+			};
+		},
+	);
+
 	registerAppTool(
 		server,
 		"show_plans",
@@ -585,6 +631,7 @@ export function createTradelyMcpServer(account: string | null = null) {
 							`- Free: ${MCP_PLANS.freeCredits} credits, given once with a new Tradely account. No card needed.`,
 							`- Pro: ${pro.replace("Tradely Pro is ", "")}. Cancel any time.`,
 							"One credit is one answered request for trader posts, ticker sentiment or trader profiles. Requests that fail or find nothing use none, and lessons are always free.",
+							"get_daily_preview is free and needs no account.",
 							`Plans and questions: ${PRICING_URL}`,
 						].join("\n"),
 					},

@@ -1,6 +1,26 @@
 /** Newest first. Add a dated entry here when a user-facing update is ready. */
 export const changelog = [
 	{
+		id: "2026-12-24-daily-preview",
+		date: "2026-12-24",
+		dateLabel: "December 24, 2026",
+		title: "Try trader data in Claude before you sign in",
+		summary:
+			"Ask Claude what traders are discussing today, and Tradely answers with the day's three most-discussed tickers. It is free and needs no account.",
+		changes: [
+			{
+				title: "A daily preview",
+				description:
+					"Each ticker comes with how many traders posted about it, the bullish and bearish counts, and its most-engaged post, linked.",
+			},
+			{
+				title: "Sign in when you need more",
+				description:
+					"Your assistant asks you to sign in when you pick a ticker or trader yourself. New accounts get 50 free credits, no card needed.",
+			},
+		],
+	},
+	{
 		id: "2026-12-23-tools-directory",
 		date: "2026-12-23",
 		dateLabel: "December 23, 2026",

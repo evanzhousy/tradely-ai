@@ -36,7 +36,7 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "Add it to Claude",
 				paragraphs: [
-					"Tradely is in Claude's connector directory. Open its listing and choose Connect. The first time you ask about a ticker or a trader, Claude asks you to sign in to Tradely with Google or an email code. Lessons need no sign-in.",
+					"Tradely is in Claude's connector directory. Open its listing and choose Connect. The first time you ask about a ticker or a trader, Claude asks you to sign in to Tradely with Google or an email code. The daily preview and lessons need no sign-in.",
 					"In a chat, open the + menu in the message box and check that Tradely is on under Connectors. Then ask what traders are saying about a ticker, or about an options concept.",
 				],
 				link: {
@@ -83,6 +83,7 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "Tools",
 				bullets: [
+					"get_daily_preview (read-only): the three tickers most traders posted about in the latest day, each with one linked post. Free, without an account.",
 					"get_trader_posts (read-only): recent options-trader posts from X and Reddit, filtered by ticker, topic, bias, platform or trader, each with a short excerpt and a link to the original.",
 					"get_ticker_sentiment (read-only): how many traders mention a ticker, their bullish and bearish counts, its mindshare and the most-engaged posts.",
 					"list_traders (read-only): the options traders Tradely tracks, by posts, views or latest, with the tickers they post about most.",
@@ -130,7 +131,7 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "添加到 Claude",
 				paragraphs: [
-					"Tradely 已收录在 Claude 的连接器目录中。打开它的目录页并点击“Connect”（连接）。第一次询问股票或交易者时，Claude 会请你用 Google 或邮箱验证码登录 Tradely。课程无需登录。",
+					"Tradely 已收录在 Claude 的连接器目录中。打开它的目录页并点击“Connect”（连接）。第一次询问股票或交易者时，Claude 会请你用 Google 或邮箱验证码登录 Tradely。每日预览和课程无需登录。",
 					"在对话中，打开输入框的“+”菜单，在“Connectors”（连接器）下确认 Tradely 已开启，然后问问交易者对某只股票怎么看，或提问期权概念。",
 				],
 				link: {
@@ -177,6 +178,7 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "工具",
 				bullets: [
+					"get_daily_preview（只读）：最近一天最多交易者讨论的三个代码，各附一条原帖链接。免费，无需账户。",
 					"get_trader_posts（只读）：X 和 Reddit 上期权交易者的近期帖子，可按代码、主题、观点、平台或交易者筛选，附简短摘录和原帖链接。",
 					"get_ticker_sentiment（只读）：提及某代码的交易者数量、看多与看空数量、关注度份额及互动最多的帖子。",
 					"list_traders（只读）：Tradely 跟踪的期权交易者，可按帖子数、浏览量或最新排序，并列出他们最常提到的代码。",

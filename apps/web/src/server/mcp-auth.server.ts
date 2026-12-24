@@ -3,12 +3,13 @@ import "@tanstack/react-start/server-only";
 import { env } from "@tradely/env/server";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { CONNECTOR_URL } from "@/content/connector";
-import { METERED_TOOLS } from "@/domain/mcp-plans";
+import { MCP_PLANS, METERED_TOOLS } from "@/domain/mcp-plans";
 
 /**
  * Sign-in for the connector. Neon Auth is the authorization server: assistants send people to
  * Tradely's own sign-in and approval pages, and then call `/mcp` with a token issued for it.
- * Anyone can connect, list tools and play lessons; only trader data asks for an account.
+ * Anyone can connect, list tools, play lessons and see the daily preview; the other trader data
+ * asks for an account.
  */
 
 /** The address tokens are issued for, which must be the one people add to their assistant. */
@@ -98,7 +99,7 @@ export function signInRequired(): Response {
 		"/.well-known/oauth-protected-resource/mcp",
 		connectorResource(),
 	);
-	const description = "Sign in to Tradely to use trader data";
+	const description = `Sign in to Tradely to get ${MCP_PLANS.freeCredits} free credits, no card needed`;
 	return Response.json(
 		{ error: "invalid_token", error_description: description },
 		{
