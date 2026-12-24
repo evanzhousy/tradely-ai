@@ -565,7 +565,7 @@ export function createTradelyMcpServer(account: string | null = null) {
 		{
 			title: "See what traders are discussing today",
 			description:
-				"The three tickers most options traders on X and Reddit posted about in the latest day, each with how many traders and posts, the bullish and bearish counts, and its most-engaged post with a link. Index tickers such as SPY are left out. Free: uses no credits. Use it when someone asks what traders are talking about today or wants to try Tradely. For one chosen ticker or trader, use get_ticker_sentiment or get_trader. Not investment advice.",
+				"The three tickers most options traders on X and Reddit posted about in the latest day, each with how many traders and posts, the bullish and bearish counts, and its most-engaged post with a link. Index tickers such as SPY are left out. Free: uses no credits. Use it when someone asks what traders are talking about today or wants to try Tradely. Not investment advice.",
 			inputSchema: z.object({}),
 			annotations: {
 				...readOnly,
