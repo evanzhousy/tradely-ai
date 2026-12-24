@@ -209,6 +209,69 @@ export function topTickers(posts: readonly ToolPost[], limit: number) {
 		.map(([ticker, posts]) => ({ ticker, posts }));
 }
 
+/** Tickers for the whole market, which lead most days and so say little about the day. */
+const MARKET_TICKERS: ReadonlySet<string> = new Set([
+	"SPY",
+	"SPX",
+	"SPXW",
+	"XSP",
+	"ES",
+	"QQQ",
+	"NDX",
+	"NQ",
+	"IWM",
+	"RUT",
+	"DIA",
+	"VIX",
+]);
+const DAY_MS = 86_400_000;
+
+/**
+ * The three tickers most traders posted about in the day that ends at the newest post, each with its
+ * most-engaged post. Everyone gets the same answer, so it can be given without an account.
+ */
+export function dailyPreview(posts: readonly ToolPost[], now = Date.now()) {
+	const past = posts.filter((post) => Date.parse(post.postedAt) <= now);
+	const newest = Math.max(...past.map((post) => Date.parse(post.postedAt)));
+	if (!Number.isFinite(newest)) return null;
+	const from = newest - DAY_MS;
+	const day = past.filter((post) => Date.parse(post.postedAt) > from);
+	const byTicker = new Map<string, ToolPost[]>();
+	for (const post of day)
+		for (const ticker of post.tickers)
+			if (!MARKET_TICKERS.has(ticker))
+				byTicker.set(ticker, [...(byTicker.get(ticker) ?? []), post]);
+	const traders = (mentioning: readonly ToolPost[]) =>
+		new Set(mentioning.map((post) => `${post.source}:${post.author}`)).size;
+	const used = new Set<string>();
+	const tickers = [...byTicker]
+		.sort((a, b) => traders(b[1]) - traders(a[1]) || b[1].length - a[1].length)
+		.slice(0, 3)
+		.map(([ticker, mentioning]) => {
+			const ranked = [...mentioning].sort(
+				(a, b) => engagement(b) - engagement(a),
+			);
+			// A post that names several tickers stands for one of them only, where there is another.
+			const post = ranked.find((item) => !used.has(item.url)) ?? ranked[0];
+			if (post) used.add(post.url);
+			return {
+				ticker,
+				posts: mentioning.length,
+				traders: traders(mentioning),
+				bullish: mentioning.filter((item) => item.bias === "bullish").length,
+				bearish: mentioning.filter((item) => item.bias === "bearish").length,
+				post: post ?? null,
+			};
+		});
+	return {
+		coverage: {
+			from: new Date(from).toISOString(),
+			to: new Date(newest).toISOString(),
+		},
+		tickers,
+	};
+}
+
 const engagement = (post: ToolPost) =>
 	post.views ?? (post.likes ?? 0) * 50 + (post.score ?? 0) * 20;
 

@@ -79,6 +79,7 @@ const pages: Record<Locale, PricingContent> = {
 			caption: "Credits used by each request",
 			columns: ["You ask", "Tool", "Credits"],
 			rows: [
+				["What are traders discussing today?", "get_daily_preview", "0"],
 				["What are traders saying about NVDA?", "get_ticker_sentiment", "1"],
 				["Show bearish SPY posts this week", "get_trader_posts", "1"],
 				["Who posts most about options flow?", "list_traders", "1"],
@@ -165,6 +166,7 @@ const pages: Record<Locale, PricingContent> = {
 			caption: "每类请求消耗的额度",
 			columns: ["你的提问", "工具", "额度"],
 			rows: [
+				["今天交易者在讨论什么？", "get_daily_preview", "0"],
 				["交易者怎么看 NVDA？", "get_ticker_sentiment", "1"],
 				["看看本周看空 SPY 的帖子", "get_trader_posts", "1"],
 				["谁发的期权流帖子最多？", "list_traders", "1"],
