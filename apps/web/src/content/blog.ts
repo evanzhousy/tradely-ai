@@ -51,7 +51,7 @@ export const blogPosts: BlogPost[] = [
 			{
 				id: "connect",
 				title: "How to connect",
-				body: "**Claude on the web or desktop.** Open **Settings**, then **Connectors**, add a custom connector and paste `https://www.tradely.ai/mcp`. The first time you ask about a ticker or a trader, Claude asks you to sign in to Tradely with Google or an email code.\n\n**Claude Code.** Run `claude mcp add --transport http tradely https://www.tradely.ai/mcp`, start Claude Code, type `/mcp`, choose **tradely** and authenticate in the browser window that opens.\n\nThe [connector page](/connector) has every step.",
+				body: "**Claude on the web or desktop.** Open **Settings**, then **Connectors**, add a custom connector and paste `https://www.tradely.ai/mcp`. Choose **Connect**, then sign in to Tradely with Google or an email code.\n\n**Claude Code.** Run `claude mcp add --transport http tradely https://www.tradely.ai/mcp`, start Claude Code, type `/mcp`, choose **tradely** and authenticate in the browser window that opens.\n\nThe [connector page](/connector) has every step.",
 			},
 			{
 				id: "limits",
@@ -81,7 +81,7 @@ export const blogPosts: BlogPost[] = [
 			{
 				id: "whats-new",
 				title: "Lessons in the conversation",
-				body: "Tradely is now listed in [Claude’s connector directory](https://claude.ai/directory/connectors/tradely). Connect it once, and when you ask Claude about calls and puts, delta or gamma exposure, Claude can play the Tradely lesson right in the chat: the same short animated film you would watch on tradely.ai, with its worked numbers, followed by a practice task you can try straight away.\n\nThe connector is free and read-only, and it needs no Tradely account.",
+				body: "Tradely is now listed in [Claude’s connector directory](https://claude.ai/directory/connectors/tradely). Connect it once, and when you ask Claude about calls and puts, delta or gamma exposure, Claude can play the Tradely lesson right in the chat: the same short animated film you would watch on tradely.ai, with its worked numbers, followed by a practice task you can try straight away.\n\nThe lessons are free and the connector is read-only. Since December 24, 2026 you sign in to Tradely when you connect.",
 			},
 			{
 				id: "why",
@@ -96,12 +96,12 @@ export const blogPosts: BlogPost[] = [
 			{
 				id: "add-it",
 				title: "How to add it",
-				body: "1. Open [Tradely in Claude’s connector directory](https://claude.ai/directory/connectors/tradely) and choose **Connect**. There is nothing to sign in to.\n2. In a chat, check that Tradely is on: open the **+** menu in the message box and look under **Connectors**.\n3. Ask about an options concept, for example: *Explain calls vs puts with the Tradely lesson.*\n\nYou can also add it by its address, `https://www.tradely.ai/mcp`: as a custom connector in Claude, in ChatGPT’s developer mode, or in Claude Code with one command. The [connector page](/connector) has each step.",
+				body: "1. Open [Tradely in Claude’s connector directory](https://claude.ai/directory/connectors/tradely) and choose **Connect**, then sign in to Tradely with Google or an email code.\n2. In a chat, check that Tradely is on: open the **+** menu in the message box and look under **Connectors**.\n3. Ask about an options concept, for example: *Explain calls vs puts with the Tradely lesson.*\n\nYou can also add it by its address, `https://www.tradely.ai/mcp`: as a custom connector in Claude, in ChatGPT’s developer mode, or in Claude Code with one command. The [connector page](/connector) has each step.",
 			},
 			{
 				id: "privacy",
 				title: "What the connector receives",
-				body: "Only the lesson or list that was asked for and, if Claude passes one, a language (English or Chinese). It receives no account, name or conversation, and a lesson played in the chat records no analytics. The [privacy policy](/privacy) has the details.\n\nLessons are educational, not investment advice.",
+				body: "Only the lesson or list that was asked for and, if Claude passes one, a language (English or Chinese). It never receives your conversation, and a lesson played in the chat records no analytics. The [privacy policy](/privacy) has the details.\n\nLessons are educational, not investment advice.",
 			},
 			{
 				id: "next",

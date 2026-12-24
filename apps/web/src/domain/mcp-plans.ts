@@ -2,8 +2,8 @@
  * What Tradely's connector costs, in one place: the server meters by it, Checkout charges by it, and
  * the pricing page, the connector and its plans view all print it.
  *
- * One credit is one answered request for trader data. Lessons, and requests that fail or find
- * nothing, use none.
+ * One credit is one answered request for trader data. The daily preview, lessons, and requests
+ * that fail or find nothing, use none.
  */
 export const MCP_PLANS = {
 	/** Given once, to every new account. */
@@ -25,14 +25,6 @@ export const MCP_PLANS = {
 export type BillingInterval = keyof typeof MCP_PLANS.prices;
 
 export const PRICING_URL = "https://www.tradely.ai/pricing";
-
-/** The connector's tools that answer with trader data, and so use credits. */
-export const METERED_TOOLS: readonly string[] = [
-	"get_trader_posts",
-	"get_ticker_sentiment",
-	"list_traders",
-	"get_trader",
-];
 
 export type CreditBalance = {
 	plan: "free" | "pro";

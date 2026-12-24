@@ -102,10 +102,9 @@ review the SDK changelog before upgrading the pinned server toolkit.
 
 ## Assistants signing in to the connector
 
-`/mcp` accepts connections without an account. Lessons, the plans and `get_daily_preview` (the day's
-three most-discussed tickers) stay open; the preview is the same for everyone and uses no credits. Any
-other trader-data call (`METERED_TOOLS`) without a valid token gets a 401
-that points to `/.well-known/oauth-protected-resource/mcp`, and the assistant then signs the user in
+`/mcp` needs an account for every request, so people sign in when they connect. Lessons, the plans and
+`get_daily_preview` then use no credits. A request without a valid token gets a 401 that points to
+`/.well-known/oauth-protected-resource/mcp`, and the assistant then signs the user in
 through the Neon Auth OAuth server. On the production branch that server must be enabled with login
 page `https://www.tradely.ai/connect/authorize`, consent page `https://www.tradely.ai/connect/consent`
 and MCP resource `https://www.tradely.ai/mcp`. Tokens are checked for issuer and audience in

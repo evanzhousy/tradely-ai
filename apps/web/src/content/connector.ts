@@ -30,13 +30,13 @@ const pages: Record<Locale, ConnectorPage> = {
 		eyebrow: "AI assistants",
 		title: "Tradely in Claude and ChatGPT",
 		intro:
-			"Tradely's connector lets Claude, ChatGPT and other assistants that support MCP answer what options traders on X and Reddit are saying, by ticker and by trader, with links to the original posts. New accounts start with 50 free credits. It can also play Tradely's free options lessons in the conversation, without an account. It is read-only.",
+			"Tradely's connector lets Claude, ChatGPT and other assistants that support MCP answer what options traders on X and Reddit are saying, by ticker and by trader, with links to the original posts. New accounts start with 50 free credits. It can also play Tradely's free options lessons in the conversation. It is read-only.",
 		addressLabel: "Connector address",
 		sections: [
 			{
 				heading: "Add it to Claude",
 				paragraphs: [
-					"Tradely is in Claude's connector directory. Open its listing and choose Connect. The first time you ask about a ticker or a trader, Claude asks you to sign in to Tradely with Google or an email code. The daily preview and lessons need no sign-in.",
+					"Tradely is in Claude's connector directory. Open its listing and choose Connect, then sign in to Tradely with Google or an email code and allow access. If you connected before December 24, 2026 without signing in, connect Tradely again.",
 					"In a chat, open the + menu in the message box and check that Tradely is on under Connectors. Then ask what traders are saying about a ticker, or about an options concept.",
 				],
 				link: {
@@ -63,7 +63,7 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "Credits and price",
 				paragraphs: [
-					"Each answered request for trader data uses one credit. A new account gets 50 free credits, with no card. After that, Tradely Pro is $19 a month or $190 a year for 2,000 credits a month. Requests that fail or find nothing use none, and lessons are always free.",
+					"Each answered request for trader data uses one credit. A new account gets 50 free credits, with no card. After that, Tradely Pro is $19 a month or $190 a year for 2,000 credits a month. The daily preview, lessons, and requests that fail or find nothing use none.",
 				],
 				link: { href: "/pricing", label: "See the plans" },
 			},
@@ -83,7 +83,7 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "Tools",
 				bullets: [
-					"get_daily_preview (read-only): the three tickers most traders posted about in the latest day, each with one linked post. Free, without an account.",
+					"get_daily_preview (read-only): the three tickers most traders posted about in the latest day, each with one linked post. Uses no credits.",
 					"get_trader_posts (read-only): recent options-trader posts from X and Reddit, filtered by ticker, topic, bias, platform or trader, each with a short excerpt and a link to the original.",
 					"get_ticker_sentiment (read-only): how many traders mention a ticker, their bullish and bearish counts, its mindshare and the most-engaged posts.",
 					"list_traders (read-only): the options traders Tradely tracks, by posts, views or latest, with the tickers they post about most.",
@@ -109,7 +109,7 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "Privacy and limits",
 				paragraphs: [
-					"The connector receives only what the assistant asks for: a lesson, a ticker, a trader handle or filters, and a language if given. It never receives your conversation. When you sign in, Tradely keeps a count of the credits your account has used, not what you asked. Posts are traders' public opinions and lessons are educational; neither is investment advice.",
+					"The connector receives only what the assistant asks for: a lesson, a ticker, a trader handle or filters, and a language if given. It never receives your conversation. Tradely keeps a count of the credits your account has used, not what you asked. Posts are traders' public opinions and lessons are educational; neither is investment advice.",
 				],
 				link: { href: "/privacy", label: "Read the privacy policy" },
 			},
@@ -125,13 +125,13 @@ const pages: Record<Locale, ConnectorPage> = {
 		eyebrow: "AI 助手",
 		title: "在 Claude 和 ChatGPT 中使用 Tradely",
 		intro:
-			"通过 Tradely 连接器，Claude、ChatGPT 以及其他支持 MCP 的助手可以按股票代码或交易者，回答 X 和 Reddit 上的期权交易者在说什么，并附原帖链接；新账户赠送 50 个免费额度。也可以在对话中播放 Tradely 的免费期权课程，无需账户。连接器只读。",
+			"通过 Tradely 连接器，Claude、ChatGPT 以及其他支持 MCP 的助手可以按股票代码或交易者，回答 X 和 Reddit 上的期权交易者在说什么，并附原帖链接；新账户赠送 50 个免费额度。也可以在对话中播放 Tradely 的免费期权课程。连接器只读。",
 		addressLabel: "连接器地址",
 		sections: [
 			{
 				heading: "添加到 Claude",
 				paragraphs: [
-					"Tradely 已收录在 Claude 的连接器目录中。打开它的目录页并点击“Connect”（连接）。第一次询问股票或交易者时，Claude 会请你用 Google 或邮箱验证码登录 Tradely。每日预览和课程无需登录。",
+					"Tradely 已收录在 Claude 的连接器目录中。打开它的目录页并点击“Connect”（连接），然后用 Google 或邮箱验证码登录 Tradely 并允许访问。如果你在 2026 年 12 月 24 日之前未登录就已连接，请重新连接 Tradely。",
 					"在对话中，打开输入框的“+”菜单，在“Connectors”（连接器）下确认 Tradely 已开启，然后问问交易者对某只股票怎么看，或提问期权概念。",
 				],
 				link: {
@@ -158,7 +158,7 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "额度与价格",
 				paragraphs: [
-					"每次有结果的交易者数据请求消耗一个额度。新账户赠送 50 个免费额度，无需银行卡。之后可购买 Tradely Pro：每月 $19 或每年 $190，每月 2,000 个额度。请求失败或没有找到内容时不消耗额度，课程始终免费。",
+					"每次有结果的交易者数据请求消耗一个额度。新账户赠送 50 个免费额度，无需银行卡。之后可购买 Tradely Pro：每月 $19 或每年 $190，每月 2,000 个额度。每日预览、课程，以及失败或没有找到内容的请求，都不消耗额度。",
 				],
 				link: { href: "/pricing", label: "查看方案" },
 			},
@@ -178,7 +178,7 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "工具",
 				bullets: [
-					"get_daily_preview（只读）：最近一天最多交易者讨论的三个代码，各附一条原帖链接。免费，无需账户。",
+					"get_daily_preview（只读）：最近一天最多交易者讨论的三个代码，各附一条原帖链接。不消耗额度。",
 					"get_trader_posts（只读）：X 和 Reddit 上期权交易者的近期帖子，可按代码、主题、观点、平台或交易者筛选，附简短摘录和原帖链接。",
 					"get_ticker_sentiment（只读）：提及某代码的交易者数量、看多与看空数量、关注度份额及互动最多的帖子。",
 					"list_traders（只读）：Tradely 跟踪的期权交易者，可按帖子数、浏览量或最新排序，并列出他们最常提到的代码。",
@@ -204,7 +204,7 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "隐私与限制",
 				paragraphs: [
-					"连接器只收到助手请求的内容：课程、股票代码、交易者账号或筛选条件，以及语言（如有）；不会收到你的对话内容。登录后，Tradely 只记录你的账户用了多少额度，不记录你问了什么。帖子是交易者的公开观点，课程仅供学习，均不构成投资建议。",
+					"连接器只收到助手请求的内容：课程、股票代码、交易者账号或筛选条件，以及语言（如有）；不会收到你的对话内容。Tradely 只记录你的账户用了多少额度，不记录你问了什么。帖子是交易者的公开观点，课程仅供学习，均不构成投资建议。",
 				],
 				link: { href: "/privacy", label: "阅读隐私政策" },
 			},

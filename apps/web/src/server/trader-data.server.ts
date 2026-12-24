@@ -228,7 +228,7 @@ const DAY_MS = 86_400_000;
 
 /**
  * The three tickers most traders posted about in the day that ends at the newest post, each with its
- * most-engaged post, one about that ticker alone where there is one. Everyone gets the same answer, so it can be given without an account.
+ * most-engaged post, one about that ticker alone where there is one. Everyone gets the same answer, and it uses no credits.
  */
 export function dailyPreview(posts: readonly ToolPost[], now = Date.now()) {
 	const past = posts.filter((post) => Date.parse(post.postedAt) <= now);

@@ -4,9 +4,9 @@ export const changelog = [
 		id: "2026-12-24-daily-preview",
 		date: "2026-12-24",
 		dateLabel: "December 24, 2026",
-		title: "Try trader data in Claude before you sign in",
+		title: "A free daily preview, and one sign-in when you connect",
 		summary:
-			"Ask Claude what traders are discussing today, and Tradely answers with the day's three most-discussed tickers. It is free and needs no account.",
+			"Ask Claude what traders are discussing today, and Tradely answers with the day's three most-discussed tickers, without using a credit. You now sign in to Tradely once, when you connect it.",
 		changes: [
 			{
 				title: "A daily preview",
@@ -14,9 +14,9 @@ export const changelog = [
 					"Each ticker comes with how many traders posted about it, the bullish and bearish counts, and its most-engaged post, linked.",
 			},
 			{
-				title: "Sign in when you need more",
+				title: "Sign in when you connect",
 				description:
-					"Your assistant asks you to sign in when you pick a ticker or trader yourself. New accounts get 50 free credits, no card needed.",
+					"Everything in the connector now works from one Tradely sign-in, and new accounts get 50 free credits, no card needed. If you connected without signing in, connect Tradely again.",
 			},
 		],
 	},

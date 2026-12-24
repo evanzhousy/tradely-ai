@@ -3,13 +3,12 @@ import "@tanstack/react-start/server-only";
 import { env } from "@tradely/env/server";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { CONNECTOR_URL } from "@/content/connector";
-import { MCP_PLANS, METERED_TOOLS } from "@/domain/mcp-plans";
+import { MCP_PLANS } from "@/domain/mcp-plans";
 
 /**
  * Sign-in for the connector. Neon Auth is the authorization server: assistants send people to
  * Tradely's own sign-in and approval pages, and then call `/mcp` with a token issued for it.
- * Anyone can connect, list tools, play lessons and see the daily preview; the other trader data
- * asks for an account.
+ * Every request needs that token, so people sign in when they connect.
  */
 
 /** The address tokens are issued for, which must be the one people add to their assistant. */
@@ -76,21 +75,6 @@ export async function accountFromRequest(
 	} catch {
 		return null;
 	}
-}
-
-export function callsMeteredTool(body: unknown): boolean {
-	return (Array.isArray(body) ? body : [body]).some((message) => {
-		if (!message || typeof message !== "object") return false;
-		const { method, params } = message as {
-			method?: unknown;
-			params?: { name?: unknown };
-		};
-		return (
-			method === "tools/call" &&
-			typeof params?.name === "string" &&
-			METERED_TOOLS.includes(params.name)
-		);
-	});
 }
 
 /** Assistants start sign-in only on an HTTP 401 that carries this header, never on a tool error. */

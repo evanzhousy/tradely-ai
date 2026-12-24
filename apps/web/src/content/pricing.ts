@@ -58,7 +58,7 @@ const pages: Record<Locale, PricingContent> = {
 				`${free} credits, given once`,
 				"Every trader-data tool",
 				"Up to 90 days of posts",
-				"All lessons, without credits",
+				"The daily preview and all lessons, without credits",
 			],
 		},
 		pro: {
@@ -98,7 +98,7 @@ const pages: Record<Locale, PricingContent> = {
 			{
 				question: `How do I get the ${free} free credits?`,
 				answer:
-					"Add Tradely to your assistant and ask about a ticker. It asks you to sign in with Google or an email code, and the credits are there once you do. You don't need a card. They are given once per account and don't expire.",
+					"Connect Tradely to your assistant and sign in with Google or an email code. The credits are there once you do. You don't need a card. They are given once per account and don't expire.",
 			},
 			{
 				question: "What happens when they run out?",
@@ -145,7 +145,7 @@ const pages: Record<Locale, PricingContent> = {
 				`${free} 个额度，一次性赠送`,
 				"全部交易者数据工具",
 				"最长 90 天的帖子",
-				"全部课程，不消耗额度",
+				"每日预览和全部课程，不消耗额度",
 			],
 		},
 		pro: {
@@ -185,7 +185,7 @@ const pages: Record<Locale, PricingContent> = {
 			{
 				question: `怎样获得 ${free} 个免费额度？`,
 				answer:
-					"把 Tradely 添加到你的助手，然后询问一只股票。助手会请你用 Google 或邮箱验证码登录，登录后额度即可使用，无需银行卡。每个账户赠送一次，不会过期。",
+					"把 Tradely 连接到你的助手，并用 Google 或邮箱验证码登录。登录后额度即可使用，无需银行卡。每个账户赠送一次，不会过期。",
 			},
 			{
 				question: "额度用完后会怎样？",
