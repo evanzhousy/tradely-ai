@@ -63,7 +63,7 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "Credits and price",
 				paragraphs: [
-					"Each answered request for trader data uses one credit. Every account gets 50 free credits a month, with no card. For more, Tradely Pro is $19 a month or $190 a year for 2,000 credits a month. The daily preview, lessons, and requests that fail or find nothing use none.",
+					"Each answered request for trader data uses one credit, and further pages of the same post search are included, up to 500 posts. Every account gets 50 free credits a month, with no card. For more, Tradely Pro is $19 a month or $190 a year for 2,000 credits a month. The daily preview, lessons, and requests that fail or find nothing use none.",
 				],
 				link: { href: "/pricing", label: "See the plans" },
 			},
@@ -84,8 +84,8 @@ const pages: Record<Locale, ConnectorPage> = {
 				heading: "Tools",
 				bullets: [
 					"get_daily_preview (read-only): the three tickers most traders posted about in the latest day, each with one linked post. Uses no credits.",
-					"get_trader_posts (read-only): recent options-trader posts from X and Reddit, filtered by ticker, topic, bias, platform or trader, each with a short excerpt and a link to the original.",
-					"get_ticker_sentiment (read-only): how many traders mention a ticker, their bullish and bearish counts, its mindshare and the most-engaged posts.",
+					"get_trader_posts (read-only): recent options-trader posts from X and Reddit, filtered by ticker, topic, bias, platform, trader, language, and start and end time, by latest or most viewed. Each has a short excerpt that keeps key figures and a link to the original. A long search continues page by page.",
+					"get_ticker_sentiment (read-only): how many traders mention a ticker, the bullish, bearish, neutral and mixed counts, its mindshare and the most-engaged posts.",
 					"list_traders (read-only): the options traders Tradely tracks, by posts, views or latest, with the tickers they post about most.",
 					"get_trader (read-only): one trader's summary and recent posts.",
 					"list_lessons (read-only): every lesson in the course, in order, with its summary and link, in English or Chinese.",
@@ -97,6 +97,7 @@ const pages: Record<Locale, ConnectorPage> = {
 				heading: "Things to ask",
 				bullets: [
 					"What are options traders saying about NVDA today?",
+					"Show me every options-flow post in English from yesterday.",
 					"Which options traders are bearish on SPY this week?",
 					"Who are the most active options-flow traders on X?",
 					"Explain calls vs puts with the Tradely lesson.",
@@ -158,7 +159,7 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "额度与价格",
 				paragraphs: [
-					"每次有结果的交易者数据请求消耗一个额度。每个账户每月有 50 个免费额度，无需银行卡。需要更多时可购买 Tradely Pro：每月 $19 或每年 $190，每月 2,000 个额度。每日预览、课程，以及失败或没有找到内容的请求，都不消耗额度。",
+					"每次有结果的交易者数据请求消耗一个额度，同一次帖子搜索的后续页面包含在内，最多 500 条帖子。每个账户每月有 50 个免费额度，无需银行卡。需要更多时可购买 Tradely Pro：每月 $19 或每年 $190，每月 2,000 个额度。每日预览、课程，以及失败或没有找到内容的请求，都不消耗额度。",
 				],
 				link: { href: "/pricing", label: "查看方案" },
 			},
@@ -179,8 +180,8 @@ const pages: Record<Locale, ConnectorPage> = {
 				heading: "工具",
 				bullets: [
 					"get_daily_preview（只读）：最近一天最多交易者讨论的三个代码，各附一条原帖链接。不消耗额度。",
-					"get_trader_posts（只读）：X 和 Reddit 上期权交易者的近期帖子，可按代码、主题、观点、平台或交易者筛选，附简短摘录和原帖链接。",
-					"get_ticker_sentiment（只读）：提及某代码的交易者数量、看多与看空数量、关注度份额及互动最多的帖子。",
+					"get_trader_posts（只读）：X 和 Reddit 上期权交易者的近期帖子，可按代码、主题、观点、平台、交易者、语言和起止时间筛选，按最新或浏览量排序，附保留关键数字的简短摘录和原帖链接。结果较多时可逐页继续。",
+					"get_ticker_sentiment（只读）：提及某代码的交易者数量、看多、看空、中性与混合的数量、关注度份额及互动最多的帖子。",
 					"list_traders（只读）：Tradely 跟踪的期权交易者，可按帖子数、浏览量或最新排序，并列出他们最常提到的代码。",
 					"get_trader（只读）：单个交易者的概况和近期帖子。",
 					"list_lessons（只读）：按顺序列出全部课程及其简介和链接，可选英文或中文。",
@@ -192,6 +193,7 @@ const pages: Record<Locale, ConnectorPage> = {
 				heading: "可以这样问",
 				bullets: [
 					"期权交易者今天怎么看 NVDA？",
+					"列出昨天所有中文的期权流帖子。",
 					"这周哪些期权交易者看空 SPY？",
 					"X 上最活跃的期权流交易者有哪些？",
 					"用 Tradely 的课程讲讲看涨期权和看跌期权的区别。",

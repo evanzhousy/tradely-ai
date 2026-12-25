@@ -92,8 +92,7 @@ const pages: Record<Locale, PricingContent> = {
 		faq: [
 			{
 				question: "What is a credit?",
-				answer:
-					"One answered request for trader data. Your assistant may make two or three requests for one question, for example the sentiment on a ticker and then the posts behind it. A request that fails or finds nothing uses no credit.",
+				answer: `One answered request for trader data. Your assistant may make two or three requests for one question, for example the sentiment on a ticker and then the posts behind it. A long post search comes in pages, and its further pages use no extra credit up to ${MCP_PLANS.postsPerCredit} posts. A request that fails or finds nothing uses no credit.`,
 			},
 			{
 				question: `How do I get the ${free} free credits?`,
@@ -179,8 +178,7 @@ const pages: Record<Locale, PricingContent> = {
 		faq: [
 			{
 				question: "什么是额度？",
-				answer:
-					"一个额度对应一次有结果的交易者数据请求。回答一个问题时，助手可能会请求两三次，例如先查某只股票的情绪，再查背后的帖子。请求失败或没有找到内容时，不消耗额度。",
+				answer: `一个额度对应一次有结果的交易者数据请求。回答一个问题时，助手可能会请求两三次，例如先查某只股票的情绪，再查背后的帖子。帖子较多时会分页，同一次搜索的后续页面不再消耗额度，最多 ${MCP_PLANS.postsPerCredit} 条帖子。请求失败或没有找到内容时，不消耗额度。`,
 			},
 			{
 				question: `怎样获得 ${free} 个免费额度？`,

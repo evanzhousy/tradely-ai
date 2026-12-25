@@ -2,7 +2,8 @@
  * What Tradely's connector costs, in one place: the server meters by it, Checkout charges by it, and
  * the pricing page, the connector and its plans view all print it.
  *
- * One credit is one answered request for trader data. The daily preview, lessons, and requests
+ * One credit is one answered request for trader data; a post search's further pages come with it, up
+ * to `postsPerCredit`. The daily preview, lessons, and requests
  * that fail or find nothing, use none.
  */
 export const MCP_PLANS = {
@@ -10,7 +11,9 @@ export const MCP_PLANS = {
 	freeCredits: 50,
 	/** Pro's allowance, on the same calendar. */
 	proMonthlyCredits: 2_000,
-	/** At or below this many credits, answers say how many are left. */
+	/** Posts one credit covers in one search: more than a full day's, less than a bulk export. */
+	postsPerCredit: 500,
+	/** At or below this many credits, answers also say what Pro costs. */
 	lowCredits: 10,
 	currency: "usd",
 	productName: "Tradely Pro",

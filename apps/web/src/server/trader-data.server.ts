@@ -48,6 +48,8 @@ export type ToolPost = {
 	bias: Bias | null;
 	structure: string | null;
 	excerpt: string;
+	/** The post's language code, or `other` when it isn't known. */
+	language: string;
 	subreddit?: string;
 	views?: number | null;
 	likes?: number | null;
@@ -56,14 +58,64 @@ export type ToolPost = {
 };
 
 const EXCERPT = 240;
+/** Room after the opening for lines further down that carry a trade's numbers. */
+const FIGURES = 140;
+const FIGURE_LINE = 90;
 const TRAILING_LINKS = /(?:\s*https:\/\/t\.co\/\w+)+\s*$/u;
+/** Strikes, contracts, prices, expiries, percentages and index levels: what a trade idea turns on. */
+const FIGURE =
+	/\$\d[\d,.]*[KMB]?|\b\d+(?:\.\d+)?\s?(?:[CP]\b|calls?\b|puts?\b|DTE\b|strikes?\b)|\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? \d{1,4}\b|\d+(?:\.\d+)?%|\b\d{3,5}(?:\.\d+)?\b/giu;
 
-export function excerpt(text: string, length = EXCERPT): string {
-	const clean = text.replace(TRAILING_LINKS, "").replace(/\s+/gu, " ").trim();
+const oneLine = (text: string) => text.replace(/\s+/gu, " ").trim();
+
+function cutAt(clean: string, length: number): string {
 	if (clean.length <= length) return clean;
 	const cut = clean.slice(0, length);
 	const space = cut.lastIndexOf(" ");
 	return `${(space > length * 0.6 ? cut.slice(0, space) : cut).trimEnd()}…`;
+}
+
+/**
+ * The post's opening and, for a longer post, up to {@link FIGURES} more characters from the later
+ * lines with the most figures, in the post's order, so a strike or price further down isn't lost.
+ */
+export function excerpt(text: string, length = EXCERPT): string {
+	const body = text.replace(TRAILING_LINKS, "");
+	const clean = oneLine(body);
+	const opening = cutAt(clean, length);
+	if (opening === clean) return clean;
+	const shown = opening.length - 1;
+	let position = 0;
+	const later: { line: string; at: number; figures: number }[] = [];
+	for (const part of body.split(/\n+|(?<=[.!?])\s+|(?<=[。！？])/u)) {
+		const line = oneLine(part);
+		if (!line) continue;
+		const at = clean.indexOf(line, position);
+		if (at === -1) continue;
+		position = at + line.length;
+		// A line the opening cuts through continues from the cut.
+		const rest = at >= shown ? line : clean.slice(shown, position).trim();
+		if (position <= shown || !rest) continue;
+		const kept = cutAt(rest, FIGURE_LINE);
+		const figures = kept.match(FIGURE)?.length ?? 0;
+		if (figures) later.push({ line: kept, at, figures });
+	}
+	let room = FIGURES;
+	const picked = later
+		.sort((a, b) => b.figures - a.figures || a.at - b.at)
+		.filter(({ line }) => {
+			if (line.length + 3 > room) return false;
+			room -= line.length + 3;
+			return true;
+		})
+		.sort((a, b) => a.at - b.at);
+	if (!picked.length) return opening;
+	const joined = [opening, ...picked.map(({ line }) => line)].reduce(
+		(all, line) => (all.endsWith("…") ? `${all} ${line}` : `${all} … ${line}`),
+	);
+	return joined.endsWith("…") || clean.endsWith(joined.slice(-20))
+		? joined
+		: `${joined} …`;
 }
 
 export const normalTicker = (value: string) =>
@@ -92,6 +144,7 @@ function fromX(post: SavedPost): ToolPost {
 		bias: biasOf(post.bias),
 		structure: post.structure || null,
 		excerpt: excerpt(post.text),
+		language: post.language,
 		views: post.views,
 		likes: post.likes,
 	};
@@ -110,6 +163,7 @@ function fromReddit(post: RedditPost): ToolPost {
 		bias: null,
 		structure: post.structure || null,
 		excerpt: excerpt(post.title),
+		language: post.language,
 		subreddit: post.subreddit,
 		score: post.score,
 		comments: post.comments,
@@ -142,17 +196,24 @@ export type PostFilters = {
 	bias?: Bias;
 	source?: Source;
 	trader?: string;
-	days?: number;
+	/** Language codes, such as `en`; a post in any of them matches. */
+	languages?: readonly string[];
+	/** The period, in milliseconds, both ends included. */
+	from?: number;
+	to?: number;
 };
 
 export function filterPosts(
 	posts: readonly ToolPost[],
 	filters: PostFilters,
-	now = Date.now(),
 ): ToolPost[] {
 	const ticker = filters.ticker ? normalTicker(filters.ticker) : null;
 	const trader = filters.trader?.replace(/^[@/]|^u\//u, "").toLowerCase();
-	const since = filters.days ? now - filters.days * 86_400_000 : null;
+	const {
+		from = Number.NEGATIVE_INFINITY,
+		to = Number.POSITIVE_INFINITY,
+		languages,
+	} = filters;
 	return posts.filter(
 		(post) =>
 			(!ticker || post.tickers.includes(ticker)) &&
@@ -160,7 +221,9 @@ export function filterPosts(
 			(!filters.bias || post.bias === filters.bias) &&
 			(!filters.source || post.source === filters.source) &&
 			(!trader || post.author.toLowerCase() === trader) &&
-			(since === null || Date.parse(post.postedAt) >= since),
+			(!languages?.length || languages.includes(post.language)) &&
+			Date.parse(post.postedAt) >= from &&
+			Date.parse(post.postedAt) <= to,
 	);
 }
 
@@ -263,6 +326,9 @@ export function dailyPreview(posts: readonly ToolPost[], now = Date.now()) {
 				traders: traders(mentioning),
 				bullish: mentioning.filter((item) => item.bias === "bullish").length,
 				bearish: mentioning.filter((item) => item.bias === "bearish").length,
+				neutralOrMixed: mentioning.filter(
+					(item) => item.bias === "neutral" || item.bias === "mixed",
+				).length,
 				post: post ?? null,
 			};
 		});
@@ -355,6 +421,10 @@ export function sortTraders(traders: ToolTrader[], sort: TraderSort) {
 const number = (value: number | null | undefined) =>
 	typeof value === "number" ? value.toLocaleString("en-US") : null;
 
+/** A time as the tools print it, such as `2026-12-24 19:45 UTC`. */
+export const utcTime = (value: string | number) =>
+	`${new Date(value).toISOString().slice(0, 16).replace("T", " ")} UTC`;
+
 /** One line per post, for hosts that show only text. */
 export function postLine(post: ToolPost): string {
 	const where =
@@ -362,10 +432,13 @@ export function postLine(post: ToolPost): string {
 			? `@${post.author} on X`
 			: `u/${post.author} in r/${post.subreddit}`;
 	const facts = [
-		post.postedAt.slice(0, 10),
+		utcTime(post.postedAt),
 		post.topic?.replace("_", " "),
 		post.bias,
 		post.tickers.length ? post.tickers.map((t) => `$${t}`).join(" ") : null,
+		post.language === "en" || post.language === "other"
+			? null
+			: `language ${post.language}`,
 		post.source === "x" && number(post.views)
 			? `${number(post.views)} views`
 			: null,
@@ -385,7 +458,7 @@ export function traderLine(trader: ToolTrader): string {
 			? `mostly ${trader.tickers.map((t) => `$${t}`).join(" ")}`
 			: null,
 		directional
-			? `${trader.bias.bullish} bullish / ${trader.bias.bearish} bearish`
+			? `${trader.bias.bullish} bullish / ${trader.bias.bearish} bearish / ${trader.bias.neutral + trader.bias.mixed} neutral or mixed`
 			: null,
 		trader.topViews ? `top post ${number(trader.topViews)} views` : null,
 		`last posted ${trader.latestPostedAt.slice(0, 10)}`,
