@@ -98,6 +98,6 @@ These need an owner decision or a separate change. Do not settle them by guessin
    `lesson_attempt` still exist there, although migration `0008` drops them. So `pnpm db:migrate` on
    production would try to replay old migrations, including that drop. Do not run it there until the
    journal is reconciled.
-2. **Acceptance cases.** The [E2E test cases](../ops/agent/e2e-testing/e2e-test-cases.md) date from
-   2026-09-14. Many expect paid lessons and saved progress, and none covers the feed, connector
-   credits, Pro or the tools directory.
+2. **Acceptance cases.** The [E2E test cases](../ops/agent/e2e-testing/e2e-test-cases.md) cover the
+   feed, connector, Pro and tools directory since 2026-12-25, but nobody has run those cases yet. The
+   older groups still need a rewrite; the page's opening note lists the retired ones.

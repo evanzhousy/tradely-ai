@@ -2,16 +2,19 @@
 
 Execution procedure: [Browser E2E runbook](browser-e2e-runbook.md). Refresh this inventory from Git history before running; execute one concrete case per goal round and retain outcomes in the run report.
 
-> **Needs reconciling (2026-12-23).** Paid lessons, saved progress, guest import and AI coaching no longer exist, and the trader feed, connector credits, Tradely Pro and tools directory have no cases yet. Apply the [current product rules](browser-e2e-runbook.md#current-product-and-inventory-reconciliation) before running anything here.
+> **Which cases are current (2026-12-25).** `FEED`, `CONN`, `PRO` and `TOOLS` were written from `main` at `b0bea72`. The older groups still date from 2026-09-14:
+>
+> - **Retired, do not run:** `NAV-003`, `ACCESS-002`–`ACCESS-008`, `BILL-001`–`BILL-005`, `BILL-008`, `BILL-010`–`BILL-011`, `BILL-015`–`BILL-024`, `LEARN-005`–`LEARN-008`, `LEARN-011`, `LEARN-013`–`LEARN-019`, `LEARN-021` and all of `COACH`. They test paid lessons, course sales, saved work and AI coaching, which no longer exist. `PRO` replaces the payment cases.
+> - **Read with care:** the other old rows still apply, but ignore any mention of saved progress, paid lessons, new course purchases or coaching in them, and check lesson counts against the syllabus. The [current product rules](browser-e2e-runbook.md#current-product-and-inventory-reconciliation) win.
 
-Source inventory date: 2026-09-14. Baseline commit: `bb426208433a4d9d299ad98b051137c54525fd78`.
+Source inventory date for the older groups: 2026-09-14. Baseline commit: `bb426208433a4d9d299ad98b051137c54525fd78`.
 
 This is the source-derived acceptance inventory for the current Tradely application. It contains a browser E2E matrix, a per-lesson sweep, and a route inventory. Unit-test declarations are intentionally not maintained in this repository. **Execution status: NOT RUN for every case in this document.** Creating this inventory does not establish local, Preview, production, or provider success.
 
 ## Scope and execution contract
 
 - Browser cases below are acceptance scenarios to execute, not an existing browser automation suite. The repository has no browser E2E command; execute these cases through the documented Browser workflow.
-- Use current source as the oracle. Some older README/architecture passages describe three free lessons or older table counts. Current `content/course.ts` declares seven free lessons; all other syllabus lessons are paid. Current media is withheld when `mediaCurrent` is false.
+- Use current source as the oracle. Every lesson is free. Media is withheld when `mediaCurrent` is false.
 - Record environment URL, commit/deployment, browser/version, viewport, locale, identity/access fixture, relevant feature flags (no secrets), timestamp, case ID, expected result, actual result and PASS/FAIL/BLOCKED/NOT APPLICABLE. Explain every blocked or inapplicable case.
 - Browser evidence must include a GIF of the actual application or local component preview, identifying the environment, with a file link in the run report. Redact identity, learner text, tokens, payment details and signed media URLs. A component preview proves only its own UI boundary.
 - For account, billing and learning writes, verify visible UI plus authorized server/persistence state. For provider-dependent cases, separately record real-provider evidence versus mocks. Never infer payment from query parameters, analytics, or an unlocked-looking component.
@@ -36,7 +39,7 @@ P0 = access, identity, payments, privacy or saved-work integrity release gate. P
 
 ## Browser and integrated acceptance cases
 
-Account and billing lifecycle coverage: returning-user sign-in (`AUTH-001`–`AUTH-011`), first-time registration (`AUTH-012`–`AUTH-015`), successful Course Pass payment (`BILL-005`), successful membership payment and failed/authenticated payments (`BILL-016`–`BILL-017`), and subscription cancellation through effective access loss and repurchase (`BILL-018`–`BILL-025`). Canceling an unfinished Checkout (`BILL-010`) is distinct from canceling an existing subscription. All remain NOT RUN until evidenced in a named environment.
+Account and billing coverage: returning sign-in (`AUTH-001`–`AUTH-011`), first registration (`AUTH-012`–`AUTH-015`), connector sign-in (`CONN-001`–`CONN-003`), Tradely Pro (`PRO-001`–`PRO-008`) and past purchases (`BILL-006`–`BILL-007`, `BILL-009`, `BILL-012`–`BILL-014`, `BILL-025`). All remain NOT RUN until evidenced in a named environment.
 
 Each row supplies setup/action and expected observable outcome. Server-negative cases require a controlled request or fixture in addition to browser inspection.
 
@@ -55,6 +58,76 @@ Each row supplies setup/action and expected observable outcome. Server-negative 
 | NAV-009 | P1 | Open unknown lesson, guide and page URLs. | A useful not-found outcome appears without protected content or a blank crash. |
 | NAV-010 | P0 | Inspect TradingFlow practice and community outbound URLs. | Destinations match source; attribution contains no identity, Stripe identifiers, learner work or credentials; account separation is clear. |
 | NAV-011 | P1 | Reload deep links directly and navigate between public and paid pages. | Server rendering and hydration agree; no stale protected content flashes. |
+
+### FEED — Trader posts and ticker pages
+
+Rules: [Trader posts](../../../wiki/ops-domain-invariant.md#trader-posts).
+
+| ID | Priority | Setup and action | Expected result |
+| --- | --- | --- | --- |
+| FEED-001 | P0 | Open `/` signed out. | X posts from the 24 hours that end at the newest post show newest first, in the first HTML, without sign-in. Each links to its original on X. |
+| FEED-002 | P1 | Choose a topic, ticker, kind of trade and language, one at a time and together; clear them. | Every shown post matches all active filters, counts agree with the grid, and clearing restores the first view. |
+| FEED-003 | P1 | Choose "Show older posts", then scroll to the end repeatedly. | Older posts load in order with no duplicates, keep the active filters, and stop at 90 days with a clear end. |
+| FEED-004 | P1 | While older posts load, change a filter. Separately, make the request fail. | A late answer for the old filter is dropped. A failure shows a message and a retry, and loaded posts stay. |
+| FEED-005 | P1 | Rest the mouse on a card, and separately open "Show full post" by touch and by keyboard. Press Escape. Repeat with X blocked. | X's own post opens over the card without moving the grid, and Escape closes it. With X blocked, the full text opens for touch and keyboard. |
+| FEED-006 | P0 | In an isolated environment, make the store unreadable, first with a good copy cached and then with none. | The last good posts stay with their date. With none, an honest notice shows and the page answers 503. No posts are invented. |
+| FEED-007 | P0 | Set `hidden` on a post in the test database and wait for the next read. Check the feed, its ticker page and older posts. | The post is gone from every surface. |
+| FEED-008 | P1 | Open `/options-traders/reddit`, `/options-traders/youtube` and `/options-traders/traders`. | Posts, videos and traders link to their originals. The Reddit and YouTube pages have `noindex, follow`. |
+| FEED-009 | P1 | Open `/tickers/nvda`, then a ticker nobody posted about. | The first redirects to `/tickers/NVDA` and shows dates covered, counts, stated views and linked posts. The second says that nobody posted, with a way back, and has `noindex`. |
+| FEED-010 | P1 | On a ticker page, block TradingView's quote, then its chart, then both. | Each missing widget gets its own notice, both together get one, and the TradingView link still works. |
+
+### CONN — Connector, sign-in and credits
+
+Rules: [Connector, credits and Pro](../../../wiki/ops-domain-invariant.md#connector-credits-and-pro). Use a test
+account in the test environment. Real assistants reach only a deployed address, so record which client was used.
+
+| ID | Priority | Setup and action | Expected result |
+| --- | --- | --- | --- |
+| CONN-001 | P0 | Send `initialize` to `/mcp` with no token, a malformed one, and one from another environment. | Each gets HTTP 401 with a `WWW-Authenticate` header that names `/.well-known/oauth-protected-resource/mcp`, and no data. |
+| CONN-002 | P0 | Add the connector in an assistant while signed out; sign in and choose Allow. | The approval page shows the account, the app and where it returns. The assistant then lists the tools without asking again. |
+| CONN-003 | P0 | Repeat and choose the option to refuse. Then open `/connect/approve` with a broken request, and inside another site's frame. | Refusing connects nothing. A broken request explains itself and links to `/connector`. The page can't be framed. |
+| CONN-004 | P0 | Note the balance, then call `get_ticker_sentiment` for an active ticker. | The answer gives the dates covered, linked posts and a not-advice line, says 1 credit was used, and the balance drops by exactly 1. |
+| CONN-005 | P0 | Ask about an unknown ticker, and separately make the data unavailable. | No credit is used in either case, and the answer to the first says so. |
+| CONN-006 | P1 | Call `get_daily_preview`, `list_lessons`, `show_lesson` and `show_plans`. | All answer, and the balance does not change. The preview names up to three tickers and no index ticker. |
+| CONN-007 | P0 | Search posts for a busy day with `from` and `to`, then follow each cursor to the end. | No post repeats or is missing against the stated total. Further pages say they used no credit until 500 posts are covered; the next page after that uses one. |
+| CONN-008 | P0 | Change one character of a cursor, use it from another account, and use it after a day. | Each is refused with an explanation and uses no credit. |
+| CONN-009 | P1 | Search with a start after the end, a start in the future, a period older than 90 days, and an unreadable date. | Each gets a plain explanation and uses no credit. |
+| CONN-010 | P0 | With 1 free credit left in the test database, send two requests at once, then a third. | Only one is answered. The others say the credits are used up, when they renew and what Pro costs. The balance never goes below 0. |
+| CONN-011 | P0 | Set the counted month to last month in the test database, then make a request. | The full monthly allowance is back, less this request. Nothing carries over. |
+| CONN-012 | P1 | Run `show_lesson` in the strict host and in a real assistant; play, answer and reset. | The film and practice work without form submits or outside requests. |
+
+### PRO — Tradely Pro and retired sales
+
+Stripe test mode only. A real charge needs the owner's approval.
+
+| ID | Priority | Setup and action | Expected result |
+| --- | --- | --- | --- |
+| PRO-001 | P1 | Open `/pricing` signed out, on the free plan and on Pro, in both languages. | Prices and allowances match `domain/mcp-plans.ts`. Signed-in readers see their credits and reset date. Course Pass and Membership are not for sale. |
+| PRO-002 | P0 | Buy the monthly plan in test mode, then repeat with another account for the yearly plan. | Checkout shows the chosen price. On return the page confirms Pro and its credits, and the connector uses them. |
+| PRO-003 | P0 | Open `/pricing?checkout=pro-success` without paying. | No Pro is granted, and the page does not say that Pro is active. |
+| PRO-004 | P1 | Cancel Checkout, and separately use a declined test card. | No Pro is granted, the page says so plainly, and trying again works. |
+| PRO-005 | P0 | Start Checkout from an account that already has Pro. | No second subscription can start; the page offers billing management. |
+| PRO-006 | P0 | Cancel in the Stripe portal at period end, then advance the test subscription past it. | Pro lasts until the paid date, then the account is back on its free credits. Lessons are unaffected. |
+| PRO-007 | P0 | Give an account Pro and free credits, use the last Pro credit, then ask again. | Pro credits are used first, then the free ones. |
+| PRO-008 | P0 | Make Stripe unreachable for a Pro account and for a free one. | Paid time already known still counts, nobody is told that they did not pay, and learning works. |
+| PRO-009 | P0 | Call both old course checkout entry points, with the old flags on. | Each answers `sales_retired`, and no Stripe session is created. |
+
+### TOOLS — Tools directory and reviews
+
+Rules: [Tools directory](../../../wiki/ops-domain-invariant.md#tools-directory). Use test accounts and Stripe test mode.
+
+| ID | Priority | Setup and action | Expected result |
+| --- | --- | --- | --- |
+| TOOLS-001 | P1 | Open `/tools`, each category and several tool pages. | Listings are in name order. "Not confirmed" is never shown as "No". Tradely's own listing says whose it is. |
+| TOOLS-002 | P1 | Search, combine filters, reach no results, then clear. | Results match the search and every filter, the empty state offers a way out, and clearing restores the list. |
+| TOOLS-003 | P1 | Open `/tools/submit` signed out, then signed in; send an incomplete form, an `http://` address and a listed tool's address. | Sign-in is asked for. Each mistake is explained beside its field, answers are kept, and the listed tool is linked. |
+| TOOLS-004 | P0 | Send a valid tool, the same one again, then others until five are waiting, then one more. | The first waits for review and is not public. The repeat and the sixth are refused with a reason. |
+| TOOLS-005 | P0 | Open `/tools/review` signed out, as an ordinary account, and as a reviewer. | Only the reviewer sees submissions and email addresses. The page has `noindex`. |
+| TOOLS-006 | P0 | As reviewer, approve one free submission and reject another with a note. | The approved tool appears in name order. The sender sees both decisions and the note on `/tools/submit`. |
+| TOOLS-007 | P0 | Pay for the faster review in test mode, and double-click the button first. Then open `?checkout=success` without paying on another tool. | One payment is taken, the due time is shown, and the tool moves to the top of the reviewer's list. The unpaid one stays free. |
+| TOOLS-008 | P0 | Approve a paid submission and inspect its page. | The paid review is labelled, its link carries `sponsored`, and its place in the list is still by name. |
+| TOOLS-009 | P0 | Reject a paid submission. Repeat with a key that may not refund. | The refund appears in Stripe before the rejection is saved. When the refund fails, nothing is decided and the page explains the manual route. |
+| TOOLS-010 | P1 | Remove an approved listing, then open its old address. | The confirmation is asked for first, the tool leaves the list, and the address shows a not-found page. |
 
 ### AUTH — Authentication and account isolation
 
@@ -269,12 +342,25 @@ Execute L01–L07 for **each** row below, recording the lesson ID and variant in
 
 Every current route module is listed, including metadata endpoints and server-only boundaries. Dynamic lesson and guide paths must be expanded from their registries during execution.
 
+- [[.]well-known.oauth-protected-resource.ts](../../../apps/web/src/routes/[.]well-known.oauth-protected-resource.ts)
+- [[.]well-known.oauth-protected-resource_.mcp.ts](../../../apps/web/src/routes/[.]well-known.oauth-protected-resource_.mcp.ts)
 - [__root.tsx](../../../apps/web/src/routes/__root.tsx)
 - [api.auth.$.ts](../../../apps/web/src/routes/api.auth.$.ts)
 - [api.lesson-media.$lessonSlug.$asset.ts](../../../apps/web/src/routes/api.lesson-media.$lessonSlug.$asset.ts)
+- [api.options-traders.ts](../../../apps/web/src/routes/api.options-traders.ts)
+- [api.options-traders_.avatar.x.$handle.ts](../../../apps/web/src/routes/api.options-traders_.avatar.x.$handle.ts)
+- [api.reddit-options.ts](../../../apps/web/src/routes/api.reddit-options.ts)
+- [api.tools.icon.$slug.ts](../../../apps/web/src/routes/api.tools.icon.$slug.ts)
+- [api.youtube-options.ts](../../../apps/web/src/routes/api.youtube-options.ts)
 - [auth.callback.ts](../../../apps/web/src/routes/auth.callback.ts)
 - [auth.sign-in.tsx](../../../apps/web/src/routes/auth.sign-in.tsx)
+- [blog.$postSlug.tsx](../../../apps/web/src/routes/blog.$postSlug.tsx)
+- [blog.index.tsx](../../../apps/web/src/routes/blog.index.tsx)
 - [changelog.tsx](../../../apps/web/src/routes/changelog.tsx)
+- [connect.approve.tsx](../../../apps/web/src/routes/connect.approve.tsx)
+- [connect.authorize.ts](../../../apps/web/src/routes/connect.authorize.ts)
+- [connect.consent.ts](../../../apps/web/src/routes/connect.consent.ts)
+- [connector.tsx](../../../apps/web/src/routes/connector.tsx)
 - [cookies.tsx](../../../apps/web/src/routes/cookies.tsx)
 - [courses.tradingflow-foundations.tsx](../../../apps/web/src/routes/courses.tradingflow-foundations.tsx)
 - [guides.$guideSlug.tsx](../../../apps/web/src/routes/guides.$guideSlug.tsx)
@@ -282,17 +368,30 @@ Every current route module is listed, including metadata endpoints and server-on
 - [house.tsx](../../../apps/web/src/routes/house.tsx)
 - [index.tsx](../../../apps/web/src/routes/index.tsx)
 - [learn.$lessonSlug.tsx](../../../apps/web/src/routes/learn.$lessonSlug.tsx)
+- [learn.index.tsx](../../../apps/web/src/routes/learn.index.tsx)
+- [llms[.]txt.ts](../../../apps/web/src/routes/llms[.]txt.ts)
+- [mcp.ts](../../../apps/web/src/routes/mcp.ts)
+- [options-traders.tsx](../../../apps/web/src/routes/options-traders.tsx)
+- [options-traders_.reddit.tsx](../../../apps/web/src/routes/options-traders_.reddit.tsx)
+- [options-traders_.traders.tsx](../../../apps/web/src/routes/options-traders_.traders.tsx)
+- [options-traders_.youtube.tsx](../../../apps/web/src/routes/options-traders_.youtube.tsx)
 - [pricing.tsx](../../../apps/web/src/routes/pricing.tsx)
 - [privacy.tsx](../../../apps/web/src/routes/privacy.tsx)
 - [risk-disclosure.tsx](../../../apps/web/src/routes/risk-disclosure.tsx)
 - [robots[.]txt.ts](../../../apps/web/src/routes/robots[.]txt.ts)
 - [sitemap[.]xml.ts](../../../apps/web/src/routes/sitemap[.]xml.ts)
 - [terms.tsx](../../../apps/web/src/routes/terms.tsx)
+- [tickers.$symbol.tsx](../../../apps/web/src/routes/tickers.$symbol.tsx)
+- [tools.$slug.tsx](../../../apps/web/src/routes/tools.$slug.tsx)
+- [tools.category.$category.tsx](../../../apps/web/src/routes/tools.category.$category.tsx)
+- [tools.index.tsx](../../../apps/web/src/routes/tools.index.tsx)
+- [tools.review.tsx](../../../apps/web/src/routes/tools.review.tsx)
+- [tools.submit.tsx](../../../apps/web/src/routes/tools.submit.tsx)
 
 ## Maintenance and coverage gaps
 
 - Reconcile this inventory when route modules, syllabus entries, access IDs, flags or acceptance behavior change. Preserve stable acceptance IDs; add new IDs instead of renumbering recorded runs.
 - No browser automation was added or run while writing this document. No provider flow, payment, deployment or media delivery was executed for this inventory.
 - There is no current browser-runner configuration to execute these rows automatically. Retain Browser GIFs and domain-state evidence for actual acceptance.
-- Feature flags, hosted migrations, real OAuth/email delivery, Stripe transactions, R2 playback, coach output quality and analytics ingestion must be established in the named execution environment. Local mocks are explicitly insufficient for those claims.
-- Current disabled media and coaching states are valid baseline cases; activated-path acceptance cases require explicit fixtures and must not be reported passing from the disabled UI.
+- Feature flags, hosted migrations, real OAuth/email delivery, Stripe transactions, R2 playback and analytics ingestion must be established in the named execution environment. Local mocks are explicitly insufficient for those claims.
+- The current withheld-media state is a valid baseline case; activated-path acceptance cases require explicit fixtures and must not be reported passing from the disabled UI.
