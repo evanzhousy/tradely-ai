@@ -1,12 +1,14 @@
 # Course update plan: concepts, interactive practice, and independent research
 
-Updated September 8, 2026. Planning baseline: `2e1f657`. This consolidated plan replaces the earlier eleven-lesson conversion roadmap. Supporting evidence remains in the [content review](/Users/evansmacbookpro/Desktop/Projects/tradely/docs/reviews/course-content-review-2026-09-08.md), [concept coverage inventory](/Users/evansmacbookpro/Desktop/Projects/tradely/docs/reviews/platform-agnostic-concept-coverage-2026-09-08.md), and [implementation verification record](/Users/evansmacbookpro/Desktop/Projects/tradely/docs/reviews/course-update-verification-2026-09-08.md).
+> **Historical plan, September 2026.** The course has since grown past this syllabus, and learning no longer saves progress or attempts. Kept for its reasoning, not as instructions. The review files it cites are not in this repository. Current rules: [Learning](../wiki/ops-domain-invariant.md#learning).
+
+Updated September 8, 2026. Planning baseline: `2e1f657`. This consolidated plan replaces the earlier eleven-lesson conversion roadmap. Supporting evidence remains in the content review, concept coverage inventory, and implementation verification record.
 
 **Recommendation:** expand the applied-research course into eight concept-led modules, with a working syllabus of 36 focused lessons. Build execution foundations first, revise existing lessons where their objectives remain recognizable, and progressively add advanced and portfolio material. Each lesson must teach and test a useful skill. The proposed count is an authoring outline, not a fixed runtime or database structure.
 
 **Design statement:** Tradely owns explanations, versioned teaching cases, learner work, and assessment; the app supplies the coverage checklist, while optional 2D/Three.js views illustrate the same evidence without owning its meaning or grading.
 
-**Implementation status:** the 36-lesson edition is implemented locally. The [verification record](reviews/course-update-verification-2026-09-08.md) records delivered behavior, tests, content audits and remaining live-account, media-publication and human-review gates. The original 11 IDs and existing version fields are retained.
+**Implementation status:** the 36-lesson edition is implemented locally. The verification record records delivered behavior, tests, content audits and remaining live-account, media-publication and human-review gates. The original 11 IDs and existing version fields are retained.
 
 ## 1. Decisions carried forward
 
@@ -25,7 +27,7 @@ Updated September 8, 2026. Planning baseline: `2e1f657`. This consolidated plan 
 
 The worktree contains 11 lessons and 22 supplemental scenario variants, optional contract/GEX Three.js views, and existing account/attempt infrastructure. Reuse these assets.
 
-A fresh run of the [assessment probe](/Users/evansmacbookpro/Desktop/Projects/tradely/docs/reviews/audit-course-assessments.cjs) at this planning baseline reproduced: fixed first-answer selection scores 36/60 independent question instances and earns “demonstrated” in 8/22 variants, including default cases for 7/11 lessons. Seventeen independent questions exactly repeat an earlier non-independent question within the same scenario. These are content-shortcut findings, not learner outcomes.
+A fresh run of the assessment probe at this planning baseline reproduced: fixed first-answer selection scores 36/60 independent question instances and earns “demonstrated” in 8/22 variants, including default cases for 7/11 lessons. Seventeen independent questions exactly repeat an earlier non-independent question within the same scenario. These are content-shortcut findings, not learner outcomes.
 
 Repair first:
 
@@ -40,7 +42,7 @@ Real learner effectiveness and deployed account persistence were not established
 
 ## 3. Proposed syllabus
 
-Numbers are planning positions, not stored IDs. C01–C30 refer to the [coverage inventory](/Users/evansmacbookpro/Desktop/Projects/tradely/docs/reviews/platform-agnostic-concept-coverage-2026-09-08.md). Each row requires learner output; merely mentioning a term does not satisfy it.
+Numbers are planning positions, not stored IDs. C01–C30 refer to the coverage inventory. Each row requires learner output; merely mentioning a term does not satisfy it.
 
 ### Module A — Contracts and money
 
@@ -171,7 +173,7 @@ Develop lessons 5–8 as one integrated foundation experiment, supplying contrac
 
 Use a synthetic bid of $2.00 × 40 contracts and ask of $2.10 × 30. Introduce a resting seller, then a buyer able to pay the ask, and show one 10-contract execution. Name both participants: the buyer buys at ask and the resting seller sells at ask. Count one trade, not two opposing flow events. Repeat at bid with roles reversed. Compare a marketable limit order and market order reaching the same price; a print alone does not reveal the instruction.
 
-Next hide order messages, stale the quote, introduce an inside-spread execution, and change call to put. Ask which facts remain known, when side becomes indeterminate, and how the declared sentiment classification changes. Keep the option-leg label separate from the whole strategy. The [coverage addendum](/Users/evansmacbookpro/Desktop/Projects/tradely/docs/reviews/platform-agnostic-concept-coverage-2026-09-08.md) provides the four-way mapping, counterexamples and primary sources.
+Next hide order messages, stale the quote, introduce an inside-spread execution, and change call to put. Ask which facts remain known, when side becomes indeterminate, and how the declared sentiment classification changes. Keep the option-leg label separate from the whole strategy. The coverage addendum provides the four-way mapping, counterexamples and primary sources.
 
 The unfamiliar test must establish that the learner can distinguish quote/order/trade events and quote size from execution size; name both counterparties and the aggressor; explain buying and selling at the same ask; handle all five side codes and inside-spread conventions; identify unknowable order instructions; explain bullish/bearish/neutral classifications; and reject unsupported conviction, opening-intent, identity and portfolio claims while retaining supported inferences.
 
@@ -202,13 +204,13 @@ Reuse React/TanStack, current scenario modules, server-owned transitions/assessm
 
 | Responsibility | Existing owner | Planned work |
 | --- | --- | --- |
-| Catalog/modules | [Course metadata](/Users/evansmacbookpro/Desktop/Projects/tradely/apps/web/src/content/course.ts) | Group modules/prerequisites, add semantic lesson IDs, preserve URLs |
-| Explanations/cases | [Lesson content](/Users/evansmacbookpro/Desktop/Projects/tradely/apps/web/src/content/lesson-content.server.ts), [scenario registry](/Users/evansmacbookpro/Desktop/Projects/tradely/apps/web/src/content/scenarios/index.server.ts) | Complete bilingual packages, sources and separate practice/evaluation cases |
-| Actions/grading | [Domain types](/Users/evansmacbookpro/Desktop/Projects/tradely/apps/web/src/domain/learning/types.ts), [engine](/Users/evansmacbookpro/Desktop/Projects/tradely/apps/web/src/domain/learning/engine.ts) | Extend choice-based state with bounded numerical/structured work and valid old-state handling |
-| Interaction/UI | [Learning screen](/Users/evansmacbookpro/Desktop/Projects/tradely/apps/web/src/features/learning/learning-screen.tsx) | Quote/execution teaching view and actual artifact editing; decorative links do not substitute for evidence selection |
-| Persistence | [Existing schema](/Users/evansmacbookpro/Desktop/Projects/tradely/packages/db/src/schema/index.ts), [learning service](/Users/evansmacbookpro/Desktop/Projects/tradely/apps/web/src/server/learning.server.ts) | Reuse JSONB, server validation, ownership, revision conflicts and retry idempotency |
-| Navigation | [Lesson route](/Users/evansmacbookpro/Desktop/Projects/tradely/apps/web/src/routes/learn.$lessonSlug.tsx) and curriculum components | Module grouping, recommended next steps, visible Home/Curriculum, preserved place and mobile navigation |
-| Media | [Media manifest](/Users/evansmacbookpro/Desktop/Projects/tradely/scripts/media-manifest.json) and delivery | Review text/script/captions/render together; preserve private paid-media boundaries |
+| Catalog/modules | [Course metadata](../apps/web/src/content/course.ts) | Group modules/prerequisites, add semantic lesson IDs, preserve URLs |
+| Explanations/cases | [Lesson content](../apps/web/src/content/lesson-content.server.ts), [scenario registry](../apps/web/src/content/scenarios/index.server.ts) | Complete bilingual packages, sources and separate practice/evaluation cases |
+| Actions/grading | [Domain types](../apps/web/src/domain/learning/types.ts), [engine](../apps/web/src/domain/learning/engine.ts) | Extend choice-based state with bounded numerical/structured work and valid old-state handling |
+| Interaction/UI | [Learning screen](../apps/web/src/features/learning/learning-screen.tsx) | Quote/execution teaching view and actual artifact editing; decorative links do not substitute for evidence selection |
+| Persistence | [Existing schema](../packages/db/src/schema/index.ts), learning service | Reuse JSONB, server validation, ownership, revision conflicts and retry idempotency |
+| Navigation | [Lesson route](../apps/web/src/routes/learn.$lessonSlug.tsx) and curriculum components | Module grouping, recommended next steps, visible Home/Curriculum, preserved place and mobile navigation |
+| Media | [Media manifest](../scripts/media-manifest.json) and delivery | Review text/script/captions/render together; preserve private paid-media boundaries |
 | Verification | Learning tests and `learning:preview` harness | New interaction types, shortcuts, bilingual/accessibility states and real persistence |
 
 The schema already has `lesson_progress.content_version`, `lesson_attempt.scenario_version`, and JSONB `state`/`assessment`. New sections and fields do not need individual database columns. Extend application validation without accepting arbitrary client grades.

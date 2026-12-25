@@ -8,17 +8,19 @@ web
 
 ## Users
 
-Tradely serves option traders who want a structured path from market concepts to practical analysis. Learners have independent Tradely accounts and may or may not also be TradingFlow customers.
+Tradely serves option traders who want to know what other traders are saying about a stock, and who is worth following. It also serves people learning options. Neither needs an account to use the website, and either may or may not also be a TradingFlow customer.
 
 ## Product Purpose
 
-Tradely is an interactive options learning hub. Each of its 41 lessons opens with a visual walkthrough and ends with an optional Check yourself section: a guided case with feedback, then an independent case. Selected lessons add a partnered TradingFlow assignment. Current-edition interactive material is primary while replacement lesson videos are pending.
+Tradely collects public posts from options traders on X, Reddit and YouTube and shows them by ticker, topic and trader, each linked to its original. The same trader data is available inside AI assistants through the Tradely connector. This has been the main product since December 2026.
 
-Success means a learner can explain a concept, make a bounded judgment from evidence, revise it when warranted, and apply it independently to a different case. Learners can resume saved work and optionally practice the corresponding workflow in TradingFlow.
+Two things sit beside it. The free options course teaches the concepts: each lesson opens with a visual walkthrough and ends with an optional Check yourself section, a guided case with feedback and then an independent case. The tools directory lists AI, data and research tools for US stocks and options.
+
+Success means a reader quickly sees what traders think about a ticker and can check the source. For the course, it means a learner can explain a concept, judge from evidence, and apply it to a different case.
 
 ## Positioning
 
-Tradely connects options education to an actual analysis workflow. Lessons do not stop at definitions: each ends with an optional check on a new case, and selected lessons add a bounded "Practice with TradingFlow" task with a deep link to the appropriate TradingFlow surface.
+Tradely shows real traders' views with their sources, not signals or advice. The course supports that: lessons do not stop at definitions, and selected ones add a bounded "Practice with TradingFlow" task with a deep link to the appropriate TradingFlow surface.
 
 ## Operating Context
 
@@ -32,19 +34,15 @@ Tradely connects options education to an actual analysis workflow. Lessons do no
 
 - Full-stack framework: TanStack Start with React and TypeScript.
 - Identity: a dedicated Tradely Neon Auth application.
-- Billing: Tradely-specific Stripe Checkout offers and live Stripe access checks.
+- Billing: Stripe Checkout for Tradely Pro (connector credits) and the faster tool review, checked live with Stripe. Course Pass and Membership sales are retired.
 - Persistence: a dedicated Neon PostgreSQL database accessed through Drizzle.
-- Persistence includes `app_user`, `lesson_progress` and versioned `lesson_attempt` records. The optional coaching pilot adds `coaching_session` and `coaching_generation`; it does not create a separate mastery or entitlement system.
-- Courses, modules, lessons, ordering, access requirements, and prerequisites are version-controlled content, not database tables.
-- Independent numeric and choice criteria use deterministic assessment. Written work remains subject to self or human review; AI feedback never certifies mastery.
-- Paid lesson bodies are authorized on the server; client-side lock presentation is not authorization.
+- The schema has `app_user`, `mcp_credit_account`, `tradely_post` and `tool_submission`. Learning is stateless: no progress, attempts or answers are stored.
+- Courses, modules, lessons, ordering, and prerequisites are version-controlled content, not database tables.
+- Numeric and choice answers are checked deterministically on the server. Written work is for self-review.
+- Every lesson is free and open. The connector needs an account, checked on the server for every request.
 - Tradely does not exchange Neon Auth IDs, Stripe Customers, database records, or private user data with TradingFlow.
 - TradingFlow outbound links carry only non-PII course attribution.
 - TradingFlow accounts or subscriptions may be required separately and must be described honestly.
-
-## AI Practice Coaching
-
-The optional AI practice coach works inside guided cases for `audited-boundary`, `rank-symbols` and `rank-contracts`. Learners save their reasoning, receive evidence-linked feedback, revise it and then use the existing independent case. The pilot requires a signed-in allowlisted account, preserves course access checks and offers two feedback rounds per session. It is disabled by default pending configuration and model-quality review. Pilot AI allowances do not promise unlimited lifetime AI usage with the Course Pass.
 
 ## Brand Commitments
 
@@ -64,11 +62,12 @@ The optional AI practice coach works inside guided cases for `audited-boundary`,
 
 ## Product Principles
 
-1. Teach a decision workflow, not isolated terminology.
-2. Use synthetic cases to teach and check concepts; keep live market analysis on partnered tools such as TradingFlow.
-3. Keep identity, billing, persistence, and partner boundaries explicit.
-4. Minimize persistent concepts and derive curriculum state from version-controlled content.
-5. Preserve evidence, uncertainty, and risk language appropriate for options education.
+1. Show the source. Every post links to its original, and dates covered are stated.
+2. Teach a decision workflow, not isolated terminology.
+3. Use synthetic cases to teach and check concepts; keep live market analysis on partnered tools such as TradingFlow.
+4. Keep identity, billing, persistence, and partner boundaries explicit.
+5. Minimize persistent concepts and derive curriculum state from version-controlled content.
+6. Preserve evidence, uncertainty, and risk language. Posts are opinions, not investment advice.
 
 ## Accessibility & Inclusion
 

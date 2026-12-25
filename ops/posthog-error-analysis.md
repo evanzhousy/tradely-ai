@@ -17,9 +17,7 @@ The 2026-10-06 read-only run found zero project-wide `$exception` events in
 seven days, sparse consented production exposure, and 22 hashed-asset 404s
 in the current window. Five production builds were blocked by a vulnerable
 TanStack Start version before a later Ready deployment. The
-[execution report](/Users/evansmacbookpro/.codex/visualizations/2026/09/27/01a0e445-5804-7260-995c-97767475daf3/posthog-error-analysis-2026-10-06.md)
-is outside this repository while the user's `docs/reviews` deletion work is
-in progress.
+execution report is kept outside this repository.
 
 - [ ] Correlate the historical `Learning persistence unavailable` issue with
   authorized server/database evidence for `operation=learning_open` and release

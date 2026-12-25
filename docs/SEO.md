@@ -2,20 +2,20 @@
 
 All published lessons are now public, indexable, and included in the production sitemap. Preview deployments remain noindex. Public lesson notes render on the server; answer keys, held-out scenarios, and private learner work remain protected. Historical paid-shell descriptions below describe the earlier release.
 
-Implemented from [the SEO plan](research/seo-code-change-plan-2026-09-09.md).
+Implemented from the September 9, 2026 SEO plan, which is not kept in this repository.
 
 ## Ownership
 
 - `apps/web/src/content/guides.ts` owns intentionally public English articles, sources, real modification dates and related lesson IDs.
 - `apps/web/src/seo/pages.ts` owns metadata and sitemap eligibility. `site.ts` owns the public canonical origin, `https://www.tradely.ai`.
 - The `/sitemap.xml` and `/robots.txt` server routes replace the former static files. They do not query authentication, billing or the database.
-- Course access, paid teaching units, grading and persisted progress retain their existing server boundaries. Public demo inputs are independently authored in `features/guides/examples.ts`.
+- Practice grading and answer keys stay on the server. Public demo inputs are independently authored in `features/guides/examples.ts`.
 
 ## Publishing and indexing
 
 Publish a complete article with an answer, worked example, sources and useful next step. The guide directory automatically supplies navigation and sitemap entries. Guide slugs and section IDs must be unique; `example` and `sources` are reserved for the interactive region and source section. Use real content modification dates, not build timestamps.
 
-Home, the guide index, published guides, curriculum, pricing and free lessons are in the sitemap. Paid lesson shells remain accessible with `noindex, follow`. Legal pages remain accessible/indexable but are omitted from the acquisition sitemap. Unknown routes return 404 and noindex without a canonical to an invented page. Vercel preview builds set page-level noindex through the build-defined deployment environment; deployment protection remains a platform setting.
+Home, the guide index, published guides, curriculum, lessons, pricing, ticker pages and the tools directory are in the sitemap. The Reddit and YouTube feed pages are accessible with `noindex, follow`. Legal pages remain accessible/indexable but are omitted from the acquisition sitemap. Unknown routes return 404 and noindex without a canonical to an invented page. Vercel preview builds set page-level noindex through the build-defined deployment environment; deployment protection remains a platform setting.
 
 Guides have English SSR content, `lang="en"` and matching Article/BreadcrumbList data. The surrounding UI still supports Chinese. This is not a separate Chinese SEO implementation. Do not add hreflang aliases until translated URLs and server-rendered language support exist.
 
@@ -37,13 +37,13 @@ Guide page views use the English content locale even if the surrounding UI is Ch
 
 ## Validation and release boundary
 
-Local verification covers TypeScript, Vitest, production build output, metadata/HTTP responses, anonymous readable content, public preview access restrictions, demo interactions, mobile layout and consent behavior. Tests use mocked identities to cover signed-in entitlement states; an authenticated production purchase journey is a separate release check.
+Local verification covers TypeScript, production build output, metadata/HTTP responses, anonymous readable content, public preview access restrictions, demo interactions, mobile layout and consent behavior. An authenticated production purchase journey is a separate release check. The repository no longer has unit tests.
 
 After an authorized deployment:
 
 1. Check non-www → www redirects and the final canonical URLs on the deployed host.
-2. Fetch the sitemap/robots, all three articles, a free lesson, a paid lesson shell and a missing slug. Check status, content type, SSR content and robots/canonical uniqueness.
-3. Verify consented analytics delivery and anonymous/free/member flows in the deployed environment.
+2. Fetch the sitemap/robots, all three articles, a lesson, a ticker page and a missing slug. Check status, content type, SSR content and robots/canonical uniqueness.
+3. Verify consented analytics delivery and anonymous and signed-in flows in the deployed environment.
 4. Submit the sitemap and inspect index coverage in GSC. Ranking, search demand and conversions are measured after release, not guaranteed by local tests.
 
 No push, production deployment, GSC submission or membership change is part of the local implementation.

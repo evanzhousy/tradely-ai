@@ -66,21 +66,24 @@ producer ──integrates into local main ──▶ push on the owner's go ─�
 |---|---|
 | Repository and shared checkout | `/Volumes/PHILIPS/tradely`, origin `github.com/evanzhousy/tradely-ai` (public) |
 | Hard project rules (override everything) | [`AGENTS.md`](../../../AGENTS.md) |
+| Operational rules, with evidence and checks | [`wiki/ops-domain-invariant.md`](../../../wiki/ops-domain-invariant.md) |
 | Board | `.team/BOARD.md` in the shared checkout (local only) |
 | Reports from worktree sessions | `~/Library/Application Support/Claude/side-session-notes/<producer session id>/`, named in each brief |
 | GIFs, captures and run reports | `/Volumes/PHILIPS/tradely-team-evidence/<YYYY-MM-DD>/<ticket>/`, outside the repository and on the external drive, because the Mac's own disk is nearly full |
 | Project memory | `~/.claude/projects/-Volumes-PHILIPS-tradely/memory/MEMORY.md` |
 | Existing procedures | [agent runbooks](../README.md) (browser E2E, new-user review, PostHog) and [`docs/runbook/`](../../../docs/runbook/README.md) (films) |
 
-A scheduled task, `tradely-options-traders-sync-weekly`, refreshes the `/options-traders` data
-files every Sunday from its own detached worktree and pushes them to `origin/main`. Expect
-`origin/main` to move once a week, and rebase onto it before a release.
+The options-traders pages read Neon when they are served; no post data is kept in the repository and
+no task needs to push it. `origin/main` can still move between releases, so fetch it and compare
+before you prepare one.
 
 ## Team rules (every role follows these)
 
 1. `AGENTS.md` overrides every default:
    - Never add, restore or run unit tests.
-   - Add no repository document unless the owner asks for it.
+   - Read the wiki rules for the area you are changing before you start.
+   - Drafts, plans and reports go in `docs/`. Only confirmed, lasting rules go in `wiki/`.
+   - A behaviour change updates its wiki rule and acceptance cases in the same change.
    - Commit after each implementation, one commit per part, staged by explicit path, with
      unrelated changes kept out.
    - Commits stay local.

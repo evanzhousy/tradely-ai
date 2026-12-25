@@ -1,18 +1,19 @@
 # Tradely media ownership and release practice
 
 This document is the operating contract for course and concept media in the
-`tradely` repository. It keeps the source tree reviewable, keeps paid media
+`tradely` repository. It keeps the source tree reviewable, keeps course media
 private, and makes every release recoverable without committing large media
 blobs.
 
 ## Objective
 
-Tradely is the paid learning hub. Git should describe the curriculum and the
+Every lesson is free. Lesson videos are still private files, and all of them are currently withheld
+(`mediaCurrent: false` in `apps/web/src/content/course.ts`). Git should describe the curriculum and the
 media contract; Cloudflare R2 should deliver the final media.
 
 - Git stores lesson source, scripts, manifests, captions/source metadata,
   storyboards, and small operational documentation.
-- The private `tradely-media` R2 bucket stores paid-course and concept video
+- The private `tradely-media` R2 bucket stores course and concept video
   binaries and their private caption tracks.
 - ChatCut/HyperFrames remains an editable production source, not a runtime
   dependency or a Git binary archive.
@@ -23,11 +24,11 @@ media contract; Cloudflare R2 should deliver the final media.
 
 ### Tradely-owned media
 
-- Paid Academy lessons use the `tradingflow-foundations/` R2 prefix.
-- Concept cards and paid case-study media use the `tradingflow-concepts/`
+- Academy lessons use the `tradingflow-foundations/` R2 prefix.
+- Concept cards and case-study media use the `tradingflow-concepts/`
   prefix.
 - Every uploaded object is private and is served only through the server's
-  short-lived, user-bound presigned URL after the Neon Auth/Stripe access decision.
+  short-lived presigned URL, only for a lesson whose media is marked current. No account is needed.
 
 ### Public preview exception
 
@@ -43,7 +44,7 @@ index in a separate cleanup commit.
 
 - Do not reference `tradingflow-web-landingpage` in Tradely source or scripts.
 - Do not make `tradely-media` public to simplify a player.
-- Do not put private paid videos under `apps/web/public/`.
+- Do not put private videos under `apps/web/public/`.
 - Do not place Landing's free tutorial videos or public R2 keys in this repo.
 
 ## What belongs in Git
@@ -95,7 +96,7 @@ just to reduce Git size.
 | R2 upload/checksum verification | `apps/web/scripts/upload-course-media.mjs` |
 | Boundary assertion | `scripts/assert-media-boundary.mjs` |
 | Editable video production | ChatCut project / HyperFrames source on disk |
-| Paid final binaries | private `tradely-media` R2 objects |
+| Final binaries | private `tradely-media` R2 objects |
 | Public preview delivery | `apps/web/public/media/tradingflow/` plus configured public base |
 
 The manifest is the only place to add a new owned R2 key. Each asset must have
@@ -106,7 +107,7 @@ lesson component.
 ## Media workflow
 
 1. Decide ownership before production. App-use onboarding belongs to Landing;
-   option education, Academy, and paid case studies belong here.
+   option education, Academy, and case studies belong here.
 2. Keep the editable ChatCut/HyperFrames project locally. Store its timeline,
    source, and editorial facts in metadata, not in a committed render.
 3. Produce the final video and caption track. Keep local binaries in the
@@ -135,9 +136,8 @@ lesson component.
    The uploader must use the configured S3-compatible endpoint, `private,
    no-store` cache policy, `owner=tradely`, `visibility=private`, and checksum
    comparison. It must never upload a wildcard directory.
-7. Verify the app route with a signed-in user and confirm that a locked lesson
-   cannot obtain a media URL. Confirm an entitled lesson receives a short-lived
-   URL and that the browser can seek/stream it without exposing the bucket.
+7. Verify that a lesson with withheld media cannot obtain a media URL. Confirm a
+   lesson with current media receives a short-lived URL and that the browser can seek/stream it without exposing the bucket.
 8. Run the production-quality gates:
 
    ```bash
@@ -164,7 +164,7 @@ For every private asset, require all of the following:
 - `Cache-Control` is `private, no-store`;
 - remote metadata includes `owner=tradely` and `visibility=private`;
 - unauthenticated/public object access does not return the media;
-- an entitled authenticated browser receives only a time-limited presigned URL.
+- the lesson page receives only a time-limited presigned URL.
 
 Do not treat a 200 response from a local dev path as proof of private R2
 delivery. Prove the access decision, URL issuance, and remote object path as
@@ -211,8 +211,7 @@ Pushing `main` is a separate operator-authorized action from a local merge.
 - **R2 checksum/metadata mismatch:** stop release, keep the previous object
   set active, and rerun read-only verification after correcting the upload.
 - **Private video appears in public HTML:** remove the public staging copy,
-  verify the server route, and confirm the browser only sees a presigned URL
-  after entitlement.
+  verify the server route, and confirm the browser only sees a presigned URL.
 - **Cross-repository reference:** remove the reference and identify the proper
   Landing/Tradely owner; never copy the other project's media as a shortcut.
 - **HyperFrames render failure:** retain the editable source and error metadata;
@@ -236,7 +235,7 @@ At the end of each media release:
    not in this durable procedure.
 3. Prune completed handoff items and leave only unresolved next actions.
 4. Re-check that `.gitignore`, the manifest, importer, uploader, app media
-   route, and tests describe the same visibility boundary.
+   route, and acceptance cases describe the same visibility boundary.
 5. If no durable rule changed, report `Runbook maintenance: no change`.
 
 Update this guide when a storage owner, R2 prefix, artifact location, access

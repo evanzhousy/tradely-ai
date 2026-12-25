@@ -2,6 +2,8 @@
 
 Execution procedure: [Browser E2E runbook](browser-e2e-runbook.md). Refresh this inventory from Git history before running; execute one concrete case per goal round and retain outcomes in the run report.
 
+> **Needs reconciling (2026-12-23).** Paid lessons, saved progress, guest import and AI coaching no longer exist, and the trader feed, connector credits, Tradely Pro and tools directory have no cases yet. Apply the [current product rules](browser-e2e-runbook.md#current-product-and-inventory-reconciliation) before running anything here.
+
 Source inventory date: 2026-09-14. Baseline commit: `bb426208433a4d9d299ad98b051137c54525fd78`.
 
 This is the source-derived acceptance inventory for the current Tradely application. It contains a browser E2E matrix, a per-lesson sweep, and a route inventory. Unit-test declarations are intentionally not maintained in this repository. **Execution status: NOT RUN for every case in this document.** Creating this inventory does not establish local, Preview, production, or provider success.

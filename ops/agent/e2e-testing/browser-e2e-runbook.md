@@ -12,12 +12,12 @@ Read [AGENTS.md](../../../AGENTS.md) and use the installed `runbook-maintainer` 
 
 Last updated: 2026-09-14
 
-Maintenance-only review against HEAD `9b1e848`: learning is free, new sales are retired, guest work can continue through registration, Recipe labs are available, and unit tests were removed. No browser or provider checks were run during this update. Previous pricing-era observations do not prove the current product.
+The product rules below were checked on 2026-12-25 against GitHub `main` at `4a44bcf`; the case inventory was not. The previous maintenance-only review, against `9b1e848`, found: learning is free, new course sales are retired, Recipe labs are available, and unit tests were removed. No browser or provider checks were run during this update. Previous pricing-era observations do not prove the current product.
 
 - Start a new external report with the current Git and Browser state; materialize and freeze the remaining queue before the next independent round.
 - Reconcile the older case inventory using the current-product rules below before queue creation; paid-access and new-purchase expectations are obsolete.
 - Recheck runtime and GIF capture capabilities from current evidence; prior limitations are not confirmed current blockers.
-- Verify non-production Feishu identities for saving and guest handoff. Historical billing fixtures are needed only for implemented support checks.
+- Write cases for the trader feed, ticker pages, connector sign-in and credits, Tradely Pro and the tools directory. None exist yet. Historical billing fixtures are needed only for implemented support checks.
 
 Keep this section to 3–7 actionable bullets (maximum 12). On resume, replace these initial items with the active report path, last durable round/next case and unresolved prerequisite actions. Completed work belongs in the report, not here.
 
@@ -27,23 +27,23 @@ Keep this section to 3–7 actionable bullets (maximum 12). On resume, replace t
 
 Current source supersedes the older pricing-era inventory. Update affected expectations before execution, preserving stable IDs and explicit retirement/replacement mappings. This maintenance pass updates this runbook only; it does not claim the case inventory has already been reconciled.
 
-- All curriculum lessons and practice are free. Anonymous learners and accounts without subscriptions can learn. Auth/database/Stripe failure must not introduce a learning paywall. Verified identity and ownership remain required for account-owned saving and retrieval.
-- There are no new pricing/purchase offers. `/pricing` still exists as a compatibility route for free-learning information and historical purchase support. Check that navigation does not promote purchases. Both legacy checkout entry points return `sales_retired` without creating Sessions, regardless of old flags.
+- All curriculum lessons and practice are free. Anonymous learners and accounts without subscriptions can learn. Auth/database/Stripe failure must not introduce a learning paywall. Learning is stateless: no progress or attempts are saved for anyone.
+- `/pricing` sells Tradely Pro, the connector's credit allowance, and keeps historical purchase support. `/tools/submit` sells the faster tool review. Both legacy course checkout entry points return `sales_retired` without creating Sessions, regardless of old flags.
 - Manage billing, paid-return verification and Restore purchase remain conditional historical support. Use existing authorized test fixtures; do not buy, create or repurchase subscriptions to populate fixtures. Historical cancellation must not remove free learning. Do not execute billing-retirement scripts as browser-test setup.
-- Guest learning is browser-local and can continue through registration/sign-in. Validate reload, interrupted authentication, successful handoff, repeated recovery and account isolation. Retire the old assumptions that every reload discards guest work or sign-in cannot preserve it.
-- Study completion and practice evidence are distinct. Check course-summary layout, current-version results, saved versus unsaved result copy and recovery after save failure. Account persistence requires server confirmation.
+- The browser remembers a learner's place and player settings; nothing moves to an account. Check that no page promises saved progress, and that signing in changes nothing about lessons.
+- The trader feed, ticker pages, connector and tools directory follow the [operational rules](../../../wiki/ops-domain-invariant.md). Use each rule's check as the starting point for its case.
 - Exercise current TradingFlow Recipe lab controls, reset, evidence boundaries and practice destinations. TradingFlow remains a separate partner service; free Tradely learning does not imply partner access.
-- Repeat privacy-choice discovery, acceptance/withdrawal/reload and sensitive-text masking checks. Free curriculum access does not imply media activation or coaching eligibility: inspect actual media edition, cohort/configuration and budgets.
+- Repeat privacy-choice discovery, acceptance/withdrawal/reload and sensitive-text masking checks. Free curriculum access does not imply media activation: inspect the actual media edition. AI coaching was removed.
 - Do not add, restore or run unit tests, runners or unit-test dependencies. Historical test declarations are not current execution steps. Use permitted type/build/lint/static and browser checks when relevant.
 
 | Older inventory coverage | Current replacement |
 | --- | --- |
 | `NAV-003`, seven-free filter and lesson access labels | Every current lesson is free; discovery reflects actual controls without an obsolete seven-lesson subset |
-| `ACCESS-001`–`ACCESS-008`, paid gates | Public learning under anonymous/account/service-failure states, with ownership enforcement for saving |
-| `BILL-001`–`BILL-025`, new payments and repurchase | No-sales UI and retired checkout checks; retain only implemented historical support with source evidence |
+| `ACCESS-001`–`ACCESS-008`, paid gates | Public learning under anonymous/account/service-failure states, with nothing saved |
+| `BILL-001`–`BILL-025`, new payments and repurchase | Retired checkout checks and new Tradely Pro cases; retain only implemented historical support with source evidence |
 | Cancellation removes course access | Historical subscription changes while learning remains free |
-| `LEARN-020`, guest reset/no transfer | Browser-local recovery and safe transfer through registration/sign-in |
-| Lesson L01/L07 paid branches | Public learning, account-owned saving/export and correct navigation |
+| `LEARN-020`, guest reset/no transfer | The browser remembers the place; nothing transfers to an account |
+| Lesson L01/L07 paid branches | Public learning and correct navigation |
 
 Record removed product cases as retired with reasons and replacements; do not count them as passes or missing-fixture blockers. Retain implemented historical support. Confirm the target deployment separately before reporting a product defect.
 
