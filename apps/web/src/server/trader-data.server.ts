@@ -87,7 +87,10 @@ export function excerpt(text: string, length = EXCERPT): string {
 	const shown = opening.length - 1;
 	let position = 0;
 	const later: { line: string; at: number; figures: number }[] = [];
-	for (const part of body.split(/\n+|(?<=[.!?])\s+|(?<=[。！？])/u)) {
+	for (const part of body.split(
+		// "Nov. 5" and "vs. 20" go on; a sentence starts with anything but a digit or a small letter.
+		/\n+|(?<=[.!?])\s+(?![\d\p{Ll}])|(?<=[。！？])/u,
+	)) {
 		const line = oneLine(part);
 		if (!line) continue;
 		const at = clean.indexOf(line, position);
@@ -110,12 +113,14 @@ export function excerpt(text: string, length = EXCERPT): string {
 		})
 		.sort((a, b) => a.at - b.at);
 	if (!picked.length) return opening;
-	const joined = [opening, ...picked.map(({ line }) => line)].reduce(
-		(all, line) => (all.endsWith("…") ? `${all} ${line}` : `${all} … ${line}`),
-	);
-	return joined.endsWith("…") || clean.endsWith(joined.slice(-20))
-		? joined
-		: `${joined} …`;
+	let joined = opening;
+	let end = -1;
+	for (const { line, at } of picked) {
+		// Lines that follow each other read on; anything left out between two is marked.
+		joined += joined.endsWith("…") || at === end ? ` ${line}` : ` … ${line}`;
+		end = line.endsWith("…") ? -1 : at + line.length + 1;
+	}
+	return joined.endsWith("…") || end > clean.length ? joined : `${joined} …`;
 }
 
 export const normalTicker = (value: string) =>
