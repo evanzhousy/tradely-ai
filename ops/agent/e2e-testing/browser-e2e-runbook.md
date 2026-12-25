@@ -10,14 +10,14 @@ Read [AGENTS.md](../../../AGENTS.md) and use the installed `runbook-maintainer` 
 
 ## Agent Handoff
 
-Last updated: 2026-09-14
+Last updated: 2026-12-25
 
-The product rules below were checked on 2026-12-25 against GitHub `main` at `4a44bcf`; the case inventory was not. The previous maintenance-only review, against `9b1e848`, found: learning is free, new course sales are retired, Recipe labs are available, and unit tests were removed. No browser or provider checks were run during this update. Previous pricing-era observations do not prove the current product.
+The product rules below were checked on 2026-12-25 against GitHub `main` at `4a44bcf`, and the inventory's opening note says which cases are current. The previous maintenance-only review, against `9b1e848`, found: learning is free, new course sales are retired, Recipe labs are available, and unit tests were removed. No browser or provider checks were run during this update. Previous pricing-era observations do not prove the current product.
 
 - Start a new external report with the current Git and Browser state; materialize and freeze the remaining queue before the next independent round.
 - Reconcile the older case inventory using the current-product rules below before queue creation; paid-access and new-purchase expectations are obsolete.
 - Recheck runtime and GIF capture capabilities from current evidence; prior limitations are not confirmed current blockers.
-- Write cases for the trader feed, ticker pages, connector sign-in and credits, Tradely Pro and the tools directory. None exist yet. Historical billing fixtures are needed only for implemented support checks.
+- Run the `FEED`, `CONN`, `PRO` and `TOOLS` cases, written on 2026-12-25 and not run yet. The payment cases need Stripe test mode, and the inventory's opening note lists the retired older cases.
 
 Keep this section to 3–7 actionable bullets (maximum 12). On resume, replace these initial items with the active report path, last durable round/next case and unresolved prerequisite actions. Completed work belongs in the report, not here.
 
@@ -25,7 +25,7 @@ Keep this section to 3–7 actionable bullets (maximum 12). On resume, replace t
 
 ### Current product and inventory reconciliation
 
-Current source supersedes the older pricing-era inventory. Update affected expectations before execution, preserving stable IDs and explicit retirement/replacement mappings. This maintenance pass updates this runbook only; it does not claim the case inventory has already been reconciled.
+Current source supersedes the older pricing-era inventory. Update affected expectations before execution, preserving stable IDs and explicit retirement/replacement mappings. The inventory's opening note lists the retired cases.
 
 - All curriculum lessons and practice are free. Anonymous learners and accounts without subscriptions can learn. Auth/database/Stripe failure must not introduce a learning paywall. Learning is stateless: no progress or attempts are saved for anyone.
 - `/pricing` sells Tradely Pro, the connector's credit allowance, and keeps historical purchase support. `/tools/submit` sells the faster tool review. Both legacy course checkout entry points return `sales_retired` without creating Sessions, regardless of old flags.
