@@ -47,7 +47,7 @@ including [new-user platform reviews](ops/agent/new-user-review.md) and
 
 Copy [apps/web/.env.example](apps/web/.env.example) and enable Neon Auth on a dedicated Tradely database branch, the approved Stripe account ID, and Neon database. Tradely currently reuses Stripe account `acct_1LZx3GFrxuhJplqI` by product decision, but keeps its own Products, Prices, and customer-to-Neon Auth mappings. Historical recovery uses the exact `STRIPE_MEMBERSHIP_PRICE_ID` and `STRIPE_COURSE_PASS_PRICE_ID` values. New Course Pass and Membership purchases are permanently disabled in code. Tradely Pro and the faster tool review need only a Stripe key, because their prices are set in code. Learning needs no Stripe configuration.
 
-Authentication setup, the prelaunch database reset, environment isolation, and validation are documented in [AUTH.md](docs/AUTH.md).
+Authentication setup, environment isolation, and validation are documented in [AUTH.md](docs/AUTH.md).
 
 For production media, configure `MEDIA_S3_*` for the shared Tradely Cloudflare R2 private bucket. Storage objects use these keys:
 

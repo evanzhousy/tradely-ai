@@ -239,8 +239,9 @@ production unverified. Do not create a monitor automatically.
 
 ### 5. Report, validate, and commit
 
-Write `docs/reviews/posthog-error-analysis-YYYY-MM-DD.md`, adding a scope suffix
-for another same-day run rather than overwriting unrelated work. Include:
+Write `posthog-error-analysis-YYYY-MM-DD.md` outside this repository, which is
+public, adding a scope suffix for another same-day run rather than overwriting
+unrelated work. Include:
 
 1. An executive assessment at the very start with `Doing well` and
    `Doing poorly / needs attention` sections. Use short evidence-backed bullets:

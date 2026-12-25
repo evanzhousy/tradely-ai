@@ -11,9 +11,9 @@ customer data and browser captures: the repository is public.
 
 | Page | Covers | Trust |
 | --- | --- | --- |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Boundaries, data model, media, failure behaviour | The two opening notes, Product boundary and the R2 parts of Media. Progress, attempts, paid access, table counts and coaching are historical |
-| [AUTH.md](AUTH.md) | Sign-in, branches, connector sign-in, release checks | Current down to Release checks. Its mentions of tests, saved progress and paid content, and every dated "Verified" section, are historical |
-| [BILLING.md](BILLING.md) | Tradely Pro, tool review, past purchases | The three opening paragraphs, Restore purchase, Refunds and disputes. Launch and pricing sections for Membership and Course Pass must not be used to reopen sales |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Boundaries, data model, media, failure behaviour | Current |
+| [AUTH.md](AUTH.md) | Sign-in, branches, connector sign-in, release checks | Current |
+| [BILLING.md](BILLING.md) | Tradely Pro, tool review, past purchases | Current. Course Pass and Membership parts cover past buyers only |
 | [OBSERVABILITY.md](OBSERVABILITY.md) | Consent, identity, events, errors | Rules are current. "Live validation" figures are old snapshots |
 | [ANALYTICS-SCENARIOS.md](ANALYTICS-SCENARIOS.md) | Event list and when each fires | Check against `apps/web/src/analytics/events.ts` first |
 | [POSTHOG-REPLAY.md](POSTHOG-REPLAY.md) | Replay and heatmap privacy | Current. Its test counts are historical |

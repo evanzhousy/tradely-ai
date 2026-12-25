@@ -98,16 +98,6 @@ These need an owner decision or a separate change. Do not settle them by guessin
    `lesson_attempt` still exist there, although migration `0008` drops them. So `pnpm db:migrate` on
    production would try to replay old migrations, including that drop. Do not run it there until the
    journal is reconciled.
-2. **Old text in current contracts.** `docs/ARCHITECTURE.md`, `docs/BILLING.md`, `docs/AUTH.md` and
-   `docs/BUSINESS-STRATEGY.md` open with a correct December note, but keep long superseded sections
-   below it. The [docs index](../docs/README.md) says which parts to trust.
-3. **Acceptance cases.** The [E2E test cases](../ops/agent/e2e-testing/e2e-test-cases.md) date from
+2. **Acceptance cases.** The [E2E test cases](../ops/agent/e2e-testing/e2e-test-cases.md) date from
    2026-09-14. Many expect paid lessons and saved progress, and none covers the feed, connector
    credits, Pro or the tools directory.
-4. **Where error reports go.** The [error-analysis runbook](../ops/posthog-error-analysis.md) writes
-   to `docs/reviews/`, while the [traffic runbook](../docs/runbook/posthog-analysis.md) keeps reports
-   outside the repository. Until decided, keep any report with traffic or user figures outside,
-   because the repository is public.
-5. **Page copy against rule L2.** `/learn` still invites people to create an account to save their
-   work (`home.accessDescription` in `apps/web/src/i18n/messages.ts`, both languages), but nothing is
-   saved. The fix is a copy change in the site.
