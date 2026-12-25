@@ -707,6 +707,13 @@ function isDocumentRequest() {
 	}
 }
 
+/** An empty page is not a page to index, or to keep: a search engine and a CDN both come back. */
+export function answerUnavailable() {
+	if (!isDocumentRequest()) return;
+	setResponseStatus(503);
+	setResponseHeader("Retry-After", "60");
+}
+
 async function pageData<Snapshot extends { freshness: SnapshotFreshness }>(
 	pick: (data: StoreData) => Snapshot,
 ): Promise<PageData<Snapshot>> {
@@ -721,11 +728,7 @@ async function pageData<Snapshot extends { freshness: SnapshotFreshness }>(
 			},
 		};
 	}
-	// An empty page is not a page to index, or to keep: a search engine and a CDN both come back.
-	if (isDocumentRequest()) {
-		setResponseStatus(503);
-		setResponseHeader("Retry-After", "60");
-	}
+	answerUnavailable();
 	return {
 		state: state.kind,
 		snapshot: null,

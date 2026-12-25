@@ -1,5 +1,5 @@
 import "@tanstack/react-start/server-only";
-import { loadStore } from "./options-traders-store.server";
+import { answerUnavailable, loadStore } from "./options-traders-store.server";
 import {
 	allPosts,
 	coverage,
@@ -29,7 +29,10 @@ export type TickerPageData =
 export async function tickerPageImpl(raw: string): Promise<TickerPageData> {
 	const symbol = normalTicker(raw);
 	const state = await loadStore({ wait: true });
-	if (state.kind !== "ready") return { state: "unavailable", symbol };
+	if (state.kind !== "ready") {
+		answerUnavailable();
+		return { state: "unavailable", symbol };
+	}
 	const posts = allPosts(state.data);
 	const { top: _top, ...sentiment } = tickerSentiment(posts, symbol);
 	const mentioning = filterPosts(posts, { ticker: symbol });

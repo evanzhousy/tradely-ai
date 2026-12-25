@@ -104,6 +104,8 @@ export function XPostCard({
 	}, [open]);
 
 	function show(mode: "hover" | "pinned") {
+		// A click right after the mouse arrives must not be turned back into a hover by its timer.
+		clearTimeout(timer.current);
 		// Each try asks X again: its script answers a failed connection as it does a deleted post.
 		if (!open || embed === "none") setEmbed("loading");
 		setOpen(mode);
