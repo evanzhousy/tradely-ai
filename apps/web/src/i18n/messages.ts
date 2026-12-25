@@ -173,7 +173,7 @@ const messages = {
 			"Start from zero and explore contracts, flow, Greeks and research through {count} visual lessons. Follow the diagrams, check yourself when you are ready, and continue freely.",
 		"home.accessTitle": "Start with curiosity. Take it further.",
 		"home.accessDescription":
-			"Explore all {count} lessons with no sign-in or payment required. Create a free account when you want to save your work.",
+			"Explore all {count} lessons with no sign-in or payment required. Your place is remembered on this device.",
 		"home.accessLink": "Browse the curriculum",
 		"home.finaleLabel": "A little curiosity goes a long way.",
 		"home.finaleTitle": "Make room for a better question.",
@@ -693,7 +693,7 @@ const messages = {
 			"从零基础出发，通过 {count} 节视觉课程探索合约、成交流、希腊值与研究方法。跟随图解学习，准备好后自我检查，再自由继续。",
 		"home.accessTitle": "从好奇开始，继续深入。",
 		"home.accessDescription":
-			"无需登录或付款，即可学习全部 {count} 节课程。需要保存学习记录时，可创建免费账户。",
+			"无需登录或付款，即可学习全部 {count} 节课程。本设备会记住你上次学到的位置。",
 		"home.accessLink": "浏览完整课程",
 		"home.finaleLabel": "带着一点好奇，继续探索。",
 		"home.finaleTitle": "给一个更好的问题，留点空间。",

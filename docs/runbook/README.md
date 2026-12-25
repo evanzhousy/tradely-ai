@@ -9,4 +9,5 @@ Read [AGENTS.md](../../AGENTS.md) and the selected runbook's handoff first.
 
 Maintain this index when a runbook is added, moved, or removed. Keep one
 canonical procedure per task and use thin aliases for previous locations.
-Analysis reports and browser evidence belong outside the repository.
+Browser evidence, and any report with traffic or user figures, belong outside the repository.
+Other plans and reports are listed in the [docs index](../README.md).

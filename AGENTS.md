@@ -6,13 +6,40 @@
   file, plus nested AGENTS.md files that add rules for their own folder (for
   example `videos/*/AGENTS.md`). Do not create CLAUDE.md or other tool-specific
   copies; add new rules to the relevant AGENTS.md instead.
+- Nested files and the runbooks in `ops/` and `docs/runbook/` add detail. They
+  never relax the documentation, testing, Git or evidence rules below.
+
+## Before you start
+
+- Read [wiki/README.md](wiki/README.md), then the section of
+  [wiki/ops-domain-invariant.md](wiki/ops-domain-invariant.md) that covers what
+  you are about to change.
+- If a task would break a rule there, stop and ask the owner. If the code already
+  disagrees with a rule, report the conflict; do not pick a side silently.
+- Exception: the blind [new-user review](ops/agent/new-user-review.md) must not
+  read the wiki, the docs or the source first.
 
 ## Documentation
 
-- Do not create documentation files in this repository unless the user explicitly
-  asks for a repository document. A request for a plan alone is not permission to
-  save it in the repository; keep plans in the conversation or an external output
-  directory instead.
+- **`docs/` is the default for written work.** When a task needs a plan, draft,
+  handoff, report or decision note on file, put it in `docs/` and list it in
+  [docs/README.md](docs/README.md). Do not add files nobody needs: a plan asked
+  for in conversation can stay there.
+- **`wiki/` holds durable knowledge only.** Promote something from `docs/` once
+  the owner or the shipped code confirms it, and it will still matter in later
+  work. Never put plans, handoffs, reports, dated status or open decisions there.
+- **Update knowledge with the implementation.** A change that alters a rule,
+  contract or user-visible behaviour also updates, in the same change, the wiki
+  rule with its evidence and check, the affected contract in `docs/`, and the
+  matching [acceptance cases](ops/agent/e2e-testing/e2e-test-cases.md). See
+  Testing for what counts as a test here.
+- Keep `wiki/README.md` and the pages it calls essential within 10–15 minutes of
+  reading. Shorten or move text before adding more.
+- One subject has one owner page. Link to it instead of copying it, and repair
+  links when you move or delete a file. Check `scripts/` and source comments for
+  paths into `docs/` before moving anything.
+- This repository is public. Keep out customer data, revenue or traffic figures,
+  secrets and private plans.
 
 ## Testing
 
@@ -20,6 +47,8 @@
 unit-test files, runners, configuration, or unit-test-only dependencies. Validate
 changes with type checks, builds, lint/static checks, and user-observable/browser
 acceptance checks where relevant.
+- "Tests" in this repository means those static checks and the written acceptance
+  cases. When behaviour changes, update the cases; never add a unit test instead.
 
 ## Git workflow
 
@@ -30,7 +59,8 @@ acceptance checks where relevant.
 - Apply this workflow to every implementation task automatically; do not wait
   for a separate user request or confirmation to commit.
 - Keep unrelated user changes out of the commit.
-- Commits stay local. Push or deploy only when the user asks.
+- Commits stay local. Push or deploy only when the user asks. This also covers
+  `npm run publish` in the `videos/` projects.
 
 ## Browser verification evidence
 

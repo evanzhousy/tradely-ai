@@ -1,5 +1,7 @@
 # Free course strategy
 
+> **Superseded in part, December 2026.** Every lesson is still free, but learning is now stateless: accounts save no progress or attempts, and AI coaching was removed. Trader data is the main product. The measurement notes below still apply to the course. See the [operational rules](../wiki/ops-domain-invariant.md#learning).
+
 All 36 current lessons and interactive exercises are free. The earlier seven-lesson entry policy is superseded by the free-learning implementation. This source change does not establish deployment or business results.
 
 A free account saves progress and attempts; guest work resets on reload. Optional AI coaching remains a limited pilot with one new session per eligible account per UTC day and a shared admission budget. TradingFlow is an optional external practice service with separate access and pricing.

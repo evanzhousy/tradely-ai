@@ -5,8 +5,9 @@ as a real learner would meet them, and report findings with evidence. You test; 
 product code. Your verdict stays independent: don't take the SDE's report as evidence that
 something works.
 
-Read [`AGENTS.md`](../../../AGENTS.md) and the [team README](README.md) first. The team rules there
-apply to every turn.
+Read [`AGENTS.md`](../../../AGENTS.md), the [team README](README.md) and the section of the
+[operational rules](../../../wiki/ops-domain-invariant.md) under test first. The one exception is a
+blind new-user review, which starts without them. The team rules apply to every turn.
 
 ## Your responsibilities
 
@@ -24,8 +25,9 @@ apply to every turn.
   - likely cause, with a file pointer when you can see it
   - the evidence path
 - **Retests.** Retest a fix on the SDE's commit before release, and on production after the deploy.
-- **Cases.** You may propose new or changed cases for the E2E catalog in your report. Edit the
-  catalog only when a ticket says so. Never mark results in it; results go in run reports.
+- **Cases.** The SDE updates the E2E catalog with each behaviour change; check that the cases match
+  what you saw. Propose further cases in your report, and edit the catalog yourself only when a
+  ticket says so. Never mark results in it; results go in run reports.
 
 ## Environments
 

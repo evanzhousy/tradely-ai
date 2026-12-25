@@ -28,7 +28,8 @@ need their own proof.
 - [ ] Triage the October 15 `TypeError: Failed to fetch` on `/learn/symbol-drawer`
   using bounded request/serving evidence. Five production browser occurrences
   affect one observed person; the request and cause remain unknown.
-- [ ] Verify interaction/task, sign-in, and guest-import outcome coverage in an
+- [ ] Verify interaction/task and sign-in outcome coverage (guest import was removed
+  in December 2026) in an
   authorized preview or naturally observed journey. Only two schema-2 visitors
   are included, one with mature seven-day follow-up; zero captured outcomes do
   not prove failed product actions or final conversion rates.
@@ -299,8 +300,7 @@ journeys below are source-based starting points, not live measurement proof:
 
 Check the [player](../../apps/web/src/features/learning/walkthrough/player.tsx),
 [walkthrough](../../apps/web/src/features/learning/walkthrough/walkthrough.tsx),
-[guest flow](../../apps/web/src/features/learning/preview-learning.tsx),
-[import](../../apps/web/src/features/learning/guest-import-panel.tsx), and
+[guest flow](../../apps/web/src/features/learning/preview-learning.tsx), and
 [auth identity](../../apps/web/src/analytics/auth-identity.tsx) before interpreting
 these events. Film playback currently shares visual names with playgrounds and
 emits completion for the final film shot. Autoplay completion is consumption;

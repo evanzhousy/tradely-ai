@@ -67,14 +67,15 @@ The first website integration was implemented locally in commit `93b0598`; this 
 | Guides index introduction | Reading pose |
 | Course catalog with no matching results | Thinking pose, existing explanation and reset action |
 | 404 page | Curious pose, existing return links |
-| Successful lesson-completion save | Complete pose, only after the server confirms the save |
+| Tools directory introduction | Curious pose |
+| Blog index introduction | Welcome pose |
 
 Use the shared `BrandOwl` component for flat illustrations. It treats them as decorative; adjacent text must communicate the actual instruction or status. Use restrained sizing, including smaller artwork on narrow screens.
 
-Keep exercises, analytical charts and checkout focused on the task. Avoid repeating animated owls throughout the site. An expression must not imply mastery, alter grading or substitute for learning feedback. Preserve server-owned access and completion rules, reduced-motion support and the 3D player's static fallback.
+Keep exercises, analytical charts and checkout focused on the task. Avoid repeating animated owls throughout the site. An expression must not imply mastery, alter grading or substitute for learning feedback. Preserve server-owned grading, reduced-motion support and the 3D player's static fallback.
 
 ## Verification
 
-For UI changes, check desktop and mobile layouts, light/dark appearance, text and action visibility, and the relevant interaction. Completion visuals must remain absent while saving or after a rejected save, and must not carry over to a different lesson.
+For UI changes, check desktop and mobile layouts, light/dark appearance, text and action visibility, and the relevant interaction.
 
 After browser verification, include GIF evidence from the actual application or local component preview and identify the captured environment. Commit validated implementation changes separately from unrelated work. A local commit or screenshot is not proof that the change is deployed.
