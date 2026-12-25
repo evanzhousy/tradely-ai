@@ -48,13 +48,13 @@ const messages = {
 			"Pro can’t be bought right now. Your free credits still work.",
 		"pricing.checkoutFailed":
 			"Billing couldn’t be opened. Try again, or email support@tradely.ai.",
-		"pricing.yourFreeCredits": "Your free credits",
+		"pricing.yourFreeCredits": "Your free credits this month",
 		"pricing.yourProCredits": "Your Pro credits this month",
 		"pricing.creditsLeft": "{left} of {total} left",
 		"pricing.creditsReset": "The count starts again on {date}.",
 		"connect.signInTitle": "Connect your assistant to Tradely",
 		"connect.signInDescription":
-			"Sign in to get {credits} free credits, no card needed. They are given once to a new account, and let your assistant ask about any ticker or trader.",
+			"Sign in to get {credits} free credits every month, no card needed. Your assistant can use them to ask about any ticker or trader.",
 		"connect.signIn": "Sign in or create an account",
 		"connect.approveTitle": "Let {app} use Tradely?",
 		"connect.approveDescription":
@@ -577,13 +577,13 @@ const messages = {
 		"pricing.checkoutClosed": "暂时无法购买 Pro 版。你的免费额度仍可使用。",
 		"pricing.checkoutFailed":
 			"无法打开付款页面。请重试，或发送邮件至 support@tradely.ai。",
-		"pricing.yourFreeCredits": "你的免费额度",
+		"pricing.yourFreeCredits": "你本月的免费额度",
 		"pricing.yourProCredits": "你本月的 Pro 额度",
 		"pricing.creditsLeft": "剩余 {left} / {total} 个",
 		"pricing.creditsReset": "额度将在 {date} 重新计算。",
 		"connect.signInTitle": "将你的助手连接到 Tradely",
 		"connect.signInDescription":
-			"登录即可获得 {credits} 个免费额度，无需银行卡。额度在新建账户时赠送一次，你的助手可用它查询任意股票或交易者。",
+			"登录后每月可获得 {credits} 个免费额度，无需银行卡。你的助手可用它查询任意股票或交易者。",
 		"connect.signIn": "登录或创建账户",
 		"connect.approveTitle": "允许 {app} 使用 Tradely？",
 		"connect.approveDescription":

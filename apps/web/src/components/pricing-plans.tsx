@@ -97,16 +97,14 @@ function Credits({ balance }: { balance: CreditBalance }) {
 				})}
 				value={(left / total) * 100}
 			/>
-			{pro && balance.resetsAt ? (
-				<p className="text-muted-foreground text-sm">
-					{t("pricing.creditsReset", {
-						date: new Date(balance.resetsAt).toLocaleDateString(
-							locale === "zh" ? "zh-CN" : "en-US",
-							{ month: "long", day: "numeric", timeZone: "UTC" },
-						),
-					})}
-				</p>
-			) : null}
+			<p className="text-muted-foreground text-sm">
+				{t("pricing.creditsReset", {
+					date: new Date(balance.resetsAt).toLocaleDateString(
+						locale === "zh" ? "zh-CN" : "en-US",
+						{ month: "long", day: "numeric", timeZone: "UTC" },
+					),
+				})}
+			</p>
 		</section>
 	);
 }

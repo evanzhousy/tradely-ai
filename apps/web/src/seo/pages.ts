@@ -135,7 +135,7 @@ const staticPages: SeoPage[] = [
 		path: "/connector",
 		title: "Tradely MCP Server for Claude: Options Trader Data | Tradely",
 		description:
-			"Add Tradely to Claude or Claude Code and ask what options traders on X and Reddit are saying, by ticker and by trader. 50 free credits. Options lessons included.",
+			"Add Tradely to Claude or Claude Code and ask what options traders on X and Reddit are saying, by ticker and by trader. 50 free credits a month. Options lessons included.",
 		index: true,
 		sitemap: true,
 	},
@@ -143,7 +143,7 @@ const staticPages: SeoPage[] = [
 		path: "/pricing",
 		title: "Pricing: Trader Data in Claude, 50 Free Credits | Tradely",
 		description:
-			"Ask Claude what options traders are saying. New accounts get 50 free credits; Pro is $19 a month for 2,000. Lessons and the site stay free.",
+			"Ask Claude what options traders are saying. Get 50 free credits a month; Pro is $19 a month for 2,000. Lessons and the site stay free.",
 		index: true,
 		sitemap: true,
 	},
@@ -263,12 +263,12 @@ const chineseStaticMetadata: Record<
 	"/connector": {
 		title: "在 Claude 中查询期权交易者数据 | Tradely",
 		description:
-			"把 Tradely 添加到 Claude 或 Claude Code，按股票代码或交易者查询 X 和 Reddit 上期权交易者的观点。赠送 50 个免费额度，并包含期权课程。",
+			"把 Tradely 添加到 Claude 或 Claude Code，按股票代码或交易者查询 X 和 Reddit 上期权交易者的观点。每月 50 个免费额度，并包含期权课程。",
 	},
 	"/pricing": {
 		title: "价格：在 Claude 中查询交易者数据 | Tradely",
 		description:
-			"让 Claude 告诉你期权交易者在说什么。新账户赠送 50 个免费额度；Pro 版每月 $19，含 2,000 个额度。课程和网站始终免费。",
+			"让 Claude 告诉你期权交易者在说什么。每月 50 个免费额度；Pro 版每月 $19，含 2,000 个额度。课程和网站始终免费。",
 	},
 	"/privacy": {
 		title: "隐私政策 | Tradely",

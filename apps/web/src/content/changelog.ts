@@ -1,6 +1,26 @@
 /** Newest first. Add a dated entry here when a user-facing update is ready. */
 export const changelog = [
 	{
+		id: "2026-12-25-monthly-free-credits",
+		date: "2026-12-25",
+		dateLabel: "December 25, 2026",
+		title: "50 free credits, now every month",
+		summary:
+			"Free credits for trader data in Claude and Claude Code used to be given once. Every account now gets 50 each month, with no card.",
+		changes: [
+			{
+				title: "A new count on the first of the month",
+				description:
+					"The count starts again at 00:00 UTC on the first of each month, and unused credits don't carry over. Accounts that had already used some start with a full 50 now.",
+			},
+			{
+				title: "The same with Pro",
+				description:
+					"Pro still costs $19 a month for 2,000 credits. The 50 free credits come on top, and are used after them.",
+			},
+		],
+	},
+	{
 		id: "2026-12-24-daily-preview",
 		date: "2026-12-24",
 		dateLabel: "December 24, 2026",

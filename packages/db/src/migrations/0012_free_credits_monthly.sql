@@ -1,0 +1,1 @@
+ALTER TABLE "mcp_credit_account" ADD COLUMN "free_month" text;

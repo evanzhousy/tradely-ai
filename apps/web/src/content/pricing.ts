@@ -42,7 +42,7 @@ const pages: Record<Locale, PricingContent> = {
 	en: {
 		eyebrow: "Pricing",
 		title: "Ask your assistant what options traders are saying.",
-		intro: `Connect Tradely to Claude or Claude Code and ask about any ticker or trader. New accounts start with ${free} free credits. Reading the site and every lesson stays free.`,
+		intro: `Connect Tradely to Claude or Claude Code and ask about any ticker or trader. Every account gets ${free} free credits a month. Reading the site and every lesson stays free.`,
 		interval: {
 			label: "Billing period",
 			month: "Monthly",
@@ -55,7 +55,7 @@ const pages: Record<Locale, PricingContent> = {
 			unit: "no card needed",
 			summary: "Try trader data in your own assistant.",
 			features: [
-				`${free} credits, given once`,
+				`${free} credits every month`,
 				"Every trader-data tool",
 				"Up to 90 days of posts",
 				"The daily preview and all lessons, without credits",
@@ -98,16 +98,16 @@ const pages: Record<Locale, PricingContent> = {
 			{
 				question: `How do I get the ${free} free credits?`,
 				answer:
-					"Connect Tradely to your assistant and sign in with Google or an email code. The credits are there once you do. You don't need a card. They are given once per account and don't expire.",
+					"Connect Tradely to your assistant and sign in with Google or an email code. The credits are there once you do. You don't need a card. The count starts again on the first of each month (UTC), and unused credits don't carry over.",
 			},
 			{
 				question: "What happens when they run out?",
 				answer:
-					"Your assistant says so and shows the plans. Nothing is charged by itself: Pro starts only if you buy it here. Lessons keep working, and you can still read the posts on this site.",
+					"Your assistant says so and shows the plans. Free credits start again on the first of the next month (UTC), or you can get Pro to continue now. Nothing is charged by itself: Pro starts only if you buy it here. Lessons keep working, and you can still read the posts on this site.",
 			},
 			{
 				question: "How much does Pro cost?",
-				answer: `${month} a month, or ${year} a year. Both include ${monthly} credits each month. The count starts again on the first of the month (UTC), and unused Pro credits don't carry over. Any free credits you have left are used after them.`,
+				answer: `${month} a month, or ${year} a year. Both include ${monthly} credits each month. The count starts again on the first of the month (UTC), and unused Pro credits don't carry over. The ${free} free credits stay yours each month and are used after them.`,
 			},
 			{
 				question: "Which assistants does it work with?",
@@ -129,7 +129,7 @@ const pages: Record<Locale, PricingContent> = {
 	zh: {
 		eyebrow: "价格",
 		title: "让你的助手告诉你期权交易者在说什么。",
-		intro: `把 Tradely 连接到 Claude 或 Claude Code，就能询问任意股票代码或交易者。新账户赠送 ${free} 个免费额度。浏览网站和全部课程始终免费。`,
+		intro: `把 Tradely 连接到 Claude 或 Claude Code，就能询问任意股票代码或交易者。每个账户每月有 ${free} 个免费额度。浏览网站和全部课程始终免费。`,
 		interval: {
 			label: "付费周期",
 			month: "按月",
@@ -142,7 +142,7 @@ const pages: Record<Locale, PricingContent> = {
 			unit: "无需银行卡",
 			summary: "在你自己的助手里试用交易者数据。",
 			features: [
-				`${free} 个额度，一次性赠送`,
+				`每月 ${free} 个额度`,
 				"全部交易者数据工具",
 				"最长 90 天的帖子",
 				"每日预览和全部课程，不消耗额度",
@@ -185,16 +185,16 @@ const pages: Record<Locale, PricingContent> = {
 			{
 				question: `怎样获得 ${free} 个免费额度？`,
 				answer:
-					"把 Tradely 连接到你的助手，并用 Google 或邮箱验证码登录。登录后额度即可使用，无需银行卡。每个账户赠送一次，不会过期。",
+					"把 Tradely 连接到你的助手，并用 Google 或邮箱验证码登录。登录后额度即可使用，无需银行卡。额度在每月 1 日（UTC）重新计算，未用完的不会累积。",
 			},
 			{
 				question: "额度用完后会怎样？",
 				answer:
-					"助手会告诉你，并显示方案。我们不会自动扣费：只有你在这里购买后，Pro 版才会开始。课程仍可使用，你也可以继续在本站阅读帖子。",
+					"助手会告诉你，并显示方案。免费额度在下个月 1 日（UTC）重新计算；如果想马上继续，可以购买 Pro 版。我们不会自动扣费：只有你在这里购买后，Pro 版才会开始。课程仍可使用，你也可以继续在本站阅读帖子。",
 			},
 			{
 				question: "Pro 版多少钱？",
-				answer: `每月 ${month}，或每年 ${year}，两种方式每月都有 ${monthly} 个额度。额度在每月 1 日（UTC）重新计算，未用完的 Pro 额度不会累积。剩余的免费额度会在 Pro 额度之后使用。`,
+				answer: `每月 ${month}，或每年 ${year}，两种方式每月都有 ${monthly} 个额度。额度在每月 1 日（UTC）重新计算，未用完的 Pro 额度不会累积。每月 ${free} 个免费额度仍然保留，在 Pro 额度之后使用。`,
 			},
 			{
 				question: "支持哪些助手？",

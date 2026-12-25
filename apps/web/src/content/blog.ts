@@ -22,7 +22,7 @@ export const blogPosts: BlogPost[] = [
 		slug: "ask-claude-what-options-traders-are-saying",
 		title: "Ask Claude what options traders are saying",
 		description:
-			"Tradely’s MCP server gives Claude and Claude Code the options-trader posts we collect from X and Reddit, by ticker and by trader. New accounts start with 50 free credits.",
+			"Tradely’s MCP server gives Claude and Claude Code the options-trader posts we collect from X and Reddit, by ticker and by trader. Every account gets 50 free credits a month.",
 		published: "2026-12-22",
 		minutes: 4,
 		action: { href: "/connector", label: "Connect Tradely" },
@@ -45,8 +45,8 @@ export const blogPosts: BlogPost[] = [
 			},
 			{
 				id: "price",
-				title: "50 free credits, then $19 a month",
-				body: "Every answered request for trader data uses one credit. A new account starts with **50 free credits**, with no card. A request that fails or finds nothing gives its credit back.\n\nWhen they run out, Claude tells you and shows the plans. **Tradely Pro** is $19 a month, or $190 a year, for 2,000 credits every month. The [pricing page](/pricing) has the details and the questions people ask.\n\nWhat was free stays free: the trader feed on tradely.ai, every options lesson, and the lessons that play inside Claude.",
+				title: "50 free credits a month, or 2,000 for $19",
+				body: "Every answered request for trader data uses one credit. Every account gets **50 free credits a month**, with no card. A request that fails or finds nothing gives its credit back.\n\nWhen they run out, Claude tells you when they start again and shows the plans. **Tradely Pro** is $19 a month, or $190 a year, for 2,000 credits every month. The [pricing page](/pricing) has the details and the questions people ask.\n\nWhat was free stays free: the trader feed on tradely.ai, every options lesson, and the lessons that play inside Claude.",
 			},
 			{
 				id: "connect",

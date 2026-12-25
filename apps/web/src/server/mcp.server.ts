@@ -163,8 +163,8 @@ const plansContent = (balance: CreditBalance | null) => ({
 
 function balanceLine(balance: CreditBalance): string {
 	if (balance.plan === "pro")
-		return `Tradely Pro: ${balance.remaining.toLocaleString("en-US")} credits left. The monthly allowance starts again on ${balance.resetsAt?.slice(0, 10)}.`;
-	return `Tradely credits: ${balance.remaining} of ${balance.freeGranted} free credits left.`;
+		return `Tradely Pro: ${balance.remaining.toLocaleString("en-US")} credits left. The monthly allowance starts again on ${balance.resetsAt.slice(0, 10)}.`;
+	return `Tradely credits: ${balance.remaining} of this month's ${balance.freeGranted} free credits left. They start again on ${balance.resetsAt.slice(0, 10)}.`;
 }
 
 /** Out of credits: a plain answer the assistant can pass on, with what it costs to continue. */
@@ -174,8 +174,8 @@ const outOfCredits = (balance: CreditBalance): ToolResult => ({
 			type: "text",
 			text:
 				balance.plan === "pro"
-					? `This request wasn't answered: the account has used this month's ${balance.proAllowance.toLocaleString("en-US")} Tradely Pro credits. They start again on ${balance.resetsAt?.slice(0, 10)}. Tradely's lessons still work.`
-					: `This request wasn't answered: the account has used its ${balance.freeGranted} free Tradely credits. ${pro}. The plans are at ${PRICING_URL}, and show_plans shows them in the conversation. Tradely's lessons stay free, and the posts can still be browsed at ${POSTS_URL}.`,
+					? `This request wasn't answered: the account has used this month's ${balance.proAllowance.toLocaleString("en-US")} Tradely Pro credits. They start again on ${balance.resetsAt.slice(0, 10)}. Tradely's lessons still work.`
+					: `This request wasn't answered: the account has used this month's ${balance.freeGranted} free Tradely credits. They start again on ${balance.resetsAt.slice(0, 10)}. ${pro}. The plans are at ${PRICING_URL}, and show_plans shows them in the conversation. Tradely's lessons stay free, and the posts can still be browsed at ${POSTS_URL}.`,
 		},
 	],
 	structuredContent: { paywall: true, ...plansContent(balance) },
@@ -236,9 +236,9 @@ async function metered(
 
 export function createTradelyMcpServer(account: string | null = null) {
 	const server = new McpServer(
-		{ name: "tradely", title: "Tradely", version: "3.2.0" },
+		{ name: "tradely", title: "Tradely", version: "3.3.0" },
 		{
-			instructions: `Tradely shows what options traders on X and Reddit are saying, by ticker and by trader. When someone asks what traders are talking about today, or wants to see what Tradely offers, call get_daily_preview, which uses no credits. When someone asks what traders think about a ticker, call get_ticker_sentiment, then get_trader_posts for the posts behind it. When someone asks who to follow or about one trader, call list_traders or get_trader. Always say which dates the posts cover and link the original posts. Posts are traders' public opinions, not investment advice. Apart from the daily preview, trader data uses the person's Tradely credits, one for each answered request; a new account starts with ${MCP_PLANS.freeCredits} free credits. When someone asks about their credits or Tradely's plans, or a result says the credits are used up, call show_plans. Tradely also has a free visual options course: when someone wants to learn an options concept that show_lesson covers, call show_lesson; for other concepts, call list_lessons and point to the matching lesson's link.`,
+			instructions: `Tradely shows what options traders on X and Reddit are saying, by ticker and by trader. When someone asks what traders are talking about today, or wants to see what Tradely offers, call get_daily_preview, which uses no credits. When someone asks what traders think about a ticker, call get_ticker_sentiment, then get_trader_posts for the posts behind it. When someone asks who to follow or about one trader, call list_traders or get_trader. Always say which dates the posts cover and link the original posts. Posts are traders' public opinions, not investment advice. Apart from the daily preview, trader data uses the person's Tradely credits, one for each answered request; every account gets ${MCP_PLANS.freeCredits} free credits a month. When someone asks about their credits or Tradely's plans, or a result says the credits are used up, call show_plans. Tradely also has a free visual options course: when someone wants to learn an options concept that show_lesson covers, call show_lesson; for other concepts, call list_lessons and point to the matching lesson's link.`,
 		},
 	);
 
@@ -621,7 +621,7 @@ export function createTradelyMcpServer(account: string | null = null) {
 						type: "text",
 						text: [
 							...(balance ? [balanceLine(balance)] : []),
-							`- Free: ${MCP_PLANS.freeCredits} credits, given once with a new Tradely account. No card needed.`,
+							`- Free: ${MCP_PLANS.freeCredits} credits every month with a Tradely account. No card needed.`,
 							`- Pro: ${pro.replace("Tradely Pro is ", "")}. Cancel any time.`,
 							"One credit is one answered request for trader posts, ticker sentiment or trader profiles. Requests that fail or find nothing use none, and lessons are always free.",
 							"get_daily_preview uses no credits.",
