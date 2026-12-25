@@ -6,9 +6,9 @@
  * that fail or find nothing, use none.
  */
 export const MCP_PLANS = {
-	/** Given once, to every new account. */
+	/** Every account's free allowance, which starts again on the first of each month (UTC). */
 	freeCredits: 50,
-	/** Pro's allowance, which starts again on the first of each month (UTC). */
+	/** Pro's allowance, on the same calendar. */
 	proMonthlyCredits: 2_000,
 	/** At or below this many credits, answers say how many are left. */
 	lowCredits: 10,
@@ -28,20 +28,21 @@ export const PRICING_URL = "https://www.tradely.ai/pricing";
 
 export type CreditBalance = {
 	plan: "free" | "pro";
-	/** Left to use now: Pro's month and any free credits together. */
+	/** Left to use now: Pro's and the free credits of this month together. */
 	remaining: number;
 	freeRemaining: number;
 	freeGranted: number;
-	/** Pro only: used and allowed this month, and when the count starts again. */
+	/** Pro only: used and allowed this month. */
 	proUsed: number;
 	proAllowance: number;
-	resetsAt: string | null;
+	/** When both counts start again. */
+	resetsAt: string;
 };
 
 export const dollars = (cents: number) =>
 	cents % 100 === 0 ? `$${cents / 100}` : `$${(cents / 100).toFixed(2)}`;
 
-/** The month a Pro allowance is counted in, such as `2026-12`. */
+/** The month credits are counted in, such as `2026-12`. */
 export const creditMonth = (now = new Date()) => now.toISOString().slice(0, 7);
 
 export const nextCreditMonth = (now = new Date()) =>

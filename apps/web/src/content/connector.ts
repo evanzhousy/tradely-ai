@@ -30,7 +30,7 @@ const pages: Record<Locale, ConnectorPage> = {
 		eyebrow: "AI assistants",
 		title: "Tradely in Claude and ChatGPT",
 		intro:
-			"Tradely's connector lets Claude, ChatGPT and other assistants that support MCP answer what options traders on X and Reddit are saying, by ticker and by trader, with links to the original posts. New accounts start with 50 free credits. It can also play Tradely's free options lessons in the conversation. It is read-only.",
+			"Tradely's connector lets Claude, ChatGPT and other assistants that support MCP answer what options traders on X and Reddit are saying, by ticker and by trader, with links to the original posts. Every account gets 50 free credits a month. It can also play Tradely's free options lessons in the conversation. It is read-only.",
 		addressLabel: "Connector address",
 		sections: [
 			{
@@ -63,7 +63,7 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "Credits and price",
 				paragraphs: [
-					"Each answered request for trader data uses one credit. A new account gets 50 free credits, with no card. After that, Tradely Pro is $19 a month or $190 a year for 2,000 credits a month. The daily preview, lessons, and requests that fail or find nothing use none.",
+					"Each answered request for trader data uses one credit. Every account gets 50 free credits a month, with no card. For more, Tradely Pro is $19 a month or $190 a year for 2,000 credits a month. The daily preview, lessons, and requests that fail or find nothing use none.",
 				],
 				link: { href: "/pricing", label: "See the plans" },
 			},
@@ -125,7 +125,7 @@ const pages: Record<Locale, ConnectorPage> = {
 		eyebrow: "AI 助手",
 		title: "在 Claude 和 ChatGPT 中使用 Tradely",
 		intro:
-			"通过 Tradely 连接器，Claude、ChatGPT 以及其他支持 MCP 的助手可以按股票代码或交易者，回答 X 和 Reddit 上的期权交易者在说什么，并附原帖链接；新账户赠送 50 个免费额度。也可以在对话中播放 Tradely 的免费期权课程。连接器只读。",
+			"通过 Tradely 连接器，Claude、ChatGPT 以及其他支持 MCP 的助手可以按股票代码或交易者，回答 X 和 Reddit 上的期权交易者在说什么，并附原帖链接；每个账户每月有 50 个免费额度。也可以在对话中播放 Tradely 的免费期权课程。连接器只读。",
 		addressLabel: "连接器地址",
 		sections: [
 			{
@@ -158,7 +158,7 @@ const pages: Record<Locale, ConnectorPage> = {
 			{
 				heading: "额度与价格",
 				paragraphs: [
-					"每次有结果的交易者数据请求消耗一个额度。新账户赠送 50 个免费额度，无需银行卡。之后可购买 Tradely Pro：每月 $19 或每年 $190，每月 2,000 个额度。每日预览、课程，以及失败或没有找到内容的请求，都不消耗额度。",
+					"每次有结果的交易者数据请求消耗一个额度。每个账户每月有 50 个免费额度，无需银行卡。需要更多时可购买 Tradely Pro：每月 $19 或每年 $190，每月 2,000 个额度。每日预览、课程，以及失败或没有找到内容的请求，都不消耗额度。",
 				],
 				link: { href: "/pricing", label: "查看方案" },
 			},

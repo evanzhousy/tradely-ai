@@ -456,7 +456,7 @@ export const curatedTools: readonly Tool[] = [
 			api: "no",
 			free: true,
 			price: "Free; Pro $19/mo",
-			note: "The site is free. The MCP server gives new accounts 50 free credits; Pro has 2,000 a month. It covers traders' opinions, not market prices.",
+			note: "The site is free. The MCP server gives each account 50 free credits a month; Pro has 2,000. It covers traders' opinions, not market prices.",
 			relation: "own",
 		},
 	),

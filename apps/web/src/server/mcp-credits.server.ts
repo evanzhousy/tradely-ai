@@ -72,8 +72,10 @@ async function refreshPro(
 
 function balanceOf(account: McpCreditAccount): CreditBalance {
 	const pro = Boolean(account.proUntil && account.proUntil > new Date());
-	const freeRemaining = Math.max(0, account.freeGranted - account.freeUsed);
-	const proUsed = account.proMonth === creditMonth() ? account.proUsed : 0;
+	const month = creditMonth();
+	const freeUsed = account.freeMonth === month ? account.freeUsed : 0;
+	const freeRemaining = Math.max(0, account.freeGranted - freeUsed);
+	const proUsed = account.proMonth === month ? account.proUsed : 0;
 	const proRemaining = pro
 		? Math.max(0, MCP_PLANS.proMonthlyCredits - proUsed)
 		: 0;
@@ -84,7 +86,7 @@ function balanceOf(account: McpCreditAccount): CreditBalance {
 		freeGranted: account.freeGranted,
 		proUsed,
 		proAllowance: MCP_PLANS.proMonthlyCredits,
-		resetsAt: pro ? nextCreditMonth() : null,
+		resetsAt: nextCreditMonth(),
 	};
 }
 
@@ -125,13 +127,17 @@ async function takeCredit(
 	const [free] = await db
 		.update(mcpCreditAccount)
 		.set({
-			freeUsed: sql`${mcpCreditAccount.freeUsed} + 1`,
+			freeUsed: sql`case when ${mcpCreditAccount.freeMonth} = ${month} then ${mcpCreditAccount.freeUsed} + 1 else 1 end`,
+			freeMonth: month,
 			updatedAt: new Date(),
 		})
 		.where(
 			and(
 				eq(mcpCreditAccount.userId, userId),
-				lt(mcpCreditAccount.freeUsed, mcpCreditAccount.freeGranted),
+				or(
+					sql`${mcpCreditAccount.freeMonth} is distinct from ${month}`,
+					lt(mcpCreditAccount.freeUsed, mcpCreditAccount.freeGranted),
+				),
 			),
 		)
 		.returning();

@@ -366,8 +366,8 @@ export function SignInPage() {
 				</h2>
 				<p className="page-description">
 					{locale === "zh"
-						? "新账户赠送 50 个免费额度，可在 Claude 中查询交易者数据。"
-						: "New accounts get 50 free credits for trader data in Claude and Claude Code."}
+						? "每个账户每月有 50 个免费额度，可在 Claude 中查询交易者数据。"
+						: "Every account gets 50 free credits a month for trader data in Claude and Claude Code."}
 				</p>
 				<ItemGroup>
 					{[

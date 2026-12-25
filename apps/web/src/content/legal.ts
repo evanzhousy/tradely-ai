@@ -100,7 +100,7 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 			title: "Terms of service",
 			intro:
 				"These terms govern your use of the Tradely learning hub, its curriculum, and member features.",
-			lastUpdated: "Last updated: December 23, 2026",
+			lastUpdated: "Last updated: December 25, 2026",
 			sections: [
 				{
 					heading: "Educational service",
@@ -117,7 +117,7 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 				{
 					heading: "Connector credits and Tradely Pro",
 					paragraphs: [
-						"Trader data in the connector for AI assistants is metered in credits. One answered request uses one credit; requests that fail or find nothing use none. A new account receives a one-time allowance of free credits. The current allowance, prices and monthly credits are on the pricing page. Creating several accounts to collect free credits, or reselling or bulk-copying the data, is not allowed.",
+						"Trader data in the connector for AI assistants is metered in credits. One answered request uses one credit; requests that fail or find nothing use none. Each account receives an allowance of free credits every month; unused credits don't carry over. The current allowance, prices and monthly credits are on the pricing page. Creating several accounts to collect free credits, or reselling or bulk-copying the data, is not allowed.",
 						"Tradely Pro is a subscription that renews every month or year at the price shown at checkout, plus any tax, until you cancel. Pro credits reset at the start of each calendar month (UTC) and unused ones do not carry over. You can cancel at any time from the pricing page; Pro then stays active until the end of the period you paid for. Trader posts are the opinions of their authors, may be wrong or incomplete, and are not recommendations.",
 					],
 				},
@@ -302,7 +302,7 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 		terms: {
 			title: "服务条款",
 			intro: "本条款约束你对 Tradely 学习中心、课程内容和会员功能的使用。",
-			lastUpdated: "最后更新：2026 年 12 月 23 日",
+			lastUpdated: "最后更新：2026 年 12 月 25 日",
 			sections: [
 				{
 					heading: "教育服务",
@@ -319,7 +319,7 @@ const documents: Record<Locale, Record<LegalPageId, LegalDocument>> = {
 				{
 					heading: "连接器额度与 Tradely Pro",
 					paragraphs: [
-						"通过 AI 助手连接器查询交易者数据按额度计算。每次有结果的请求消耗一个额度，失败或没有找到内容的请求不消耗。新账户获得一次性的免费额度。当前的免费额度、价格和每月额度以价格页为准。不得为领取免费额度而创建多个账户，也不得转售或批量复制数据。",
+						"通过 AI 助手连接器查询交易者数据按额度计算。每次有结果的请求消耗一个额度，失败或没有找到内容的请求不消耗。每个账户每月获得免费额度，未用完的不会累积。当前的免费额度、价格和每月额度以价格页为准。不得为领取免费额度而创建多个账户，也不得转售或批量复制数据。",
 						"Tradely Pro 是订阅服务，按结账时显示的价格（另加适用税费）每月或每年自动续订，直到你取消。Pro 额度在每个自然月初（UTC）重置，未用完的额度不结转。你可以随时在价格页取消，取消后 Pro 在已付费周期结束前仍然有效。交易者帖子是作者本人的观点，可能有误或不完整，不构成推荐。",
 					],
 				},

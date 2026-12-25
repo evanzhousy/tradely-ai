@@ -83,7 +83,7 @@ export function signInRequired(): Response {
 		"/.well-known/oauth-protected-resource/mcp",
 		connectorResource(),
 	);
-	const description = `Sign in to Tradely to get ${MCP_PLANS.freeCredits} free credits, no card needed`;
+	const description = `Sign in to Tradely to get ${MCP_PLANS.freeCredits} free credits a month, no card needed`;
 	return Response.json(
 		{ error: "invalid_token", error_description: description },
 		{

@@ -47,7 +47,10 @@ export type AppUser = typeof appUser.$inferSelect;
  */
 export const mcpCreditAccount = pgTable("mcp_credit_account", {
 	userId: text("user_id").primaryKey(),
+	/** Free credits the account gets each month. */
 	freeGranted: integer("free_granted").notNull(),
+	/** The month `freeUsed` counts, such as `2026-12`. */
+	freeMonth: text("free_month"),
 	freeUsed: integer("free_used").notNull().default(0),
 	/** The month `proUsed` counts, such as `2026-12`. */
 	proMonth: text("pro_month"),

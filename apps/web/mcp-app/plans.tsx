@@ -6,8 +6,8 @@ import type { Locale } from "@/i18n/messages";
 const copy = {
 	title: { en: "Tradely plans", zh: "Tradely 方案" },
 	spent: {
-		en: "Your free credits are used up",
-		zh: "你的免费额度已用完",
+		en: "This month’s free credits are used up",
+		zh: "你本月的免费额度已用完",
 	},
 	left: {
 		en: (left: string) => `${left} credits left`,
