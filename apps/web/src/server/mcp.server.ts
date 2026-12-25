@@ -27,12 +27,17 @@ import {
 	signInRequired,
 } from "./mcp-auth.server";
 import { creditBalance, returnCredit, useCredit } from "./mcp-credits.server";
+import { openCursor, type PostCursor, sealCursor } from "./mcp-cursor.server";
 import { loadStore } from "./options-traders-store.server";
-import { historyPosts } from "./post-history.server";
+import {
+	historyPosts,
+	type Period,
+	pageOf,
+	searchPosts,
+} from "./post-history.server";
 import {
 	allPosts,
 	BIASES,
-	coverage,
 	dailyPreview,
 	filterPosts,
 	NOT_ADVICE as POSTS_NOT_ADVICE,
@@ -47,6 +52,7 @@ import {
 	topTickers,
 	traderLine,
 	tradersFrom,
+	utcTime,
 } from "./trader-data.server";
 
 /**
@@ -103,38 +109,128 @@ async function traderData() {
 	return state.kind === "ready" ? state.data : null;
 }
 
-/** Days a tool answers from the feeds' stored read; a longer period is queried from Neon. */
-const READ_DAYS = 7;
+const DAY_MS = 86_400_000;
 /** The longest period a tool answers for, from Neon. */
 const MAX_DAYS = 90;
+/** The period of a post search that names none: as far back as the feeds' stored read goes. */
+const DEFAULT_DAYS = 21;
 
 type ToolData = NonNullable<Awaited<ReturnType<typeof traderData>>>;
 
+/** The period an answer covers, so an assistant never presents a few days as all of history. */
+type Coverage = { from: string; to: string; newestPostAt: string | null };
+
+const coverageOf = (
+	{ from, to }: Period,
+	posts: readonly ToolPost[],
+): Coverage => ({
+	from: new Date(from).toISOString(),
+	to: new Date(to).toISOString(),
+	newestPostAt: posts.reduce<string | null>(
+		(newest, post) =>
+			!newest || Date.parse(post.postedAt) > Date.parse(newest)
+				? post.postedAt
+				: newest,
+		null,
+	),
+});
+
+const periodText = ({ from, to }: { from: string; to: string }) =>
+	`${utcTime(from)} to ${utcTime(to)}`;
+
+/** The stored read's own period: X's window, up to when it was read. */
+const storedPeriod = (data: ToolData): Period => ({
+	from: Date.parse(data.x.digestWindow.from),
+	to: Date.parse(data.readAt),
+});
+
+/** The stored read's posts from its period; Reddit's part of the read goes back further than X's. */
+function storedPosts(data: ToolData, filters: PostFilters = {}) {
+	const period = storedPeriod(data);
+	const posts = filterPosts(allPosts(data), {
+		...filters,
+		from: Math.max(period.from, filters.from ?? period.from),
+	});
+	return { posts, window: coverageOf(period, posts) };
+}
+
 /**
- * The posts a tool answers from: the feeds' stored read, or for more than {@link READ_DAYS} days a
- * query of Neon, when it is the store. The coverage it returns says which period the posts cover.
+ * The posts a ticker's sentiment is counted from: the stored read, or the last `days` days when it
+ * is asked for them, from Neon for more than the read holds. The coverage says which it was.
  */
 async function postsFor(
 	data: ToolData,
-	filters: PostFilters,
-): Promise<{ posts: ToolPost[]; window: ReturnType<typeof coverage> }> {
-	if (filters.days && filters.days > READ_DAYS) {
-		const history = await historyPosts({ ...filters, days: filters.days });
-		if (history)
+	days: number | undefined,
+): Promise<{ posts: ToolPost[]; window: Coverage }> {
+	if (!days) return storedPosts(data);
+	const now = Date.now();
+	const period = { from: now - days * DAY_MS, to: now };
+	const stored = storedPeriod(data);
+	if (period.from < stored.from) {
+		const history = await historyPosts(period);
+		if (history) {
+			const oldest = history.posts.at(-1);
 			return {
-				posts: history,
-				window: {
-					from: new Date(Date.now() - filters.days * 86_400_000).toISOString(),
-					to: new Date().toISOString(),
-					readAt: data.readAt,
-				},
+				posts: history.posts,
+				window: coverageOf(
+					history.cut && oldest
+						? { ...period, from: Date.parse(oldest.postedAt) }
+						: period,
+					history.posts,
+				),
 			};
+		}
 	}
+	const { posts } = storedPosts(data, { from: period.from });
 	return {
-		posts: filterPosts(allPosts(data), filters),
-		window: coverage(data),
+		posts,
+		window: coverageOf(
+			{ from: Math.max(period.from, stored.from), to: stored.to },
+			posts,
+		),
 	};
 }
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const DATE_TIME =
+	/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})?$/i;
+
+/** A start or end as an assistant writes it. A date alone is that whole day, and no offset is UTC. */
+function momentOf(value: string, end: boolean): number | null {
+	const text = value.trim();
+	if (DATE.test(text)) {
+		const start = Date.parse(`${text}T00:00:00Z`);
+		return Number.isFinite(start) ? start + (end ? DAY_MS - 1 : 0) : null;
+	}
+	const match = text.match(DATE_TIME);
+	if (!match) return null;
+	const time = Date.parse(match[1] ? text : `${text}Z`);
+	return Number.isFinite(time) ? time : null;
+}
+
+/** The period a search names, or what is wrong with it. */
+function periodOf(
+	input: { from?: string; to?: string; days?: number },
+	now = Date.now(),
+): Period | string {
+	const from = input.from ? momentOf(input.from, false) : undefined;
+	const to = input.to ? momentOf(input.to, true) : undefined;
+	if (from === null || to === null)
+		return "The start or end time isn't one Tradely can read. Use a date such as 2026-12-24, or a time with its offset such as 2026-12-24T09:30-05:00.";
+	const oldest = now - MAX_DAYS * DAY_MS;
+	const end = Math.min(to ?? now, now);
+	const start = from ?? end - (input.days ?? DEFAULT_DAYS) * DAY_MS;
+	if (start > now) return "The start time is in the future.";
+	if (start >= end) return "The start time must be before the end time.";
+	if (end < oldest)
+		return `Tradely answers for the last ${MAX_DAYS} days only, so for posts since ${utcTime(oldest)}.`;
+	return { from: Math.max(start, oldest), to: end };
+}
+
+const invalidRequest = (text: string) => ({
+	isError: true,
+	content: [{ type: "text" as const, text: `${text} No credit was used.` }],
+});
 
 const unavailable = () => ({
 	isError: true,
@@ -181,9 +277,21 @@ const outOfCredits = (balance: CreditBalance): ToolResult => ({
 	structuredContent: { paywall: true, ...plansContent(balance) },
 });
 
+const withNote = (
+	result: ToolResult,
+	text: string,
+	credits: { used: number; remaining?: number; resetsAt?: string },
+): ToolResult => ({
+	...result,
+	content: [...result.content, { type: "text", text }],
+	...(result.structuredContent
+		? { structuredContent: { ...result.structuredContent, credits } }
+		: {}),
+});
+
 /**
- * Runs a trader-data tool against the account's credits. `run` says whether it found anything: a
- * request that fails or finds nothing gives its credit back.
+ * Runs a trader-data tool against the account's credits, and says what it used and what is left.
+ * `run` says whether it found anything: a request that fails or finds nothing gives its credit back.
  */
 async function metered(
 	account: string | null,
@@ -219,26 +327,26 @@ async function metered(
 	const { result, found } = answer;
 	if (result.isError || !found) {
 		await giveBack();
-		return result;
+		return result.isError
+			? result
+			: withNote(result, "This request found nothing, so it used no credit.", {
+					used: 0,
+				});
 	}
-	if (balance.remaining > MCP_PLANS.lowCredits) return result;
-	return {
-		...result,
-		content: [
-			...result.content,
-			{
-				type: "text",
-				text: `${balanceLine(balance)}${balance.plan === "free" ? ` ${pro}: ${PRICING_URL}` : ""}`,
-			},
-		],
-	};
+	const low =
+		balance.remaining <= MCP_PLANS.lowCredits && balance.plan === "free";
+	return withNote(
+		result,
+		`This answer used 1 credit. ${balanceLine(balance)}${low ? ` ${pro}: ${PRICING_URL}` : ""}`,
+		{ used: 1, remaining: balance.remaining, resetsAt: balance.resetsAt },
+	);
 }
 
 export function createTradelyMcpServer(account: string | null = null) {
 	const server = new McpServer(
-		{ name: "tradely", title: "Tradely", version: "3.3.0" },
+		{ name: "tradely", title: "Tradely", version: "3.4.0" },
 		{
-			instructions: `Tradely shows what options traders on X and Reddit are saying, by ticker and by trader. When someone asks what traders are talking about today, or wants to see what Tradely offers, call get_daily_preview, which uses no credits. When someone asks what traders think about a ticker, call get_ticker_sentiment, then get_trader_posts for the posts behind it. When someone asks who to follow or about one trader, call list_traders or get_trader. Always say which dates the posts cover and link the original posts. Posts are traders' public opinions, not investment advice. Apart from the daily preview, trader data uses the person's Tradely credits, one for each answered request; every account gets ${MCP_PLANS.freeCredits} free credits a month. When someone asks about their credits or Tradely's plans, or a result says the credits are used up, call show_plans. Tradely also has a free visual options course: when someone wants to learn an options concept that show_lesson covers, call show_lesson; for other concepts, call list_lessons and point to the matching lesson's link.`,
+			instructions: `Tradely shows what options traders on X and Reddit are saying, by ticker and by trader. When someone asks what traders are talking about today, or wants to see what Tradely offers, call get_daily_preview, which uses no credits. When someone asks what traders think about a ticker, call get_ticker_sentiment, then get_trader_posts for the posts behind it. For everything posted in a day or another period, call get_trader_posts with from and to, then again with each answer's cursor until there is none; those further pages use no extra credit up to ${MCP_PLANS.postsPerCredit} posts. When someone asks who to follow or about one trader, call list_traders or get_trader. Always say which dates the posts cover and link the original posts. When you give a bullish share, say how many posts it counts and how many were neutral or mixed. Posts are traders' public opinions, not investment advice. Apart from the daily preview, trader data uses the person's Tradely credits, one for each answered request; every account gets ${MCP_PLANS.freeCredits} free credits a month. When someone asks about their credits or Tradely's plans, or a result says the credits are used up, call show_plans. Tradely also has a free visual options course: when someone wants to learn an options concept that show_lesson covers, call show_lesson; for other concepts, call list_lessons and point to the matching lesson's link.`,
 		},
 	);
 
@@ -325,8 +433,7 @@ export function createTradelyMcpServer(account: string | null = null) {
 		"get_trader_posts",
 		{
 			title: "Get options traders' posts",
-			description:
-				"Recent posts by options traders on X and Reddit that Tradely collects every weekday, newest first: author, date, topic (fundamentals, technicals or options_flow), tickers, the trader's bias (bullish, bearish, neutral or mixed; X only), a short excerpt and a link to the original. Filter by ticker, topic, bias, source or trader. Use it when someone asks what traders are posting about a stock or the market. Uses one Tradely credit. Not investment advice.",
+			description: `Posts by options traders on X and Reddit that Tradely collects every weekday: author, time, topic (fundamentals, technicals or options_flow), tickers, language, the trader's bias (bullish, bearish, neutral or mixed; X only), a short excerpt that keeps key figures, and a link to the original. Filter by ticker, topic, bias, source, trader, language, and start and end time; sort by latest or most viewed. Use it when someone asks what traders are posting about a stock or the market. When more posts match than fit in one answer, the answer has a cursor for the next page. Uses one Tradely credit for a search and its further pages, up to ${MCP_PLANS.postsPerCredit} posts. Not investment advice.`,
 			inputSchema: z.object({
 				ticker: z
 					.string()
@@ -341,6 +448,28 @@ export function createTradelyMcpServer(account: string | null = null) {
 					.max(60)
 					.optional()
 					.describe("A handle, such as @unusual_whales or u/someone."),
+				languages: z
+					.array(z.string().regex(/^(?:[a-zA-Z]{2,3}|other)$/))
+					.min(1)
+					.max(10)
+					.optional()
+					.describe(
+						'Only posts in these languages, as codes, such as ["en"] or ["en", "zh"]. Without it, posts in every language.',
+					),
+				from: z
+					.string()
+					.max(40)
+					.optional()
+					.describe(
+						"Only posts from this time on, up to 90 days back: a date (that day in UTC) or a time with its offset, such as 2026-12-24T00:00-08:00.",
+					),
+				to: z
+					.string()
+					.max(40)
+					.optional()
+					.describe(
+						"Only posts up to this time, written like from. A date includes that whole day. Without it, up to now.",
+					),
 				days: z
 					.number()
 					.int()
@@ -348,44 +477,148 @@ export function createTradelyMcpServer(account: string | null = null) {
 					.max(MAX_DAYS)
 					.optional()
 					.describe(
-						"Only posts from the last this many days, up to 90. Without it, the latest read (about the last week).",
+						`Instead of from: only posts from the last this many days, up to 90. Without from or days, the last ${DEFAULT_DAYS} days.`,
 					),
-				limit: z.number().int().min(1).max(50).default(20),
+				sort: z
+					.enum(["latest", "views"])
+					.optional()
+					.describe(
+						"latest (the default) puts the newest first; views puts the most viewed first. Reddit gives no view counts, so its posts come last by views.",
+					),
+				limit: z
+					.number()
+					.int()
+					.min(1)
+					.max(50)
+					.optional()
+					.describe("Posts in one answer, up to 50. Without it, 20."),
+				cursor: z
+					.string()
+					.max(2_000)
+					.optional()
+					.describe(
+						"The cursor from the answer before, copied exactly, for the next page of the same search. The search's own filters and order apply, so only limit can be given with it.",
+					),
 			}),
 			annotations: { ...readOnly, title: "Get options traders' posts" },
 		},
-		async ({ limit, ...filters }) => {
+		async ({ limit, cursor, sort, from, to, days, languages, ...filters }) => {
 			logToolCall("get_trader_posts", {
 				ticker: filters.ticker ?? "",
 				topic: filters.topic ?? "",
 				bias: filters.bias ?? "",
 				source: filters.source ?? "",
+				sort: sort ?? "",
+				page: cursor ? "next" : "first",
 			});
-			return metered(account, async () => {
-				const data = await traderData();
-				if (!data) return { result: unavailable(), found: false };
-				const found = await postsFor(data, filters);
-				const posts = found.posts.slice(0, limit);
-				const { window } = found;
+			const before = cursor ? openCursor(cursor, account) : null;
+			if (cursor && !before)
+				return invalidRequest(
+					"This cursor doesn't work: it was changed, or it is more than a day old. Copy it exactly from the last answer, or search again without it.",
+				);
+			let search: Pick<PostCursor, "f" | "s">;
+			if (before) search = before;
+			else {
+				const period = periodOf({ from, to, days });
+				if (typeof period === "string") return invalidRequest(period);
+				search = {
+					f: {
+						...filters,
+						...(languages
+							? { languages: languages.map((code) => code.toLowerCase()) }
+							: {}),
+						...period,
+					},
+					s: sort ?? "latest",
+				};
+			}
+			// The credit that opened the search covers its next pages, up to its number of posts.
+			const covered =
+				before && before.c < MCP_PLANS.postsPerCredit
+					? MCP_PLANS.postsPerCredit - before.c
+					: 0;
+			const size = limit ?? before?.l ?? 20;
+			const page = {
+				sort: search.s,
+				limit: covered ? Math.min(size, covered) : size,
+				after: before?.k ?? null,
+			};
+			const run = async (): Promise<{
+				result: ToolResult;
+				found: boolean;
+			}> => {
+				let period: Period = search.f;
+				let found = await searchPosts(search.f, page);
+				if (!found) {
+					const data = await traderData();
+					if (!data) return { result: unavailable(), found: false };
+					const stored = storedPeriod(data);
+					period = {
+						from: Math.max(period.from, stored.from),
+						to: Math.min(period.to, stored.to),
+					};
+					found = pageOf(storedPosts(data, search.f).posts, page);
+				}
+				const { posts, next } = found;
+				const shown = (before?.n ?? 0) + posts.length;
+				const total = Math.max(before?.t ?? found.total ?? 0, shown);
+				const nextCursor = next
+					? sealCursor(
+							{
+								f: search.f,
+								s: search.s,
+								l: size,
+								k: [...next],
+								n: shown,
+								t: total,
+								c: (covered ? (before?.c ?? 0) : 0) + posts.length,
+							},
+							account,
+						)
+					: null;
+				const window = coverageOf(period, posts);
+				const order =
+					search.s === "views" ? "most viewed first" : "newest first";
 				return {
 					found: posts.length > 0,
 					result: {
 						content: [
 							{
-								type: "text",
+								type: "text" as const,
 								text: [
-									`Tradely trader posts (${posts.length} shown, posts from ${window.from.slice(0, 10)} to ${window.to.slice(0, 10)}). Browse them at ${POSTS_URL}`,
-									...(posts.length
-										? posts.map(postLine)
-										: ["No posts match these filters in this window."]),
+									posts.length
+										? `Tradely trader posts ${shown - posts.length + 1} to ${shown} of ${total}, ${order}, posted ${periodText(window)}. Browse them at ${POSTS_URL}`
+										: `No ${before ? "more " : ""}posts match these filters from ${periodText(window)}.`,
+									...posts.map(postLine),
+									...(nextCursor
+										? [
+												`More posts match. For the next page, call get_trader_posts with cursor: ${nextCursor}`,
+											]
+										: []),
 									POSTS_NOT_ADVICE,
 								].join("\n"),
 							},
 						],
-						structuredContent: { coverage: window, posts },
+						structuredContent: {
+							coverage: window,
+							total,
+							shown,
+							sort: search.s,
+							posts,
+							nextCursor,
+						},
 					},
 				};
-			});
+			};
+			if (!covered) return metered(account, run);
+			const { result } = await run();
+			return result.isError || !account
+				? result
+				: withNote(
+						result,
+						"This page belongs to a search already paid for, so it used no credit.",
+						{ used: 0 },
+					);
 		},
 	);
 
@@ -394,7 +627,7 @@ export function createTradelyMcpServer(account: string | null = null) {
 		{
 			title: "Get traders' sentiment on a ticker",
 			description:
-				"How tracked options traders on X and Reddit see one ticker right now: how many posts and traders mention it, the bullish, bearish, neutral and mixed counts (from X posts), the share that is bullish, its mindshare (its share of all ticker mentions in the window, and its rank), and the most-engaged posts. Use it for questions like 'what do traders think about TSLA?'. Uses one Tradely credit. Not investment advice.",
+				"How tracked options traders on X and Reddit see one ticker right now: how many posts and traders mention it, the bullish, bearish, neutral and mixed counts (from X posts), the bullish share of the posts that took a side with how many those were, its mindshare (its share of all ticker mentions in the window, and its rank), and the most-engaged posts. Use it for questions like 'what do traders think about TSLA?'. Uses one Tradely credit. Not investment advice.",
 			inputSchema: z.object({
 				ticker: z.string().min(1).max(12).describe("A ticker such as NVDA."),
 				days: z
@@ -404,7 +637,7 @@ export function createTradelyMcpServer(account: string | null = null) {
 					.max(MAX_DAYS)
 					.optional()
 					.describe(
-						"The period in days, up to 90. Without it, the latest read (about the last week).",
+						`The period in days, up to 90. Without it, the last ${DEFAULT_DAYS} days.`,
 					),
 			}),
 			annotations: { ...readOnly, title: "Get traders' sentiment on a ticker" },
@@ -414,8 +647,14 @@ export function createTradelyMcpServer(account: string | null = null) {
 			return metered(account, async () => {
 				const data = await traderData();
 				if (!data) return { result: unavailable(), found: false };
-				const { posts, window } = await postsFor(data, { days });
-				const result = tickerSentiment(posts, ticker);
+				const { posts, window } = await postsFor(data, days);
+				const { bullishShare, ...result } = tickerSentiment(posts, ticker);
+				const { bullish, bearish, neutral, mixed } = result.bias;
+				const tookSide = bullish + bearish;
+				const noSide = neutral + mixed;
+				const biasLine = tookSide
+					? `Of the ${tookSide} X post${tookSide === 1 ? "" : "s"} that took a side, ${Math.round((bullishShare ?? 0) * 100)}% were bullish; ${noSide} more were neutral or mixed`
+					: `No X post took a bullish or bearish side; ${noSide} were neutral or mixed`;
 				const share = (value: number | null) =>
 					value === null ? "n/a" : `${Math.round(value * 100)}%`;
 				const leaders = topTickers(posts, 5)
@@ -428,9 +667,9 @@ export function createTradelyMcpServer(account: string | null = null) {
 							{
 								type: "text",
 								text: [
-									`$${result.ticker} among tracked options traders, posts from ${window.from.slice(0, 10)} to ${window.to.slice(0, 10)}:`,
+									`$${result.ticker} among tracked options traders, posts from ${periodText(window)}:`,
 									`- ${result.posts} posts by ${result.traders} traders`,
-									`- Bias (X posts): ${result.bias.bullish} bullish, ${result.bias.bearish} bearish, ${result.bias.neutral} neutral, ${result.bias.mixed} mixed; bullish share ${share(result.bullishShare)}`,
+									`- Bias (X posts): ${bullish} bullish, ${bearish} bearish, ${neutral} neutral, ${mixed} mixed. ${biasLine}.`,
 									`- Mindshare: ${share(result.mindshare)} of ticker mentions${result.mindshareRank ? `, rank #${result.mindshareRank}` : ""}. Most mentioned: ${leaders || "none"}`,
 									...(result.top.length
 										? ["Most-engaged posts:", ...result.top.map(postLine)]
@@ -440,7 +679,13 @@ export function createTradelyMcpServer(account: string | null = null) {
 								].join("\n"),
 							},
 						],
-						structuredContent: { coverage: window, ...result },
+						structuredContent: {
+							coverage: window,
+							...result,
+							bullishShareOfPostsTakingASide: bullishShare,
+							postsTakingASide: tookSide,
+							neutralOrMixedPosts: noSide,
+						},
 					},
 				};
 			});
@@ -472,11 +717,11 @@ export function createTradelyMcpServer(account: string | null = null) {
 			return metered(account, async () => {
 				const data = await traderData();
 				if (!data) return { result: unavailable(), found: false };
+				const { posts, window } = storedPosts(data, filters);
 				const traders = sortTraders(
-					tradersFrom(filterPosts(allPosts(data), filters), data.x.profiles),
+					tradersFrom(posts, data.x.profiles),
 					sort,
 				).slice(0, limit);
-				const window = coverage(data);
 				return {
 					found: traders.length > 0,
 					result: {
@@ -484,7 +729,7 @@ export function createTradelyMcpServer(account: string | null = null) {
 							{
 								type: "text",
 								text: [
-									`Options traders Tradely tracks (${traders.length} shown, by ${sort}, posts from ${window.from.slice(0, 10)} to ${window.to.slice(0, 10)}). Full list: ${TRADERS_URL}`,
+									`Options traders Tradely tracks (${traders.length} shown, by ${sort}, posts from ${periodText(window)}). Full list: ${TRADERS_URL}`,
 									...(traders.length
 										? traders.map(traderLine)
 										: ["No traders match these filters in this window."]),
@@ -520,9 +765,11 @@ export function createTradelyMcpServer(account: string | null = null) {
 			return metered(account, async () => {
 				const data = await traderData();
 				if (!data) return { result: unavailable(), found: false };
-				const posts = filterPosts(allPosts(data), { trader: handle, source });
+				const { posts, window } = storedPosts(data, {
+					trader: handle,
+					source,
+				});
 				const trader = tradersFrom(posts, data.x.profiles)[0];
-				const window = coverage(data);
 				if (!trader)
 					return {
 						found: false,
@@ -530,7 +777,7 @@ export function createTradelyMcpServer(account: string | null = null) {
 							content: [
 								{
 									type: "text",
-									text: `Tradely has no posts from ${handle} between ${window.from.slice(0, 10)} and ${window.to.slice(0, 10)}. Try list_traders to see who it tracks.`,
+									text: `Tradely has no posts from ${handle} from ${periodText(window)}. Try list_traders to see who it tracks.`,
 								},
 							],
 						},
@@ -543,7 +790,7 @@ export function createTradelyMcpServer(account: string | null = null) {
 								type: "text",
 								text: [
 									traderLine(trader),
-									"Recent posts:",
+									`Posts from ${periodText(window)}, newest first:`,
 									...posts.slice(0, limit).map(postLine),
 									POSTS_NOT_ADVICE,
 								].join("\n"),
@@ -577,16 +824,14 @@ export function createTradelyMcpServer(account: string | null = null) {
 			const data = await traderData();
 			const preview = data && dailyPreview(allPosts(data));
 			if (!preview?.tickers.length) return unavailable();
-			const time = (value: string) =>
-				`${value.slice(0, 16).replace("T", " ")} UTC`;
 			return {
 				content: [
 					{
 						type: "text",
 						text: [
-							`Most-discussed tickers among tracked options traders, posts from ${time(preview.coverage.from)} to ${time(preview.coverage.to)} (index tickers left out):`,
+							`Most-discussed tickers among tracked options traders, posts from ${periodText(preview.coverage)} (index tickers left out):`,
 							...preview.tickers.flatMap((item, index) => [
-								`${index + 1}. $${item.ticker}: ${item.posts} posts by ${item.traders} traders; ${item.bullish} bullish, ${item.bearish} bearish (X posts)`,
+								`${index + 1}. $${item.ticker}: ${item.posts} posts by ${item.traders} traders; ${item.bullish} bullish, ${item.bearish} bearish, ${item.neutralOrMixed} neutral or mixed (X posts)`,
 								...(item.post ? [postLine(item.post)] : []),
 							]),
 							`More: ${POSTS_URL}`,
@@ -624,6 +869,7 @@ export function createTradelyMcpServer(account: string | null = null) {
 							`- Free: ${MCP_PLANS.freeCredits} credits every month with a Tradely account. No card needed.`,
 							`- Pro: ${pro.replace("Tradely Pro is ", "")}. Cancel any time.`,
 							"One credit is one answered request for trader posts, ticker sentiment or trader profiles. Requests that fail or find nothing use none, and lessons are always free.",
+							`A post search's further pages use none either, up to ${MCP_PLANS.postsPerCredit} posts.`,
 							"get_daily_preview uses no credits.",
 							`Plans and questions: ${PRICING_URL}`,
 						].join("\n"),

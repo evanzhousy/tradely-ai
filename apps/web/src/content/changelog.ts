@@ -1,6 +1,36 @@
 /** Newest first. Add a dated entry here when a user-facing update is ready. */
 export const changelog = [
 	{
+		id: "2026-12-25-full-day-searches",
+		date: "2026-12-25",
+		dateLabel: "December 25, 2026",
+		title: "Whole days of posts, and clearer numbers, in your assistant",
+		summary:
+			"Ask Claude for every post from a day or any period in the last 90 days. You can now pick languages and sort by views, and sentiment says how many posts it counts.",
+		changes: [
+			{
+				title: "Start and end times, page by page",
+				description:
+					"A post search takes a start and an end time. When more than 50 posts match, your assistant can get the next page, and further pages of the same search use no extra credit up to 500 posts.",
+			},
+			{
+				title: "Languages and views",
+				description:
+					"Ask for posts in English only, or any languages you read, and for the most viewed first.",
+			},
+			{
+				title: "Numbers that say what they count",
+				description:
+					"A bullish share now comes with how many posts took a side and how many were neutral or mixed. Each answer gives the period it really covers, and how many credits you have left.",
+			},
+			{
+				title: "Excerpts that keep the figures",
+				description:
+					"An excerpt of a long post now includes later lines with strikes, prices and expiries. The full post is one link away.",
+			},
+		],
+	},
+	{
 		id: "2026-12-25-monthly-free-credits",
 		date: "2026-12-25",
 		dateLabel: "December 25, 2026",
