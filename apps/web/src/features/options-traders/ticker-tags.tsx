@@ -1,7 +1,7 @@
 import { cn } from "@tradely/ui/lib/utils";
 import { useEffect, useRef, useState } from "react";
 import { AppLink } from "@/components/app-link";
-import { listedSymbol, TradingViewTag } from "@/components/tradingview-tag";
+import { canTag, TradingViewTag } from "@/components/tradingview-tag";
 import { useUiText } from "./ui-text";
 
 /** The most of a card's tickers that get TradingView's tag; a post that lists dozens keeps the rest plain. */
@@ -47,15 +47,7 @@ function PlainTag({
  * has drawn, every slot keeps a pill's size, so later cards don't move. TradingView's tag can't be
  * reached by keyboard, so the plain link stays for it.
  */
-function LiveTag({
-	ticker,
-	symbol,
-	near,
-}: {
-	ticker: string;
-	symbol: string;
-	near: boolean;
-}) {
+function LiveTag({ ticker, near }: { ticker: string; near: boolean }) {
 	const [ready, setReady] = useState(false);
 	return (
 		<span className="ticker-slot">
@@ -65,7 +57,7 @@ function LiveTag({
 			/>
 			{near ? (
 				<span className={ready ? undefined : "ticker-slot-waiting"}>
-					<TradingViewTag ticker={ticker} symbol={symbol} onReady={setReady} />
+					<TradingViewTag ticker={ticker} onReady={setReady} />
 				</span>
 			) : null}
 		</span>
@@ -98,14 +90,13 @@ export function TickerTags({
 			<span lang={lang} className="sr-only">
 				{t("optionsTraders.filedUnder")}{" "}
 			</span>
-			{tickers.map((ticker, index) => {
-				const symbol = index < LIVE_TAGS ? listedSymbol(ticker) : null;
-				return symbol ? (
-					<LiveTag key={ticker} ticker={ticker} symbol={symbol} near={near} />
+			{tickers.map((ticker, index) =>
+				index < LIVE_TAGS && canTag(ticker) ? (
+					<LiveTag key={ticker} ticker={ticker} near={near} />
 				) : (
 					<PlainTag key={ticker} ticker={ticker} />
-				);
-			})}
+				),
+			)}
 			{labels.map((label) => (
 				<span key={label} lang={lang} className="feed-tag">
 					{label}

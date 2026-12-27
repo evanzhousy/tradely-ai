@@ -75,6 +75,9 @@ Rules: [Trader posts](../../../wiki/ops-domain-invariant.md#trader-posts).
 | FEED-008 | P1 | Open `/options-traders/reddit`, `/options-traders/youtube` and `/options-traders/traders`. | Posts, videos and traders link to their originals. The Reddit and YouTube pages have `noindex, follow`. |
 | FEED-009 | P1 | Open `/tickers/nvda`, then a ticker nobody posted about. | The first redirects to `/tickers/NVDA` and shows dates covered, counts, stated views and linked posts. The second says that nobody posted, with a way back, and has `noindex`. |
 | FEED-010 | P1 | On a ticker page, block TradingView's quote, then its chart, then both. | Each missing widget gets its own notice, both together get one, and the TradingView link still works. |
+| FEED-011 | P1 | Open `/`, `/tools` and `/pricing`, rest the mouse on a ticker in the tape above the header and use its button. Then open `/auth/sign-in` and a lesson. Repeat with reduced motion. | TradingView's tape runs above the header with S&P 500, Nasdaq 100, VIX and Bitcoin first, then the tickers the posts name most, and no error slot. The button opens Tradely's page for the ticker. Sign-in and lessons have no tape. With reduced motion it stands still. |
+| FEED-012 | P1 | In the header search type `N`, then `S`. Choose with the arrow keys and Enter, and separately by clicking a tag. Repeat in the phone menu. | Stocks and funds show TradingView's logo, symbol and day's move; SPX, NDX, NQ and ES stay plain. Both ways open the ticker's page. |
+| FEED-013 | P1 | Block `*.tradingview.com` and `*.tradingview-widget.com`, then open `/tools` and search. Separately, block only TradingView's quote connection. | The tape's strip closes, at once or within 10 seconds, and search keeps plain names. |
 
 ### CONN — Connector, sign-in and credits
 

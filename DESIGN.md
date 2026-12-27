@@ -224,6 +224,8 @@ The base radius is 10px. Buttons, chips, cards, media frames, and sheets extend 
 
 ### Navigation
 
+TradingView's ticker tape runs above the header on every page except lessons, sign-in, consent and `/house`. It scrolls away; the header stays. Its colors and logos are market data, not decoration.
+
 The 64px sticky header uses the Night Scholar Owl mark with the indivisible `Tradely.ai` wordmark, low-contrast links, one partnered-tool action, theme control, and account state. The complete wordmark yields to the standalone mark on small screens. Active links become foreground rather than gaining a decorative underline. Mobile navigation is a right-side sheet with the same order and language.
 
 ### Lesson Path

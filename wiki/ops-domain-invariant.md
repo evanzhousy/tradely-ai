@@ -24,6 +24,7 @@ are under `apps/web/src/`. The repository has no unit tests, so every check is a
 | P7 | The home feed opens on the 24 hours ending at the newest post, newest first. Older posts load on request, back to 90 days | `LATEST_HOURS` in `features/options-traders/model.ts`; `OLDER_MAX_DAYS` in `feed-model.ts` | Open `/`, then "Show older posts" |
 | P8 | Every post links to its original. The connector's answers state the dates covered and that they are not advice | `coverageOf()` and the tool texts in `server/mcp.server.ts` | Call a trader tool: links, dates and the notice are present |
 | P9 | The Reddit and YouTube feed pages stay out of search until the owner decides otherwise | `index: false` entries in `seo/pages.ts` | View source: `noindex, follow` |
+| P10 | TradingView's free widgets show US stocks 15 minutes late; only crypto and brokers' index prices stream in real time. Never call a stock price there live, and keep TradingView's credit line. Ask its tags for a US listing (`NASDAQ:NVDA`), never a bare name: bare `SPX` draws a German listing of SpaceX | `components/market-tape.tsx`; `components/tradingview-tag.tsx`; TradingView's [widget data FAQ](https://www.tradingview.com/widget-docs/faq/data/) | Open `/`: delayed quotes in the tape carry a "D" and its credit line shows |
 
 ## Connector, credits and Pro
 
