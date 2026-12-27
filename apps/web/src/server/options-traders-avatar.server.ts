@@ -9,6 +9,9 @@ const HANDLE = /^[A-Za-z0-9_]{1,15}$/;
 /** X's own image host; any other link in Tradely Posts is never fetched. */
 const AVATAR_HOST = "pbs.twimg.com";
 const YOUTUBE_AVATAR_HOST = "yt3.ggpht.com";
+const YOUTUBE_VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
+/** 640 px wide, which not every video has, then the 480 px one each has. */
+const YOUTUBE_THUMBNAILS = ["sddefault", "hqdefault"];
 const SIZE_SUFFIX =
 	/_(?:normal|bigger|mini|x96|200x200|400x400)(\.[A-Za-z]+)?$/;
 const IMAGE_TYPES = new Set([
@@ -170,4 +173,28 @@ export async function youtubeAvatarResponse(
 	return fetched.kind === "missing"
 		? noImage(404, MISSING_S_MAXAGE)
 		: noImage(502, fetched.sMaxAge);
+}
+
+/** YouTube's thumbnail for a video Tradely lists; any other video's id is answered 404 unasked. */
+export async function youtubeThumbnailResponse(
+	videoId: string,
+): Promise<Response> {
+	if (!YOUTUBE_VIDEO_ID.test(videoId)) return noImage(404, 3600);
+	const state = await loadStore({ wait: false });
+	if (state.kind !== "ready") return noImage(404, 60);
+	const { youtube, home } = state.data;
+	const listed =
+		youtube.posts.some((post) => post.id === videoId) ||
+		home.posts.some(
+			(item) => item.source === "youtube" && item.post.id === videoId,
+		);
+	if (!listed) return noImage(404, MISSING_S_MAXAGE);
+	for (const name of YOUTUBE_THUMBNAILS) {
+		const fetched = await fetchImage(
+			`https://i.ytimg.com/vi/${videoId}/${name}.jpg`,
+		);
+		if (fetched.kind === "image") return imageResponse(fetched);
+		if (fetched.kind === "failed") return noImage(502, fetched.sMaxAge);
+	}
+	return noImage(404, MISSING_S_MAXAGE);
 }

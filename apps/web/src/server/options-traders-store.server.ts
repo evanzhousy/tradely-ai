@@ -981,7 +981,14 @@ export async function loadRedditPage(): Promise<PageData<RedditSnapshot>> {
 
 /** The summaries are Chinese, so only a reader in Chinese is sent them. */
 export async function loadYouTubePage(): Promise<PageData<YouTubeSnapshot>> {
-	const result = await pageData((data) => data.youtube);
+	const result = await pageData(({ youtube, avatars }) => ({
+		...youtube,
+		posts: youtube.posts.map((post) =>
+			avatars[youtubeAvatarKey(post.channelId)]
+				? { ...post, avatar: youtubeAvatarPath(post.channelId) }
+				: post,
+		),
+	}));
 	if (result.state !== "ready" || resolveLocale() === "zh") return result;
 	return {
 		...result,
