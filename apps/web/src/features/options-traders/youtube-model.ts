@@ -19,6 +19,8 @@ export type YouTubePost = {
 	channelId: string;
 	/** The channel's page, or null when the stored handle can't be turned into a working link. */
 	channelUrl: string | null;
+	/** Tradely's own path for the channel's picture; only the YouTube page's posts carry it. */
+	avatar?: string;
 	title: string;
 	/** Tradely's Chinese summary; a page gets it only when it is read in Chinese. */
 	summary?: string;
@@ -75,6 +77,7 @@ export type ChannelCount = {
 	id: string;
 	name: string;
 	url: string | null;
+	avatar?: string;
 	count: number;
 };
 
@@ -89,6 +92,7 @@ export function channelCounts(posts: readonly YouTubePost[]): ChannelCount[] {
 				id: post.channelId,
 				name: post.channel,
 				url: post.channelUrl,
+				avatar: post.avatar,
 				count: 1,
 				latest: posted,
 			});
@@ -101,7 +105,10 @@ export function channelCounts(posts: readonly YouTubePost[]): ChannelCount[] {
 			known.url = post.channelUrl ?? known.url;
 		}
 	}
-	return [...channels.values()]
-		.map(({ latest: _latest, ...channel }) => channel)
-		.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+	return (
+		[...channels.values()]
+			.map(({ latest: _latest, ...channel }) => channel)
+			// By code unit, not localeCompare: Node and browsers order Chinese names differently.
+			.sort((a, b) => b.count - a.count || (a.name < b.name ? -1 : 1))
+	);
 }

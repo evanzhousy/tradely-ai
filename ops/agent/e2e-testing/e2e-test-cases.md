@@ -82,6 +82,7 @@ Rules: [Trader posts](../../../wiki/ops-domain-invariant.md#trader-posts).
 | FEED-015 | P1 | On `/`, choose X, YouTube and Reddit, then each sort. | The list, the ticker shares and the posts keep to the chosen source. Reach orders by views (Reddit: upvotes), Posts by number, Latest by time. Ranks do not change with the sort. |
 | FEED-016 | P1 | On `/`, pick a trader, then one of their tickers, then a ticker outside the panel's eight. Close each. Repeat by keyboard and on a phone. | A trader opens their week and their posts. A ticker filters the list, opens who named it by source, and shows its posts. On a phone a picked trader's card scrolls into view. Closing returns to the full list. |
 | FEED-017 | P1 | On `/`, make the request for a pick fail, then retry. | A message and a retry replace the posts; the list and the panel stay. |
+| FEED-018 | P1 | Open `/` and `/options-traders/youtube` on a desktop and a phone. Then make one thumbnail request fail. | Every video shows its own thumbnail without black bars, and clicking it opens the video. Channels show their pictures. The card with the failed thumbnail closes the gap and keeps its title and link. |
 
 ### CONN — Connector, sign-in and credits
 
