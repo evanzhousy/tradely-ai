@@ -41,7 +41,7 @@ function MarketNotice({ children }: { children: ReactNode }) {
 }
 
 /**
- * TradingView's quote and chart for the ticker: its logo, live price, day's move and price history.
+ * TradingView's quote and chart for the ticker: its logo, price, day's move and price history.
  * Each widget that can't draw gets its own notice in its place; when both fail, one notice says so.
  */
 function Market({ symbol }: { symbol: string }) {
@@ -63,8 +63,8 @@ function Market({ symbol }: { symbol: string }) {
 				fallback={
 					<MarketNotice>
 						{both
-							? `TradingView's live quote and price chart for $${symbol} didn't load in this browser.`
-							: `TradingView's live quote for $${symbol} didn't load in this browser.`}
+							? `TradingView's quote and price chart for $${symbol} didn't load in this browser.`
+							: `TradingView's quote for $${symbol} didn't load in this browser.`}
 					</MarketNotice>
 				}
 			/>
@@ -95,7 +95,7 @@ function Market({ symbol }: { symbol: string }) {
 				}
 			/>
 			<p className="text-muted-foreground text-xs">
-				Quote and chart by TradingView.{" "}
+				Quote and chart by TradingView; US stocks are delayed 15 minutes.{" "}
 				<a
 					href={tradingViewUrl(symbol)}
 					target="_blank"

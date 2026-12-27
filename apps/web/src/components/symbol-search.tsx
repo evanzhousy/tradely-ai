@@ -4,9 +4,8 @@ import { SearchIcon } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { useI18n } from "@/i18n/provider";
-import { getTickerIndex } from "@/server/tickers";
-
-type Item = { ticker: string; posts: number };
+import { loadTickerIndex, type TickerCount } from "@/lib/ticker-index";
+import { canTag, TradingViewTag } from "./tradingview-tag";
 
 /** Suggestions shown at once. */
 const MAX_SUGGESTIONS = 8;
@@ -15,15 +14,38 @@ const SYMBOL = /^[A-Z0-9.]{1,10}$/;
 const normal = (value: string) =>
 	value.trim().toUpperCase().replace(/^\$/u, "");
 
-// One list for every search box on the page, fetched the first time a reader focuses one.
-let index: Promise<Item[]> | undefined;
-const loadIndex = () => {
-	index ??= getTickerIndex().catch(() => {
-		index = undefined;
-		return [];
-	});
-	return index;
-};
+/**
+ * A suggestion's name: TradingView's tag (logo, symbol, day's move) once it has drawn, the plain ticker
+ * until then and wherever TradingView can't show one. The row takes every click, and its hidden text
+ * names it to screen readers.
+ */
+function SuggestionTicker({ ticker }: { ticker: string }) {
+	const [ready, setReady] = useState(false);
+	return (
+		<span className="relative flex h-[34px] items-center">
+			<span
+				className={
+					ready
+						? "sr-only"
+						: "flex h-full items-center rounded-full bg-foreground/5 px-3 font-medium"
+				}
+			>
+				{ticker}
+			</span>
+			{canTag(ticker) ? (
+				<span
+					aria-hidden="true"
+					className={cn(
+						"pointer-events-none",
+						!ready && "invisible absolute start-0",
+					)}
+				>
+					<TradingViewTag ticker={ticker} onReady={setReady} />
+				</span>
+			) : null}
+		</span>
+	);
+}
 
 /**
  * A ticker search like a charting site's: type a symbol, pick a suggestion (or press Enter) and its
@@ -44,7 +66,7 @@ export function SymbolSearch({
 	const navigate = useNavigate();
 	const id = useId();
 	const input = useRef<HTMLInputElement>(null);
-	const [items, setItems] = useState<Item[]>([]);
+	const [items, setItems] = useState<TickerCount[]>([]);
 	const [query, setQuery] = useState("");
 	const [open, setOpen] = useState(false);
 	const [active, setActive] = useState(0);
@@ -150,7 +172,7 @@ export function SymbolSearch({
 				placeholder={t("nav.symbolSearchPlaceholder")}
 				value={query}
 				onFocus={() => {
-					void loadIndex().then(setItems);
+					void loadTickerIndex().then(setItems);
 					if (query) setOpen(true);
 				}}
 				onChange={(event) => {
@@ -176,7 +198,7 @@ export function SymbolSearch({
 				role="listbox"
 				aria-label={t("nav.symbolSearch")}
 				hidden={!showList}
-				className="absolute inset-x-0 top-full z-50 mt-1 overflow-hidden rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-lg"
+				className="absolute end-0 top-full z-50 mt-1 w-full min-w-[17rem] overflow-hidden rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-lg"
 			>
 				{suggestions.map((item, index) => (
 					<div
@@ -192,11 +214,11 @@ export function SymbolSearch({
 						}}
 						onMouseEnter={() => setActive(index)}
 						className={cn(
-							"flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-sm",
+							"flex cursor-pointer items-center justify-between gap-3 rounded-lg px-1.5 py-1 pe-2.5 text-sm",
 							index === active && "bg-muted",
 						)}
 					>
-						<span className="font-mono font-semibold">{item.ticker}</span>
+						<SuggestionTicker ticker={item.ticker} />
 						<span className="text-muted-foreground text-xs tabular-nums">
 							{postsLabel(item.posts)}
 						</span>

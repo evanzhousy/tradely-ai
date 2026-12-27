@@ -21,7 +21,7 @@ import {
 	SourceUnavailableNotice,
 } from "./snapshot-ui";
 import { useUiText } from "./ui-text";
-import { FeedFilterBar, FeedTickerTape, useFeed, XFeed } from "./x-feed";
+import { FeedFilterBar, useFeed, XFeed } from "./x-feed";
 
 const TITLE = "What options traders are saying";
 const DESCRIPTION =
@@ -231,7 +231,6 @@ function TradersPage({ page, listed }: { page: XPage; listed: number }) {
 				className="flex scroll-mt-24 flex-col gap-5"
 			>
 				<SourceSwitch />
-				<FeedTickerTape feed={feed} />
 				<FeedFilterBar feed={feed} />
 				<XFeed feed={feed} />
 			</section>

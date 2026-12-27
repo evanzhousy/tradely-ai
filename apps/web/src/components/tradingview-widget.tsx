@@ -8,8 +8,6 @@ const SCRIPTS = {
 		"https://s3.tradingview.com/external-embedding/embed-widget-symbol-info.js",
 	"advanced-chart":
 		"https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js",
-	"ticker-tape":
-		"https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js",
 } as const;
 
 /**

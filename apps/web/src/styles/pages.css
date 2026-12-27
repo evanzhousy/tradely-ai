@@ -1865,3 +1865,14 @@
 		gap: 64px;
 	}
 }
+/* TradingView's tape above the header. Its height is TradingView's: a row of quotes and its credit line. */
+.market-tape {
+	--tv-widget-font-family: var(--font-sans);
+	--tv-widget-border-color: transparent;
+	height: 78px;
+	overflow: clip visible;
+	background: var(--background);
+}
+.market-tape[hidden] {
+	display: none;
+}

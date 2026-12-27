@@ -15,6 +15,7 @@ import { AppProviders } from "../components/app-providers";
 import { CookieConsentBanner } from "../components/cookie-consent-banner";
 import { Footer } from "../components/footer";
 import Header from "../components/header";
+import { MarketTape } from "../components/market-tape";
 import { resolveLocale } from "../i18n/locale";
 import { htmlLang } from "../i18n/messages";
 import { useI18n } from "../i18n/provider";
@@ -82,6 +83,7 @@ function RootDocument() {
 					<RouteAnalytics />
 					<div className="flex min-h-svh flex-col">
 						<SkipLink />
+						{isHouseScene ? null : <MarketTape />}
 						{isHouseScene ? null : <Header />}
 						<div
 							id="main-content"

@@ -269,8 +269,6 @@ const messages = {
 			"{views} views · {likes} likes · {reposts} reposts",
 		"optionsTraders.openOnX": "Open on X",
 		"optionsTraders.showFullPost": "Show full post",
-		"optionsTraders.tickerTape":
-			"Live prices from TradingView for the tickers named most",
 		"optionsTraders.fullPost": "Full post by @{handle}",
 		"optionsTraders.loadingFullPost": "Loading the post from X…",
 		"optionsTraders.postBy": "post by @{handle}, {date}",
@@ -378,6 +376,8 @@ const messages = {
 		"nav.openMenu": "Open menu",
 		"nav.mobileTitle": "Tradely",
 		"nav.mobileDescription": "Options explained through interactive diagrams.",
+		"nav.tickerTape":
+			"Market prices from TradingView. US stocks are delayed 15 minutes.",
 		"nav.symbolSearch": "Search a ticker",
 		"nav.symbolSearchPlaceholder": "Search ticker, e.g. NVDA",
 		"nav.symbolSearchPosts": "{count} posts",
@@ -784,7 +784,6 @@ const messages = {
 			"{views} 次浏览 · {likes} 次点赞 · {reposts} 次转发",
 		"optionsTraders.openOnX": "在 X 上打开",
 		"optionsTraders.showFullPost": "查看全文",
-		"optionsTraders.tickerTape": "TradingView 实时价格：帖子中提到最多的代码",
 		"optionsTraders.fullPost": "@{handle} 的帖子全文",
 		"optionsTraders.loadingFullPost": "正在从 X 加载帖子…",
 		"optionsTraders.postBy": "@{handle} 的帖子，{date}",
@@ -888,6 +887,7 @@ const messages = {
 		"nav.openMenu": "打开菜单",
 		"nav.mobileTitle": "Tradely",
 		"nav.mobileDescription": "通过交互图解理解期权。",
+		"nav.tickerTape": "TradingView 市场行情，美股延迟 15 分钟。",
 		"nav.symbolSearch": "搜索股票代码",
 		"nav.symbolSearchPlaceholder": "搜索代码，例如 NVDA",
 		"nav.symbolSearchPosts": "{count} 条帖子",
