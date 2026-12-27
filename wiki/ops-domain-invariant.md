@@ -40,6 +40,7 @@ are under `apps/web/src/`. The repository has no unit tests, so every check is a
 | C6 | The lesson view must work in an assistant's sandbox: no form submits, no other origins, no `eval` | [SDE runbook](../ops/agent/team/sde.md#hazards-you-must-know) | The strict host in the [QA runbook](../ops/agent/team/qa.md#environments) |
 | C7 | One credit covers a post search and its next pages, up to `postsPerCredit` posts. A page cursor is signed for one account and one search and lasts a day, so it cannot start another search | `server/mcp-cursor.server.ts`; `get_trader_posts` in `server/mcp.server.ts` | Ask for the next page: it says no credit was used. Change a character of the cursor: refused |
 | C8 | Free and Pro allowances both start again on the first of the month (UTC) and nothing carries over. Pro credits are used before free ones | `balanceOf()` and `takeCredit()` in `server/mcp-credits.server.ts` | `show_plans` gives the balance and the reset date |
+| C9 | The connector's one in-chat page is the lesson view. It holds no prices or plans, and stays under 2 MB counted once for each tool that opens it: Claude's directory rejected the December 24, 2026 edit over in-chat pages. Plans are plain text with a link | `show_plans` in `server/mcp.server.ts`; `mcp-app/main.tsx` | After a build, `mcp-app/dist/index.html` is under 2 MB and contains no "Billing period" |
 
 ## Money
 
