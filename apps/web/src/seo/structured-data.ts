@@ -102,11 +102,33 @@ export function blogPostStructuredData(post: BlogPost) {
 	};
 }
 
-/** `posts` are the posts a first visit shows, in their order: the most viewed in the reader's language. */
+/** The home page's list: the people its first screen shows who have a page to link to. */
+export function homeStructuredData(
+	people: readonly { name: string; url: string }[],
+) {
+	return {
+		type: "application/ld+json",
+		children: serializeJsonLd({
+			"@context": "https://schema.org",
+			"@type": "ItemList",
+			name: "Active options traders on X, YouTube and Reddit in the last 7 days",
+			url: `${SITE_ORIGIN}/`,
+			numberOfItems: people.length,
+			itemListElement: people.map((person, index) => ({
+				"@type": "ListItem",
+				position: index + 1,
+				name: person.name,
+				url: person.url,
+			})),
+		}),
+	};
+}
+
+/** `posts` are the posts a first visit shows, in their order: the newest in the reader's language. */
 export function optionsTradersStructuredData(
 	posts: readonly { name: string; url: string }[],
 ) {
-	const url = canonicalUrl("/");
+	const url = canonicalUrl("/options-traders/x");
 	return {
 		type: "application/ld+json",
 		children: serializeJsonLd({
@@ -125,14 +147,14 @@ export function optionsTradersStructuredData(
 						{
 							"@type": "ListItem",
 							position: 2,
-							name: "Traders to follow",
+							name: "Posts on X",
 							item: url,
 						},
 					],
 				},
 				{
 					"@type": "ItemList",
-					name: "The most-viewed X posts by options traders in the last 21 days",
+					name: "The latest X posts by options traders",
 					url,
 					numberOfItems: posts.length,
 					itemListElement: posts.map((post, index) => ({
@@ -147,7 +169,7 @@ export function optionsTradersStructuredData(
 	};
 }
 
-/** The trader page's list: the traders its first screen shows, under the X page in the breadcrumbs. */
+/** The trader page's list: the traders its first screen shows, under the home page in the breadcrumbs. */
 export function traderListStructuredData(
 	profiles: readonly { name: string; url: string }[],
 	minPosts: number,
@@ -171,12 +193,6 @@ export function traderListStructuredData(
 						{
 							"@type": "ListItem",
 							position: 2,
-							name: "Traders to follow",
-							item: canonicalUrl("/"),
-						},
-						{
-							"@type": "ListItem",
-							position: 3,
 							name: "Options traders on X",
 							item: url,
 						},

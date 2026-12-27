@@ -24,6 +24,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 						updated
 							? {
 									"/": updated,
+									"/options-traders/x": updated,
 									"/options-traders/traders": updated,
 								}
 							: {},

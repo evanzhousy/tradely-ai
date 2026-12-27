@@ -198,6 +198,7 @@ export function createXReader(store: PostsStore, now: () => number = Date.now) {
 				postedAt: post.postedAt,
 				views: post.views,
 				likes: post.likes,
+				bias: post.bias,
 			});
 		}
 		log.report();

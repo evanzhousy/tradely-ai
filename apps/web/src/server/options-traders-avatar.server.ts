@@ -2,11 +2,13 @@ import {
 	forgetMissingAvatar,
 	loadStore,
 	rememberMissingAvatar,
+	youtubeAvatarKey,
 } from "./options-traders-store.server";
 
 const HANDLE = /^[A-Za-z0-9_]{1,15}$/;
 /** X's own image host; any other link in Tradely Posts is never fetched. */
 const AVATAR_HOST = "pbs.twimg.com";
+const YOUTUBE_AVATAR_HOST = "yt3.ggpht.com";
 const SIZE_SUFFIX =
 	/_(?:normal|bigger|mini|x96|200x200|400x400)(\.[A-Za-z]+)?$/;
 const IMAGE_TYPES = new Set([
@@ -28,6 +30,18 @@ const noImage = (status: number, sMaxAge: number) =>
 		headers: {
 			"Cache-Control": `public, max-age=0, s-maxage=${sMaxAge}`,
 			"X-Content-Type-Options": "nosniff",
+		},
+	});
+
+const imageResponse = ({ type, image }: Extract<Fetched, { kind: "image" }>) =>
+	new Response(image, {
+		headers: {
+			"Content-Type": type,
+			"Content-Length": String(image.byteLength),
+			"Cache-Control":
+				"public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800",
+			"X-Content-Type-Options": "nosniff",
+			"Content-Security-Policy": "default-src 'none'; sandbox",
 		},
 	});
 
@@ -127,18 +141,33 @@ export async function avatarResponse(handle: string): Promise<Response> {
 		if (fetched.kind === "failed") return noImage(502, fetched.sMaxAge);
 		if (fetched.kind === "image") {
 			forgetMissingAvatar(source);
-			return new Response(fetched.image, {
-				headers: {
-					"Content-Type": fetched.type,
-					"Content-Length": String(fetched.image.byteLength),
-					"Cache-Control":
-						"public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800",
-					"X-Content-Type-Options": "nosniff",
-					"Content-Security-Policy": "default-src 'none'; sandbox",
-				},
-			});
+			return imageResponse(fetched);
 		}
 	}
 	await rememberMissingAvatar(source);
 	return noImage(404, MISSING_S_MAXAGE);
+}
+
+/** The picture YouTube holds for a channel, from the link Tradely Posts gave in the last read. */
+export async function youtubeAvatarResponse(
+	channel: string,
+): Promise<Response> {
+	if (channel.length > 100) return noImage(404, 3600);
+	const state = await loadStore({ wait: false });
+	if (state.kind !== "ready") return noImage(404, 60);
+	const source = state.data.avatars[youtubeAvatarKey(channel)];
+	if (!source || !URL.canParse(source)) return noImage(404, MISSING_S_MAXAGE);
+	const { protocol, host, username } = new URL(source);
+	if (
+		protocol !== "https:" ||
+		host !== YOUTUBE_AVATAR_HOST ||
+		username !== ""
+	) {
+		return noImage(404, 3600);
+	}
+	const fetched = await fetchImage(source);
+	if (fetched.kind === "image") return imageResponse(fetched);
+	return fetched.kind === "missing"
+		? noImage(404, MISSING_S_MAXAGE)
+		: noImage(502, fetched.sMaxAge);
 }

@@ -270,7 +270,10 @@ export function TickerPage({ data }: { data: TickerPageData }) {
 							: "Trader posts can't be read right now. Try again in a few minutes."
 					}
 				>
-					<AppLink to="/" className={buttonVariants({ variant: "outline" })}>
+					<AppLink
+						to="/options-traders/x"
+						className={buttonVariants({ variant: "outline" })}
+					>
 						See all trader posts
 					</AppLink>
 				</PageIntro>
@@ -287,7 +290,10 @@ export function TickerPage({ data }: { data: TickerPageData }) {
 				description={`Posts from options traders on X and Reddit that name $${data.symbol}, from ${day(data.coverage.from)} to ${day(data.coverage.to)}. Views measure attention, not accuracy.`}
 			>
 				<div className="flex flex-wrap gap-2 sm:gap-3">
-					<AppLink to="/" className={buttonVariants({ variant: "default" })}>
+					<AppLink
+						to="/options-traders/x"
+						className={buttonVariants({ variant: "default" })}
+					>
 						All trader posts
 					</AppLink>
 					<AppLink

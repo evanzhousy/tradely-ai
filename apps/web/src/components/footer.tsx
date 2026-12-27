@@ -78,6 +78,11 @@ export function Footer() {
 					</li>
 					<li>
 						<AppLink to="/" className={footerLink}>
+							{t("nav.traders")}
+						</AppLink>
+					</li>
+					<li>
+						<AppLink to="/options-traders/x" className={footerLink}>
 							{t("nav.posts")}
 							{inEnglish}
 						</AppLink>

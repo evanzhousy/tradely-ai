@@ -10,6 +10,19 @@ import { z } from "zod";
 
 import { previewText, toFeedPost } from "@/features/options-traders/feed-model";
 import {
+	type HomeData,
+	type HomePage,
+	type HomePerson,
+	type HomePick,
+	type HomePost,
+	type HomeScope,
+	type HomeSelection,
+	personKey,
+	selectHome,
+	toHomeData,
+	toHomePage,
+} from "@/features/options-traders/home-model";
+import {
 	embeddedPosts,
 	type LiveSnapshot,
 	MAX_EMBEDS,
@@ -17,13 +30,19 @@ import {
 	type SavedPost,
 	type SnapshotFreshness,
 } from "@/features/options-traders/model";
-import type { RedditSnapshot } from "@/features/options-traders/reddit-model";
+import type {
+	RedditPost,
+	RedditSnapshot,
+} from "@/features/options-traders/reddit-model";
 import {
 	listedCount,
 	listedPosts,
 	type TraderPostsResponse,
 } from "@/features/options-traders/trader-list-model";
-import type { YouTubeSnapshot } from "@/features/options-traders/youtube-model";
+import type {
+	YouTubePost,
+	YouTubeSnapshot,
+} from "@/features/options-traders/youtube-model";
 import { resolveLocale } from "@/i18n/locale";
 import { SourceUnavailable } from "./notion.server";
 import {
@@ -33,9 +52,11 @@ import {
 } from "./options-traders.server";
 import { createRedditReader, redditSnapshot } from "./reddit-options.server";
 import {
+	type AuthorRow,
 	neonStore,
 	notionStore,
 	type PostsStore,
+	profileUrl,
 } from "./tradely-posts.server";
 import { createYouTubeReader, youtubeSnapshot } from "./youtube-options.server";
 
@@ -75,7 +96,9 @@ const READ_TIMEOUT_MS = 60_000;
 const RETRY_MS = 60_000;
 
 /** The record's shape is in the key, so a deploy that changes it starts from Notion, not a stale shape. */
-const CACHE_KEY = "options-traders/snapshot/v6";
+const CACHE_KEY = "options-traders/snapshot/v7";
+/** The home page's posts, beside the record because the two together pass the cache's item limit. */
+const HOME_KEY = "options-traders/home/v1";
 /** Set while one instance reads, so another doesn't start a second read against Notion's rate. */
 const READING_KEY = "options-traders/reading/v1";
 const CACHE_TTL_SECONDS = 14 * 86_400;
@@ -116,7 +139,10 @@ export type StoreData = {
 	x: LiveSnapshot;
 	reddit: RedditSnapshot;
 	youtube: YouTubeSnapshot;
-	/** X avatar links by lower-case handle, for Tradely's avatar route; never sent to a page. */
+	/**
+	 * Avatar links for Tradely's avatar routes, by lower-case X handle or `youtube:<channel>`; never
+	 * sent to a page.
+	 */
 	avatars: Record<string, string>;
 	/** When each embed was last confirmed with X. */
 	embedsCheckedAt: Record<string, string>;
@@ -125,6 +151,8 @@ export type StoreData = {
 	 * cut to a card's preview. Kept beside `x` so the X page and its JSON don't carry it.
 	 */
 	traderPosts: SavedPost[];
+	/** The latest week of all three sources, for the home page. */
+	home: HomeData;
 };
 
 type Attempt = {
@@ -172,6 +200,14 @@ const recordSchema = z.object({
 		.nullable(),
 });
 
+const homeSchema = z.looseObject({
+	readAt: z.iso.datetime({ offset: true }),
+	from: z.string(),
+	to: z.string(),
+	people: z.array(z.unknown()),
+	posts: z.array(z.unknown()),
+});
+
 const cache = getCache({ namespace: "tradely" });
 
 let memory: StoreRecord = { version: 1, data: null, attempt: null };
@@ -190,27 +226,47 @@ function newer(a: StoreRecord, b: StoreRecord): StoreRecord {
 
 async function fromCache(): Promise<StoreRecord | null> {
 	try {
-		const parsed = recordSchema.safeParse(await cache.get(CACHE_KEY));
-		return parsed.success ? (parsed.data as StoreRecord) : null;
+		const [stored, storedHome] = await Promise.all([
+			cache.get(CACHE_KEY),
+			cache.get(HOME_KEY),
+		]);
+		const parsed = recordSchema.safeParse(stored);
+		if (!parsed.success) return null;
+		const record = parsed.data as StoreRecord;
+		if (!record.data) return record;
+		// The two are written one after the other, so they can be one read apart; each names its dates.
+		const home = homeSchema.safeParse(storedHome);
+		return home.success
+			? { ...record, data: { ...record.data, home: home.data as HomeData } }
+			: null;
 	} catch {
 		return null;
 	}
 }
 
-async function toCache(record: StoreRecord) {
-	const size = JSON.stringify(record).length;
-	if (size > MAX_CACHE_BYTES) {
-		console.error(`Options traders store too large to cache: ${size} bytes`);
-		return;
-	}
-	console.info(`Options traders store is ${size} bytes`);
-	try {
-		await cache.set(CACHE_KEY, record, {
-			ttl: CACHE_TTL_SECONDS,
-			tags: ["options-traders"],
-		});
-	} catch (error) {
-		console.error("Options traders store not cached", error);
+async function toCache({ data, ...record }: StoreRecord) {
+	const { home, ...rest } = data ?? {};
+	// The home page's posts go first, so a record is never found without them.
+	const items: [key: string, value: object][] = [
+		...(home ? [[HOME_KEY, home] satisfies [string, object]] : []),
+		[CACHE_KEY, { ...record, data: data ? rest : null }],
+	];
+	for (const [key, value] of items) {
+		const size = JSON.stringify(value).length;
+		if (size > MAX_CACHE_BYTES) {
+			console.error(`${key} is too large to cache: ${size} bytes`);
+			return;
+		}
+		console.info(`${key} is ${size} bytes`);
+		try {
+			await cache.set(key, value, {
+				ttl: CACHE_TTL_SECONDS,
+				tags: ["options-traders"],
+			});
+		} catch (error) {
+			console.error(`${key} not cached`, error);
+			return;
+		}
 	}
 }
 
@@ -382,6 +438,98 @@ export function forgetMissingAvatar(source: string): void {
 const xAvatarPath = (handle: string) =>
 	`/api/options-traders/avatar/x/${handle}`;
 
+/** The path a page uses for a YouTube channel's picture, and its link's key in {@link StoreData.avatars}. */
+const youtubeAvatarPath = (handle: string) =>
+	`/api/options-traders/avatar/youtube/${encodeURIComponent(handle.toLowerCase())}`;
+export const youtubeAvatarKey = (handle: string) =>
+	`youtube:${handle.toLowerCase()}`;
+
+const HOME_SOURCE_OF = {
+	"x.com": "x",
+	"reddit.com": "reddit",
+	"youtube.com": "youtube",
+} as const;
+
+/**
+ * The home page's week, from the posts and authors of this read. A person is named and pictured as in
+ * their newest post that says. When YouTube's read failed, its last good week stays in.
+ */
+function homeOf(
+	readAt: string,
+	authors: readonly AuthorRow[],
+	posts: {
+		x: readonly SavedPost[];
+		reddit: readonly RedditPost[];
+		youtube: readonly YouTubePost[] | null;
+	},
+	xAvatars: ReadonlyMap<string, string | null>,
+	previous: HomeData | undefined,
+): HomeData {
+	const rows = new Map(
+		authors.map((row) => [
+			`${HOME_SOURCE_OF[row.platform]}:${row.postId}`,
+			row,
+		]),
+	);
+	const items: HomePost[] = [
+		...posts.x.map((post) => ({
+			source: "x" as const,
+			post: toFeedPost(post),
+		})),
+		...posts.reddit.map((post) => ({ source: "reddit" as const, post })),
+		...(posts.youtube ?? []).map((post) => ({
+			source: "youtube" as const,
+			post,
+		})),
+	].flatMap((item) => {
+		const row = rows.get(`${item.source}:${item.post.id}`);
+		return row
+			? [
+					{
+						...item,
+						person: personKey(item.source, row.handle),
+						bias: row.bias,
+					},
+				]
+			: [];
+	});
+	const people = new Map<string, HomePerson>();
+	const newestFirst = [...authors].sort(
+		(a, b) => Date.parse(b.postedAt) - Date.parse(a.postedAt),
+	);
+	for (const row of newestFirst) {
+		const source = HOME_SOURCE_OF[row.platform];
+		const key = personKey(source, row.handle);
+		const known = people.get(key);
+		if (known) {
+			if (source === "youtube" && row.avatarSource) {
+				known.avatar ??= youtubeAvatarPath(row.handle);
+			}
+			continue;
+		}
+		people.set(key, {
+			key,
+			source,
+			handle: row.handle,
+			name: row.name.trim() || row.handle,
+			avatar:
+				source === "x"
+					? (xAvatars.get(row.handle.toLowerCase()) ?? null)
+					: source === "youtube" && row.avatarSource
+						? youtubeAvatarPath(row.handle)
+						: null,
+			url: profileUrl(row.platform, row.handle),
+		});
+	}
+	if (!posts.youtube && previous) {
+		items.push(...previous.posts.filter((item) => item.source === "youtube"));
+		for (const person of previous.people) {
+			if (person.source === "youtube") people.set(person.key, person);
+		}
+	}
+	return toHomeData(readAt, [...people.values()], items);
+}
+
 async function readPosts(
 	store: PostsStore,
 	previous: StoreData | null,
@@ -413,14 +561,15 @@ async function readPosts(
 		console.error("Options traders kept its last YouTube videos", error);
 		return null;
 	});
-	const videos: YouTubeSnapshot =
-		youtube && (youtube.posts.length > 0 || !previous)
-			? youtubeSnapshot(youtube, attemptedAt)
-			: (previous?.youtube ??
-				youtubeSnapshot(
-					{ posts: [], authors: [], through: null, sourceUpdatedAt: null },
-					attemptedAt,
-				));
+	const freshVideos =
+		youtube && (youtube.posts.length > 0 || !previous) ? youtube : null;
+	const videos: YouTubeSnapshot = freshVideos
+		? youtubeSnapshot(freshVideos, attemptedAt)
+		: (previous?.youtube ??
+			youtubeSnapshot(
+				{ posts: [], authors: [], through: null, sourceUpdatedAt: null },
+				attemptedAt,
+			));
 	const authors = [
 		...x.authors,
 		...reddit.authors,
@@ -428,6 +577,16 @@ async function readPosts(
 	].filter((row) => !gone.has(row.postId));
 	// The link stays in the store for the avatar route; a page only gets Tradely's own path.
 	const avatars: Record<string, string> = {};
+	for (const row of authors) {
+		if (row.platform === "youtube.com" && row.avatarSource) {
+			avatars[youtubeAvatarKey(row.handle)] ??= row.avatarSource;
+		}
+	}
+	if (!freshVideos) {
+		for (const [key, link] of Object.entries(previous?.avatars ?? {})) {
+			if (key.startsWith("youtube:")) avatars[key] ??= link;
+		}
+	}
 	const misses = await avatarMisses();
 	const profiles = tradersFor(authors, (profile) => {
 		if (profile.platform !== "x.com" || !profile.avatarSource) return null;
@@ -464,6 +623,23 @@ async function readPosts(
 		avatars,
 		embedsCheckedAt: checkedAt,
 		traderPosts,
+		home: homeOf(
+			attemptedAt,
+			authors,
+			{
+				x: x.posts.filter((post) => !gone.has(post.id)),
+				reddit: reddit.posts,
+				youtube: freshVideos?.posts ?? null,
+			},
+			new Map(
+				profiles.flatMap((profile) =>
+					profile.platform === "x.com"
+						? [[profile.handle.toLowerCase(), profile.avatar]]
+						: [],
+				),
+			),
+			previous?.home,
+		),
 	};
 }
 
@@ -746,6 +922,39 @@ export async function loadTradersPage(): Promise<
 		...data.x,
 		listedTraders: listedCount(data.traderPosts),
 	}));
+}
+
+/** The summaries are Chinese, so only a reader in Chinese is sent them. */
+const withoutSummaries = <Item extends HomePost>(items: Item[]): Item[] =>
+	resolveLocale() === "zh"
+		? items
+		: items.map((item) =>
+				item.source === "x"
+					? item
+					: { ...item, post: { ...item.post, summary: undefined } },
+			);
+
+export async function loadHomePage(): Promise<PageData<HomePage>> {
+	const result = await pageData((data) =>
+		toHomePage(data.home, data.x.freshness, resolveLocale()),
+	);
+	if (result.state !== "ready") return result;
+	const { snapshot } = result;
+	return {
+		...result,
+		snapshot: { ...snapshot, posts: withoutSummaries(snapshot.posts) },
+	};
+}
+
+/** The home page's posts, and a ticker's own numbers, after a change of source or pick. */
+export async function loadHomeSelection(
+	scope: HomeScope,
+	pick: HomePick | null,
+): Promise<HomeSelection> {
+	const state = await loadStore({ wait: true });
+	if (state.kind !== "ready") throw new Error("Trader posts are unavailable");
+	const selection = selectHome(state.data.home, scope, pick, resolveLocale());
+	return { ...selection, posts: withoutSummaries(selection.posts) };
 }
 
 /** The trader page's loader sums each listed trader up from their posts, from the same read. */

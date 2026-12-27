@@ -39,6 +39,7 @@ const FIELDS = [
 	"Summary",
 	"Author",
 	"Author handle",
+	"Avatar URL",
 	"Posted at",
 	"Ingested at",
 	"Metrics captured at",
@@ -48,11 +49,15 @@ const FIELDS = [
 	"Likes",
 	"Tickers",
 	"Structure",
+	"Bias",
 ] as const satisfies readonly PropertyName[];
 
 /** A watch, short, live or youtu.be link; the 11-character video id is the only part kept. */
 const YOUTUBE_VIDEO_URL =
 	/^https:\/\/(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})(?:[?&#/].*)?$/;
+
+/** YouTube's own image host; Tradely's avatar route fetches it, and the page never loads it from YouTube. */
+const AVATAR_HOST = "yt3.ggpht.com";
 
 const moment = z.union([z.iso.datetime({ offset: true }), z.iso.date()]);
 const metric = z.number().int().nonnegative().nullable();
@@ -166,17 +171,22 @@ export function createYouTubeReader(
 			}
 			posts.set(post.id, post);
 			if (capturedAt) ingested.push(capturedAt);
+			const avatar = p["Avatar URL"]?.url ?? "";
 			authors.push({
 				postId: post.id,
 				platform: "youtube.com",
 				handle: post.channelId,
 				name: post.channel,
-				avatarSource: null,
+				avatarSource:
+					URL.canParse(avatar) && new URL(avatar).hostname === AVATAR_HOST
+						? avatar
+						: null,
 				language: post.language,
 				topic: post.topic,
 				postedAt: new Date(posted).toISOString(),
 				views: post.views,
 				likes: post.likes,
+				bias: p.Bias?.select?.name ?? "",
 			});
 		}
 		log.report();

@@ -17,7 +17,7 @@ export function PostsTradersSwitch({ traders }: { traders?: number }) {
 			className="ot-switch"
 		>
 			<AppLink
-				to="/"
+				to="/options-traders/x"
 				activeOptions={{ exact: true }}
 				className="ot-switch-item"
 			>
@@ -36,7 +36,7 @@ export function PostsTradersSwitch({ traders }: { traders?: number }) {
 }
 
 const SOURCES = [
-	{ platform: "x.com", name: "X", to: "/" },
+	{ platform: "x.com", name: "X", to: "/options-traders/x" },
 	{ platform: "reddit.com", name: "Reddit", to: "/options-traders/reddit" },
 	{ platform: "youtube.com", name: "YouTube", to: "/options-traders/youtube" },
 ] as const;

@@ -86,10 +86,16 @@ export function YouTubeVideoCard({
 	post,
 	position,
 	showSummary,
+	placement = "feed",
+	avatar = null,
 }: {
 	post: YouTubePost;
 	position: number;
 	showSummary: boolean;
+	/** Where opening the post counts: this source's feed or the home page. */
+	placement?: "feed" | "home";
+	/** Tradely's own path for the channel's picture, where the page knows it. */
+	avatar?: string | null;
 }) {
 	const { capture } = useAnalytics();
 	const { t, lang } = useUiText();
@@ -97,7 +103,7 @@ export function YouTubeVideoCard({
 	const openPost = () =>
 		capture("options_post_opened", {
 			surface: SURFACE,
-			placement: "feed",
+			placement,
 			platform: "youtube",
 			post_id: post.id,
 			position,
@@ -107,7 +113,7 @@ export function YouTubeVideoCard({
 		<article className="trader-surface feed-card">
 			<PostHeader
 				platform="youtube.com"
-				author={{ name: post.channel, handle: post.channelId, avatar: null }}
+				author={{ name: post.channel, handle: post.channelId, avatar }}
 				name={
 					<p className="font-semibold leading-tight [overflow-wrap:anywhere]">
 						<ChannelName
