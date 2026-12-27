@@ -11,6 +11,7 @@ import {
 import type { TickerPageData } from "@/server/tickers.server";
 import { SourceLogo } from "./brand-icons";
 import { Disclaimer } from "./snapshot-ui";
+import { useReloadForLanguage, useTranslated } from "./translated-text";
 
 type Ready = Extract<TickerPageData, { state: "ready" }>;
 
@@ -177,6 +178,18 @@ function BiasBar({ data }: { data: Ready }) {
 	);
 }
 
+function Excerpt({ post }: { post: Ready["posts"][number] }) {
+	const { shown, lang, note } = useTranslated(post);
+	return (
+		<>
+			{note}
+			<p lang={lang} dir="auto" className="text-sm leading-relaxed">
+				{shown?.text ?? post.excerpt}
+			</p>
+		</>
+	);
+}
+
 function Posts({ data }: { data: Ready }) {
 	return (
 		<section aria-labelledby="ticker-posts" className="flex flex-col gap-3">
@@ -213,9 +226,7 @@ function Posts({ data }: { data: Ready }) {
 								{post.structure ? ` · ${post.structure}` : ""}
 							</span>
 						</div>
-						{post.excerpt ? (
-							<p className="text-sm leading-relaxed">{post.excerpt}</p>
-						) : null}
+						{post.excerpt ? <Excerpt post={post} /> : null}
 						<a
 							href={post.url}
 							target="_blank"
@@ -256,6 +267,7 @@ function Related({ data }: { data: Ready }) {
 }
 
 export function TickerPage({ data }: { data: TickerPageData }) {
+	useReloadForLanguage();
 	const title = `What options traders say about $${data.symbol}`;
 	if (data.state !== "ready" || data.posts.length === 0) {
 		return (

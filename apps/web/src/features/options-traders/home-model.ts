@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/messages";
-import { type FeedPost, readerLanguages } from "./feed-model";
+import { type FeedPost, isReadable } from "./feed-model";
 import type { DirectoryListItem, PageData, SnapshotFreshness } from "./model";
 import type { RedditPost } from "./reddit-model";
 import type { YouTubePost } from "./youtube-model";
@@ -261,7 +261,7 @@ function tickerRows(data: HomeData, scope: HomeScope): TickerRow[] {
 
 /**
  * The newest posts for a source and a pick, the sources in turn. With nothing picked they come from
- * the listed people, in the reader's languages; a picked trader or ticker shows every language.
+ * the listed people, in what the reader can read; a picked trader or ticker shows every language.
  */
 export function selectHome(
 	data: HomeData,
@@ -279,8 +279,7 @@ export function selectHome(
 			? item.person === pick.key
 			: pick
 				? item.post.tickers.includes(pick.symbol)
-				: listed?.has(item.person) &&
-					readerLanguages(locale).includes(item.post.language),
+				: listed?.has(item.person) && isReadable(item.post, locale),
 	);
 	return {
 		posts: inTurn([...matching].sort(newestFirst))

@@ -10,7 +10,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAnalytics } from "@/analytics/context";
 import type { OptionsListFilter } from "@/analytics/events";
-import type { Locale } from "@/i18n/messages";
 import { useI18n } from "@/i18n/provider";
 import { getOlderPosts } from "@/server/options-traders";
 import { ActionButton, ChipSelect, FilterSelect } from "./controls";
@@ -24,7 +23,6 @@ import {
 	OLDER_MAX_DAYS,
 	type OlderCursor,
 	type PostAuthor,
-	readerLanguages,
 	selectFeed,
 	type TradeKind,
 	type XPage,
@@ -110,6 +108,15 @@ export function useFeed(page: XPage) {
 		[posts, filters, locale],
 	);
 
+	// Older posts carry one language's translations, so a change of language starts at the latest again.
+	const loadedIn = useRef(locale);
+	useEffect(() => {
+		if (loadedIn.current === locale) return;
+		loadedIn.current = locale;
+		request.current += 1;
+		setOlder(CLOSED);
+	}, [locale]);
+
 	const loadOlder = useCallback(() => {
 		if (older.status === "loading" || older.status === "done") return;
 		const oldest = older.next ?? oldestOf(page.posts);
@@ -126,6 +133,8 @@ export function useFeed(page: XPage) {
 				ticker: filters.ticker === "all" ? null : filters.ticker,
 				kind: filters.kind === "all" ? null : filters.kind,
 				languages: filterLanguages(filters.language, locale),
+				locale,
+				orTranslated: filters.language === "default",
 			},
 		})
 			.then((result) => {
@@ -209,12 +218,6 @@ function oldestOf(posts: readonly FeedPost[]): OlderCursor | null {
 }
 
 type Feed = ReturnType<typeof useFeed>;
-
-/** Whether a language is the reader's whole default, which the first option already offers. */
-function isOnlyDefault(language: string, locale: Locale): boolean {
-	const languages = readerLanguages(locale);
-	return languages.length === 1 && languages[0] === language;
-}
 
 /** Ticker and kind-of-trade chips, the post language and the order, over the grid. */
 export function FeedFilterBar({ feed }: { feed: Feed }) {
@@ -379,17 +382,14 @@ export function FeedFilterBar({ feed }: { feed: Feed }) {
 							}),
 							lang,
 						},
-						// A one-language default (English) is already the first option, so it isn't listed twice.
-						...facets.languages.values
-							.filter(({ value }) => !isOnlyDefault(value, locale))
-							.map(({ value, count }) => ({
-								value,
-								label: t("optionsTraders.languageOption", {
-									language: languageName(value),
-									count,
-								}),
-								lang: locale === "zh" ? "zh-Hans" : undefined,
-							})),
+						...facets.languages.values.map(({ value, count }) => ({
+							value,
+							label: t("optionsTraders.languageOption", {
+								language: languageName(value),
+								count,
+							}),
+							lang: locale === "zh" ? "zh-Hans" : undefined,
+						})),
 					]}
 					onChange={(language) =>
 						onChange({ ...filters, language }, "language", language)

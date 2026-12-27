@@ -44,12 +44,18 @@ import type {
 	YouTubeSnapshot,
 } from "@/features/options-traders/youtube-model";
 import { resolveLocale } from "@/i18n/locale";
+import type { Locale } from "@/i18n/messages";
 import { SourceUnavailable } from "./notion.server";
 import {
 	buildLiveSnapshot,
 	createXReader,
 	tradersFor,
 } from "./options-traders.server";
+import {
+	syncTranslations,
+	translationsFor,
+	withTranslation,
+} from "./post-translations.server";
 import { createRedditReader, redditSnapshot } from "./reddit-options.server";
 import {
 	type AuthorRow,
@@ -752,15 +758,14 @@ export async function loadStore({
 	if (wait && age >= FRESH_MS && !retryLater) {
 		const blocking = !record.data;
 		const pending = startRead(store, blocking);
+		// Translating takes longer than a read, so it follows the response and no visitor waits for it.
+		afterResponse(pending.then(syncTranslations));
 		if (blocking) {
-			const finished = await Promise.race([
-				pending.then(() => true),
-				new Promise<false>((resolve) => setTimeout(resolve, WAIT_MS, false)),
+			await Promise.race([
+				pending,
+				new Promise((resolve) => setTimeout(resolve, WAIT_MS)),
 			]);
-			if (!finished) afterResponse(pending);
 			record = memory;
-		} else {
-			afterResponse(pending);
 		}
 	}
 	return record.data
@@ -832,11 +837,14 @@ const TRADER_HANDLE = /^[a-zA-Z0-9_]{1,15}$/;
 
 /**
  * One listed trader's Options Flow posts, most viewed first, for the trader page when a reader opens
- * them: the feed API's `?trader=<handle>`. It reads the store as the pages do, so data that is stale
+ * them: the feed API's `?trader=<handle>&lang=<reader's>`. It reads the store as the pages do, so data that is stale
  * starts a read after the answer, and an instance with nothing to answer from reads first, waiting
  * as long as a page would (then 503, as the page would be).
  */
-export async function traderPostsResponse(handle: string): Promise<Response> {
+export async function traderPostsResponse(
+	handle: string,
+	locale: Locale,
+): Promise<Response> {
 	if (!TRADER_HANDLE.test(handle)) {
 		return Response.json({ status: "invalid_handle" }, { status: 400 });
 	}
@@ -865,9 +873,12 @@ export async function traderPostsResponse(handle: string): Promise<Response> {
 			{ status: 404, headers: { "Cache-Control": cacheControl } },
 		);
 	}
+	const translate = await translationsFor(locale);
 	const body: TraderPostsResponse = {
 		handle: posts[0]?.handle ?? handle,
-		posts: posts.map(toFeedPost),
+		posts: posts.map((post) =>
+			withTranslation("x", toFeedPost(post), translate),
+		),
 	};
 	return Response.json(body, { headers: { "Cache-Control": cacheControl } });
 }
@@ -934,9 +945,26 @@ const withoutSummaries = <Item extends HomePost>(items: Item[]): Item[] =>
 					: { ...item, post: { ...item.post, summary: undefined } },
 			);
 
+/** The home page's week, each post with its translation, so its cards and its choice of posts agree. */
+async function homeFor(locale: Locale): Promise<(home: HomeData) => HomeData> {
+	const translate = await translationsFor(locale);
+	return (home) => ({
+		...home,
+		posts: home.posts.map(
+			(item) =>
+				({
+					...item,
+					post: withTranslation(item.source, item.post, translate),
+				}) as HomePost,
+		),
+	});
+}
+
 export async function loadHomePage(): Promise<PageData<HomePage>> {
+	const locale = resolveLocale();
+	const translated = await homeFor(locale);
 	const result = await pageData((data) =>
-		toHomePage(data.home, data.x.freshness, resolveLocale()),
+		toHomePage(translated(data.home), data.x.freshness, locale),
 	);
 	if (result.state !== "ready") return result;
 	const { snapshot } = result;
@@ -953,7 +981,14 @@ export async function loadHomeSelection(
 ): Promise<HomeSelection> {
 	const state = await loadStore({ wait: true });
 	if (state.kind !== "ready") throw new Error("Trader posts are unavailable");
-	const selection = selectHome(state.data.home, scope, pick, resolveLocale());
+	const locale = resolveLocale();
+	const translated = await homeFor(locale);
+	const selection = selectHome(
+		translated(state.data.home),
+		scope,
+		pick,
+		locale,
+	);
 	return { ...selection, posts: withoutSummaries(selection.posts) };
 }
 
@@ -966,7 +1001,13 @@ export async function loadTraderListPage(): Promise<
 
 /** The summaries are Chinese, so only a reader in Chinese is sent them. */
 export async function loadRedditPage(): Promise<PageData<RedditSnapshot>> {
-	const result = await pageData((data) => data.reddit);
+	const translate = await translationsFor(resolveLocale());
+	const result = await pageData(({ reddit }) => ({
+		...reddit,
+		posts: reddit.posts.map((post) =>
+			withTranslation("reddit", post, translate),
+		),
+	}));
 	if (result.state !== "ready" || resolveLocale() === "zh") return result;
 	return {
 		...result,
@@ -981,12 +1022,17 @@ export async function loadRedditPage(): Promise<PageData<RedditSnapshot>> {
 
 /** The summaries are Chinese, so only a reader in Chinese is sent them. */
 export async function loadYouTubePage(): Promise<PageData<YouTubeSnapshot>> {
+	const translate = await translationsFor(resolveLocale());
 	const result = await pageData(({ youtube, avatars }) => ({
 		...youtube,
 		posts: youtube.posts.map((post) =>
-			avatars[youtubeAvatarKey(post.channelId)]
-				? { ...post, avatar: youtubeAvatarPath(post.channelId) }
-				: post,
+			withTranslation(
+				"youtube",
+				avatars[youtubeAvatarKey(post.channelId)]
+					? { ...post, avatar: youtubeAvatarPath(post.channelId) }
+					: post,
+				translate,
+			),
 		),
 	}));
 	if (result.state !== "ready" || resolveLocale() === "zh") return result;

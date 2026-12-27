@@ -5,6 +5,7 @@ import {
 	type SnapshotFreshness,
 	type TopicFilter,
 } from "./model";
+import type { Translation } from "./translation";
 
 /**
  * A public Reddit post: its title and link, numbers with the date they were read, and our own summary.
@@ -18,6 +19,8 @@ export type RedditPost = {
 	subreddit: string;
 	author: string;
 	title: string;
+	/** The title in the reader's language; absent when it has none. */
+	translation?: Translation;
 	/** Tradely's Chinese summary; a page gets it only when it is read in Chinese. */
 	summary?: string;
 	postedAt: string;

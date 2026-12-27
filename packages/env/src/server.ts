@@ -19,6 +19,8 @@ export const env = createEnv({
 		NOTION_API_TOKEN: z.string().min(1).optional(),
 		/** Where the site reads Tradely Posts; defaults to Neon wherever DATABASE_URL is set. */
 		TRADELY_POSTS_STORE: z.enum(["neon", "notion"]).optional(),
+		/** Whether this server pays for post translations; unset, only production does. */
+		TRANSLATE_POSTS: z.enum(["on", "off"]).optional(),
 		POSTHOG_PROJECT_TOKEN: z.string().startsWith("phc_").optional(),
 		POSTHOG_HOST: posthogHost.default(POSTHOG_PROXY_HOST),
 		STRIPE_API_KEY: z.string().min(1).optional(),

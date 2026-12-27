@@ -1,6 +1,26 @@
 /** Newest first. Add a dated entry here when a user-facing update is ready. */
 export const changelog = [
 	{
+		id: "2026-12-27-translated-posts",
+		date: "2026-12-27",
+		dateLabel: "December 27, 2026",
+		title: "Posts in your language, with the original one click away",
+		summary:
+			"Posts from X, Reddit and YouTube now show in English or Chinese, whichever you read the site in.",
+		changes: [
+			{
+				title: "Translated first",
+				description:
+					"A post written in another language opens in yours, and says which language it came from. For Reddit and YouTube, the title is translated.",
+			},
+			{
+				title: "Show original",
+				description:
+					"One click brings back the words as the trader wrote them. Translations are made by AI and can be wrong, so check the original before you rely on one.",
+			},
+		],
+	},
+	{
 		id: "2026-12-25-full-day-searches",
 		date: "2026-12-25",
 		dateLabel: "December 25, 2026",

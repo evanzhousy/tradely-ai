@@ -13,7 +13,7 @@ personal data.
 
 ## Persistent model
 
-The schema in `packages/db/src/schema/index.ts` defines four PostgreSQL tables:
+The schema in `packages/db/src/schema/index.ts` defines five PostgreSQL tables:
 
 - `app_user`: Neon Auth user ID, optional Stripe Customer ID, a past Course Pass grant with its Stripe
   Checkout Session, and narrow manual access overrides, such as the tools reviewer role.
@@ -21,6 +21,8 @@ The schema in `packages/db/src/schema/index.ts` defines four PostgreSQL tables:
   Tradely Pro is paid until. It holds counts, never what was asked.
 - `tradely_post`: one row per public post. Collectors outside this repository write it; the website
   and the connector read it.
+- `tradely_post_translation`: a post's AI translation into one of the site's languages, with a hash of the
+  words it was made from. The website writes and reads it; the connector does not use it.
 - `tool_submission`: submissions to the tools directory and their review and payment state.
 
 Migration `0008_stateless_learning` drops the older learning and coaching tables. What production has
@@ -44,6 +46,12 @@ longer connector periods and paged searches query Neon directly. The home page (
 behind the last week of all three sources from that snapshot (`features/options-traders/home-model.ts`);
 its posts sit in a cache entry of their own, because one entry holds at most 2 MB. Each source keeps its
 own feed page: `/options-traders/x`, `/options-traders/youtube` and `/options-traders/reddit`.
+
+After a store read, `server/post-translations.server.ts` translates new posts of the last 30 days into the
+site's other language: all of an X post, the title of a Reddit post or video. Claude Haiku does it through
+Vercel's AI Gateway, up to 200 posts a read, newest first. Production does this by default; `TRANSLATE_POSTS`
+turns it on or off. Cards show the translation first with "Show original". If the table, the gateway or one
+translation is missing, readers see the original.
 
 ## Learning
 

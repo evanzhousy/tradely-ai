@@ -7,6 +7,7 @@ import {
 	integer,
 	jsonb,
 	pgTable,
+	primaryKey,
 	text,
 	timestamp,
 } from "drizzle-orm/pg-core";
@@ -121,6 +122,27 @@ export const tradelyPost = pgTable(
 );
 
 export type TradelyPostRow = typeof tradelyPost.$inferSelect;
+
+/**
+ * A post in a language Tradely is read in, for readers who don't read the original: an X post's whole
+ * text, or a Reddit post's or video's title. `sourceHash` is the md5 of what was translated, so a post
+ * whose words changed is translated again. An empty `text` means a try gave nothing worth showing.
+ */
+export const tradelyPostTranslation = pgTable(
+	"tradely_post_translation",
+	{
+		postId: text("post_id").notNull(),
+		/** `en` or `zh`: the site's languages. */
+		locale: text("locale").notNull(),
+		text: text("text").notNull(),
+		sourceHash: text("source_hash").notNull(),
+		model: text("model").notNull(),
+		translatedAt: timestamp("translated_at", { withTimezone: true })
+			.defaultNow()
+			.notNull(),
+	},
+	(table) => [primaryKey({ columns: [table.postId, table.locale] })],
+);
 
 /**
  * Tools that people sent to the directory at /tools. An approved row is a live listing, so it holds

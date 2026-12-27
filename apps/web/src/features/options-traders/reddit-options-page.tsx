@@ -1,4 +1,3 @@
-import { useRouter } from "@tanstack/react-router";
 import { buttonVariants } from "@tradely/ui/components/button";
 import {
 	Empty,
@@ -6,7 +5,7 @@ import {
 	EmptyHeader,
 	EmptyTitle,
 } from "@tradely/ui/components/empty";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useAnalytics } from "@/analytics/context";
 import { AppLink } from "@/components/app-link";
 import { EnglishOnlyNote } from "@/components/english-only-note";
@@ -35,6 +34,7 @@ import {
 	SourceUnavailableNotice,
 } from "./snapshot-ui";
 import { TOPIC_LABELS, TopicEmpty, topicCounts } from "./topic-tabs";
+import { useReloadForLanguage } from "./translated-text";
 import { useUiText } from "./ui-text";
 
 /** Posts the list shows before a reader asks for more, and how many more each time. */
@@ -185,13 +185,8 @@ export function RedditOptionsPage({
 }) {
 	const snapshot = data.state === "ready" ? data.snapshot : null;
 	const posts = snapshot?.posts ?? NO_POSTS;
-	// The server sends the summaries only to a page in Chinese; switching to Chinese here asks again.
-	const router = useRouter();
-	const wantsSummaries = useI18n().locale === "zh";
-	const lacksSummaries = posts.some((post) => post.summary === undefined);
-	useEffect(() => {
-		if (wantsSummaries && lacksSummaries) void router.invalidate();
-	}, [wantsSummaries, lacksSummaries, router]);
+	useReloadForLanguage();
+	const { locale } = useI18n();
 	const postsThrough = snapshot?.postsThrough ?? null;
 	const staleSince = snapshot
 		? noNewPostsSince(snapshot.freshness, postsThrough)
@@ -306,7 +301,7 @@ export function RedditOptionsPage({
 												<RedditPostCard
 													post={post}
 													position={index + 1}
-													showSummary={wantsSummaries}
+													showSummary={locale === "zh"}
 												/>
 											</li>
 										))}

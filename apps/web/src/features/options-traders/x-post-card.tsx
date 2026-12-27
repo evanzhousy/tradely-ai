@@ -2,7 +2,7 @@ import { cn } from "@tradely/ui/lib/utils";
 import { EyeIcon, HeartIcon, Repeat2Icon, XIcon } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useAnalytics } from "@/analytics/context";
-import { getPostText } from "@/server/options-traders";
+import { getPostText, getPostTranslation } from "@/server/options-traders";
 import {
 	type FeedPost,
 	type PostAuthor,
@@ -19,6 +19,8 @@ import {
 	picturePath,
 } from "./post-card-parts";
 import { TickerTags } from "./ticker-tags";
+import { useTranslated } from "./translated-text";
+import type { Translation } from "./translation";
 import { useUiText } from "./ui-text";
 import { XEmbed } from "./x-embed";
 
@@ -26,19 +28,22 @@ import { XEmbed } from "./x-embed";
 const count = (value: number | null) =>
 	value === null ? "–" : formatMetric(value);
 
-const textLanguage = (language: string) =>
-	language === "other" ? undefined : language;
-
-/** Whole texts already loaded, by post id, so a card opened twice asks once. */
+/** Whole texts already loaded, by post id and language, so a card opened twice asks once. */
 const fullTexts = new Map<string, Promise<string | null>>();
-const loadFullText = (id: string) => {
-	let text = fullTexts.get(id);
+/** The whole post as written, or its whole translation. */
+const loadFullText = (id: string, translation: Translation | null) => {
+	const key = `${id}:${translation?.locale ?? "original"}`;
+	let text = fullTexts.get(key);
 	if (!text) {
-		text = getPostText({ data: { id } }).catch(() => {
-			fullTexts.delete(id);
+		text = (
+			translation
+				? getPostTranslation({ data: { id, locale: translation.locale } })
+				: getPostText({ data: { id } })
+		).catch(() => {
+			fullTexts.delete(key);
 			return null;
 		});
-		fullTexts.set(id, text);
+		fullTexts.set(key, text);
 	}
 	return text;
 };
@@ -56,6 +61,10 @@ const useIsomorphicLayoutEffect =
  * the card stays as it is until X has drawn the post, and when X can't. "Show full post" (for touch
  * and keyboard) opens the same embed, or the whole text when X can't draw it. Neither moves the grid;
  * Escape or a click outside closes it.
+ *
+ * A post in another language shows its translation first, with "Show original". X's embed is always the
+ * original, so the mouse resting on the translation leaves it readable, and "Show full post" opens the
+ * whole translation.
  */
 export function XPostCard({
 	post,
@@ -74,25 +83,38 @@ export function XPostCard({
 	const preview = useRef<HTMLParagraphElement>(null);
 	const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 	const panel = useRef<HTMLDivElement>(null);
-	const [clamped, setClamped] = useState(post.truncated);
+	const { shown, lang: textLang, note } = useTranslated(post);
+	const text = shown?.text ?? post.text;
+	const truncated = shown?.truncated ?? post.truncated;
+	const [clamped, setClamped] = useState(truncated);
 	const [open, setOpen] = useState<"hover" | "pinned" | null>(null);
-	const [full, setFull] = useState<string | null>(null);
+	/** The whole text, and whether it is the translation, so one never stands in for the other. */
+	const [full, setFull] = useState<{
+		text: string;
+		locale: string | null;
+	} | null>(null);
+	const locale = shown?.locale ?? null;
+	const fullText = full?.locale === locale ? full.text : null;
 	// X's embed: being drawn, drawn, or not available (the card's own text shows then).
 	const [embed, setEmbed] = useState<"loading" | "drawn" | "none">("loading");
 
 	// A post shorter than the cut can still run past the card's six lines.
 	useIsomorphicLayoutEffect(() => {
 		const element = preview.current;
-		if (!element || post.truncated) return;
+		if (truncated) setClamped(true);
+		if (!element || truncated) return;
 		const measure = () =>
 			setClamped(element.scrollHeight > element.clientHeight + 1);
 		measure();
 		const observer = new ResizeObserver(measure);
 		observer.observe(element);
 		return () => observer.disconnect();
-	}, [post.truncated, post.text]);
+	}, [truncated, text]);
 
 	useEffect(() => () => clearTimeout(timer.current), []);
+	// The opened post and the card under it say the same thing, so a change of text closes it.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: only a change of text closes it.
+	useEffect(() => setOpen(null), [locale]);
 	useEffect(() => {
 		if (!open) return;
 		const onKey = (event: KeyboardEvent) => {
@@ -113,16 +135,17 @@ export function XPostCard({
 		// A click right after the mouse arrives must not be turned back into a hover by its timer.
 		clearTimeout(timer.current);
 		// Each try asks X again: its script answers a failed connection as it does a deleted post.
-		if (!open || embed === "none") setEmbed("loading");
+		if (shown) setEmbed(mode === "pinned" ? "none" : "loading");
+		else if (!open || embed === "none") setEmbed("loading");
 		setOpen(mode);
 		// A tapped card may sit under the sticky header; bring the opened post's top into view.
 		if (mode === "pinned")
 			requestAnimationFrame(() =>
 				panel.current?.scrollIntoView({ block: "nearest" }),
 			);
-		if (!post.truncated || full !== null) return;
-		void loadFullText(post.id).then((text) => {
-			if (text) setFull(text);
+		if (!truncated || fullText !== null) return;
+		void loadFullText(post.id, shown).then((whole) => {
+			if (whole) setFull({ text: whole, locale });
 		});
 	}
 
@@ -138,7 +161,13 @@ export function XPostCard({
 				if (event.pointerType !== "mouse" || open) return;
 				clearTimeout(timer.current);
 				// TradingView's tags open their own chart, so the post stays out of its way.
-				if ((event.target as Element).closest("[data-ticker-tags]")) return;
+				// So does the embed of a translation being read, or it would cover it with the original.
+				if (
+					(event.target as Element).closest(
+						"[data-ticker-tags], [data-translation]",
+					)
+				)
+					return;
 				timer.current = setTimeout(() => show("hover"), HOVER_MS);
 			}}
 			onPointerLeave={() => {
@@ -162,7 +191,10 @@ export function XPostCard({
 					author={author}
 					position={position}
 					placement={placement}
-					text={post.text}
+					text={text}
+					textLang={textLang}
+					translated={shown !== null}
+					note={note}
 					textRef={preview}
 					busy={open !== null && embed === "loading"}
 					clamp
@@ -208,7 +240,10 @@ export function XPostCard({
 								author={author}
 								position={position}
 								placement={placement}
-								text={full ?? post.text}
+								text={fullText ?? text}
+								textLang={textLang}
+								translated={shown !== null}
+								note={note}
 							/>
 							<button
 								type="button"
@@ -244,6 +279,9 @@ function CardBody({
 	position,
 	placement,
 	text,
+	textLang,
+	translated,
+	note,
 	textRef,
 	clamp = false,
 	busy = false,
@@ -254,6 +292,11 @@ function CardBody({
 	position: number;
 	placement: "feed" | "traders_page" | "home";
 	text: string;
+	textLang: string | undefined;
+	/** Whether the text is a translation, which X's embed must not cover. */
+	translated: boolean;
+	/** Under a translated post: what it was translated from, and the way to the original. */
+	note: React.ReactNode;
 	textRef?: React.Ref<HTMLParagraphElement>;
 	clamp?: boolean;
 	busy?: boolean;
@@ -309,18 +352,24 @@ function CardBody({
 					</>
 				}
 			/>
-			<p
-				ref={textRef}
-				lang={textLanguage(post.language)}
-				dir="auto"
-				className={cn(
-					"whitespace-pre-line text-[0.9375rem] leading-relaxed [overflow-wrap:anywhere]",
-					clamp && "line-clamp-6",
-				)}
+			<div
+				className="flex flex-col gap-3"
+				data-translation={translated || undefined}
 			>
-				{text}
-			</p>
-			{after}
+				{note}
+				<p
+					ref={textRef}
+					lang={textLang}
+					dir="auto"
+					className={cn(
+						"whitespace-pre-line text-[0.9375rem] leading-relaxed [overflow-wrap:anywhere]",
+						clamp && "line-clamp-6",
+					)}
+				>
+					{text}
+				</p>
+				{after}
+			</div>
 			{post.picture ? (
 				<PostPicture
 					src={picturePath("x", post.id)}
