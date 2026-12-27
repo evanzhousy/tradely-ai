@@ -1,19 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { OptionsTradersPage } from "@/features/options-traders/options-traders-page";
+import { HomePage } from "@/features/options-traders/home-page";
 import { pageHead, withNoindex } from "@/seo/pages";
 import {
-	optionsTradersStructuredData,
+	homeStructuredData,
 	organizationStructuredData,
 } from "@/seo/structured-data";
-import { getTradersPage } from "@/server/options-traders";
+import { getHomePage } from "@/server/options-traders";
 import { keepUnavailableStatus } from "@/server/unavailable-status";
 
-/** The home page is the trader feed: what options traders are posting, and who wrote it. */
+/** The home page is its traders: who posts most on X, YouTube and Reddit, and about which tickers. */
 export const Route = createFileRoute("/")({
-	// The server reads the store, so the posts, traders and structured data are in the first HTML.
+	// The server reads the store, so the traders, tickers, posts and structured data are in the first HTML.
 	server: { middleware: [keepUnavailableStatus] },
-	loader: () => getTradersPage(),
+	loader: () => getHomePage(),
 	head: ({ loaderData, matches }) => {
 		const head = pageHead("/", matches);
 		return loaderData?.state === "ready"
@@ -21,12 +21,12 @@ export const Route = createFileRoute("/")({
 					...head,
 					scripts: [
 						organizationStructuredData(),
-						optionsTradersStructuredData(loaderData.listItems),
+						homeStructuredData(loaderData.listItems),
 					],
 				}
 			: { ...withNoindex(head), scripts: [organizationStructuredData()] };
 	},
 	component: function HomeRoute() {
-		return <OptionsTradersPage data={Route.useLoaderData()} />;
+		return <HomePage data={Route.useLoaderData()} />;
 	},
 });

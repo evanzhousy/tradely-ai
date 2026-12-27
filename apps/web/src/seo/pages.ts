@@ -60,9 +60,18 @@ const staticPages: SeoPage[] = [
 	},
 	{
 		path: "/",
+		title: "Options Traders on X, YouTube and Reddit | Tradely",
+		description:
+			"Who is posting about options this week on X, YouTube and Reddit, ranked by reach within each source, with the tickers they name and their latest posts. Free, and not investment advice.",
+		index: true,
+		sitemap: true,
+		image: "/brand/share/options-traders.png",
+	},
+	{
+		path: "/options-traders/x",
 		title: "What Options Traders Are Saying Today | Tradely",
 		description:
-			"Today's posts from options traders on X and Reddit: technicals, fundamentals and options flow, by ticker and by trader, each linked to the original. Free, and not investment advice.",
+			"The latest posts from options traders on X: technicals, fundamentals and options flow, by ticker and kind of trade, each linked to the original. Free, and not investment advice.",
 		index: true,
 		sitemap: true,
 		image: "/brand/share/options-traders.png",
@@ -207,9 +216,14 @@ const chineseStaticMetadata: Record<
 	Pick<SeoPage, "title" | "description">
 > = {
 	"/": {
+		title: "X、YouTube 与 Reddit 上的期权交易者 | Tradely",
+		description:
+			"本周谁在 X、YouTube 和 Reddit 上谈论期权：按各平台内的影响力排名，附他们提到的股票代码和最新内容。免费，不构成投资建议。",
+	},
+	"/options-traders/x": {
 		title: "期权交易者今天在说什么 | Tradely",
 		description:
-			"X 和 Reddit 上期权交易者今天的帖子：技术面、基本面与期权流，可按股票代码和交易者查看，并附原帖链接。免费，不构成投资建议。",
+			"X 上期权交易者的最新帖子：技术面、基本面与期权流，可按股票代码和交易类型查看，并附原帖链接。免费，不构成投资建议。",
 	},
 	"/learn": {
 		title: "免费学习期权交易 | Tradely",
@@ -522,6 +536,7 @@ export function llmsTxt(
 		(path) => path === "/learn" || path.startsWith("/courses/"),
 	);
 	const directory = section((path) => path === "/");
+	const xFeed = section((path) => path === "/options-traders/x");
 	const traderList = section((path) => path === "/options-traders/traders");
 	const guidePages = section((path) => path.startsWith("/guides"));
 	const lessons = section((path) => path.startsWith("/learn/"));
@@ -532,6 +547,7 @@ export function llmsTxt(
 			![
 				...start,
 				...directory,
+				...xFeed,
 				...traderList,
 				...guidePages,
 				...lessons,
@@ -542,13 +558,19 @@ export function llmsTxt(
 	return [
 		"# Tradely",
 		"",
-		"> Tradely (www.tradely.ai) shows what options traders on X and Reddit are saying, by ticker and by trader, with links to the original posts. It also has a free visual options course and interactive guides. It is not financial advice.",
+		"> Tradely (www.tradely.ai) shows what options traders on X, YouTube and Reddit are saying, by ticker and by trader, with links to the original posts. It also has a free visual options course and interactive guides. It is not financial advice.",
 		"",
 		"## Options traders",
 		...directory.map((page) =>
 			llmsLink(
 				page,
-				" Recent public X posts on technicals, fundamentals and options flow, sorted by views; views measure attention, not trading returns, and listing is not an endorsement.",
+				" Reach is views on X and YouTube and upvotes on Reddit, so it is compared only within one source; it measures attention, not accuracy, and listing is not an endorsement.",
+			),
+		),
+		...xFeed.map((page) =>
+			llmsLink(
+				page,
+				" Newest first; views measure attention, not trading returns, and listing is not an endorsement.",
 			),
 		),
 		...traderList.map((page) =>

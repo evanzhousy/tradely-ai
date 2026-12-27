@@ -14,7 +14,7 @@ import type { StoreData } from "./options-traders-store.server";
  */
 
 export const SITE = "https://www.tradely.ai";
-export const POSTS_URL = `${SITE}/options-traders`;
+export const POSTS_URL = `${SITE}/options-traders/x`;
 export const TRADERS_URL = `${SITE}/options-traders/traders`;
 export const REDDIT_URL = `${SITE}/options-traders/reddit`;
 export const NOT_ADVICE =

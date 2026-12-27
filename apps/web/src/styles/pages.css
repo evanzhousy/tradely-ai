@@ -1022,7 +1022,8 @@
 	outline: 2px solid var(--ring);
 	outline-offset: 2px;
 }
-.ot-switch-item[aria-current="page"] {
+.ot-switch-item[aria-current="page"],
+.ot-switch-item[aria-pressed="true"] {
 	background: var(--card);
 	color: var(--foreground);
 	box-shadow:
@@ -1141,6 +1142,364 @@
 @media (max-width: 767px) {
 	.top-trader-row {
 		padding-inline: 14px;
+	}
+}
+/* The home page: the ranked traders beside the tickers they name, then their posts. */
+.home-page {
+	--home-bullish: #12703a;
+	--home-bearish: #b3261e;
+	gap: 32px;
+}
+.dark .home-page {
+	--home-bullish: #6fd39a;
+	--home-bearish: #ff9d94;
+}
+.home-bullish {
+	color: var(--home-bullish);
+}
+.home-bearish {
+	color: var(--home-bearish);
+}
+.home-intro {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+.home-intro h1 {
+	max-width: 24ch;
+	font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+	font-weight: 700;
+	line-height: 1.1;
+	letter-spacing: -0.03em;
+	text-wrap: balance;
+}
+@media (min-width: 1024px) {
+	.home-intro h1 {
+		max-width: none;
+	}
+}
+.home-intro > p {
+	max-width: 48rem;
+	color: var(--muted-foreground);
+	line-height: 1.55;
+}
+.home-intro-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 8px;
+}
+.home-columns {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 25rem);
+	gap: 16px;
+	align-items: start;
+}
+@media (max-width: 1151px) {
+	.home-columns {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+.home-panel {
+	min-width: 0;
+	overflow: hidden;
+	border-radius: 20px;
+}
+.home-panel-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	min-height: 60px;
+	padding: 12px 18px;
+	border-bottom: 1px solid var(--border);
+}
+.home-panel h2 {
+	font-size: 1.0625rem;
+	font-weight: 600;
+}
+.home-panel-foot {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 14px 18px;
+	border-top: 1px solid var(--border);
+	color: var(--muted-foreground);
+	font-size: 0.8125rem;
+	line-height: 1.5;
+}
+.home-note {
+	padding-inline: 18px;
+	color: var(--muted-foreground);
+}
+.home-sort {
+	display: flex;
+	margin-inline-start: auto;
+	padding: 3px;
+	border-radius: 12px;
+	background: var(--muted);
+}
+.home-sort button {
+	padding: 5px 12px;
+	border-radius: 9px;
+	color: var(--muted-foreground);
+	font-size: 0.8125rem;
+	font-weight: 500;
+}
+.home-sort button[aria-pressed="true"] {
+	background: var(--card);
+	color: var(--foreground);
+	box-shadow: 0 1px 2px rgb(0 0 0 / 10%);
+}
+.home-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.875rem;
+}
+.home-table th {
+	font-weight: 400;
+	text-align: start;
+}
+.home-table th.text-end {
+	text-align: end;
+}
+.home-table thead th {
+	padding: 10px 8px;
+	color: var(--muted-foreground);
+	font-size: 0.8125rem;
+	white-space: nowrap;
+}
+.home-table tbody tr {
+	position: relative;
+	border-top: 1px solid var(--border);
+}
+.home-table tbody :is(td, th) {
+	padding: 10px 8px;
+	vertical-align: middle;
+}
+.home-table tr > :first-child {
+	padding-inline-start: 18px;
+}
+.home-table tr > :last-child {
+	padding-inline-end: 18px;
+}
+.home-table tbody tr:hover,
+.home-ticker-button:hover {
+	background: color-mix(in oklab, var(--muted) 60%, transparent);
+}
+.home-table tr[data-picked],
+.home-ticker[data-picked] {
+	background: color-mix(in oklab, var(--accent) 40%, transparent);
+}
+.home-pick {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	width: 100%;
+	text-align: start;
+}
+/* The whole row picks the trader; its tickers sit above it. */
+.home-pick::after {
+	position: absolute;
+	inset: 0;
+	content: "";
+}
+.home-pick:focus-visible {
+	outline: none;
+}
+.home-pick:focus-visible::after {
+	outline: 2px solid var(--ring);
+	outline-offset: -2px;
+	border-radius: 10px;
+}
+.home-name {
+	display: block;
+	font-weight: 600;
+	line-height: 1.3;
+	overflow-wrap: anywhere;
+}
+.home-handle {
+	display: block;
+	color: var(--muted-foreground);
+	font-size: 0.8125rem;
+	overflow-wrap: anywhere;
+}
+.home-chips {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 5px;
+}
+.home-chip {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	min-height: 28px;
+	padding-inline: 10px;
+	border: 1px solid var(--border);
+	border-radius: 999px;
+	background: var(--card);
+	font-size: 0.8125rem;
+	font-weight: 500;
+}
+.home-chip-count {
+	color: var(--muted-foreground);
+	font-weight: 400;
+}
+.home-chip:hover,
+.home-chip[aria-pressed="true"] {
+	border-color: var(--brand);
+}
+.home-only-small {
+	display: none;
+}
+.home-ticker + .home-ticker {
+	border-top: 1px solid var(--border);
+}
+.home-ticker-row {
+	display: flex;
+	align-items: center;
+	min-height: 58px;
+	padding-inline-start: 18px;
+}
+.home-ticker-tag {
+	flex: 0 0 156px;
+}
+.home-ticker-button {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	align-self: stretch;
+	gap: 12px;
+	min-width: 0;
+	min-height: 44px;
+	padding: 8px 18px 8px 12px;
+	text-align: start;
+}
+.home-faces {
+	display: flex;
+	flex: none;
+	width: 66px;
+}
+.home-faces > * {
+	box-shadow: 0 0 0 2px var(--card);
+}
+.home-faces > * + * {
+	margin-inline-start: -6px;
+}
+.home-ticker-detail {
+	padding: 2px 18px 16px;
+	font-size: 0.8125rem;
+	line-height: 1.6;
+}
+.home-ticker-people {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	margin-block: 6px 4px;
+}
+.home-person {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	min-height: 32px;
+}
+a.home-person:hover {
+	text-decoration: underline;
+}
+.home-person-head {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+	padding: 18px;
+	border-bottom: 1px solid var(--border);
+}
+.home-close {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 36px;
+	height: 36px;
+	border-radius: 999px;
+	background: var(--muted);
+}
+.home-stats {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+	padding: 14px 18px;
+	border-bottom: 1px solid var(--border);
+}
+.home-posts-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 6px 16px;
+}
+.home-posts-head h2 {
+	font-size: 1.375rem;
+	font-weight: 600;
+	letter-spacing: -0.015em;
+}
+.home-posts-head p {
+	color: var(--muted-foreground);
+	font-size: 0.875rem;
+}
+.home-page
+	:is(
+		.home-sort button,
+		.home-chip,
+		.home-ticker-button,
+		.home-close,
+		.home-person
+	):focus-visible {
+	outline: 2px solid var(--ring);
+	outline-offset: -2px;
+}
+@media (max-width: 767px) {
+	.home-col-wide,
+	.home-faces,
+	.home-only-wide {
+		display: none;
+	}
+	.home-only-small {
+		display: inline;
+	}
+	.home-table tbody tr > :nth-child(3) {
+		width: 42%;
+		padding-inline-end: 14px;
+	}
+	.home-table tr > :first-child {
+		padding-inline-start: 14px;
+	}
+	.home-table .home-pick {
+		gap: 9px;
+	}
+	/* All four sources on one line. */
+	.home-page .ot-switch-item {
+		gap: 6px;
+		padding-inline: 11px;
+	}
+	.home-sort {
+		margin-inline-start: 0;
+	}
+}
+@media (pointer: coarse) {
+	.home-sort button,
+	.home-close {
+		min-height: 44px;
+	}
+	.home-close {
+		width: 44px;
+	}
+	.home-chip {
+		min-height: 32px;
 	}
 }
 /* The X and Reddit feeds: chips, the feed beside its rail, and the panels in the rail. */

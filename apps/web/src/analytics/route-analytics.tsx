@@ -6,7 +6,7 @@ import { useI18n } from "@/i18n/provider";
 import { useAnalytics } from "./context";
 import { analyticsRouteName, canonicalAnalyticsPath } from "./events";
 
-// Guides and the options-traders pages are English-only whatever the interface language.
+// Guides and the source feeds are English-only whatever the interface language.
 function pageViewProperties(path: string, locale: Locale) {
 	return {
 		route_name: analyticsRouteName(path),
@@ -14,7 +14,7 @@ function pageViewProperties(path: string, locale: Locale) {
 		locale:
 			path === "/guides" ||
 			path.startsWith("/guides/") ||
-			path === "/" ||
+			path === "/options-traders/x" ||
 			path === "/options-traders/reddit" ||
 			path === "/options-traders/youtube" ||
 			path === "/options-traders/traders"

@@ -47,7 +47,7 @@ Each row supplies setup/action and expected observable outcome. Server-negative 
 
 | ID | Priority | Setup and action | Expected result |
 | --- | --- | --- | --- |
-| NAV-001 | P1 | Open `/`, use the main free-learning CTA. | Arrive at the beginner foundation entry; free research previews are separately discoverable. |
+| NAV-001 | P1 | Open `/`, choose Learn in the navigation. | Arrive at the beginner foundation entry; free research previews are separately discoverable. |
 | NAV-002 | P1 | Open `/courses/tradingflow-foundations`; inspect all modules and lessons. | All 36 lessons in eight modules follow current syllabus order and metadata; current interactive lab additions must remain attached to their lesson without changing syllabus identity. |
 | NAV-003 | P0 | Filter the catalog to free lessons. | Exactly the seven explicit free IDs appear, including late-course previews; ordering does not move access. |
 | NAV-004 | P1 | Search by English and Chinese title; combine free/completion filters. | Results match localized metadata and all active filters; unknown/retired progress cannot create phantom lessons. |
@@ -65,19 +65,23 @@ Rules: [Trader posts](../../../wiki/ops-domain-invariant.md#trader-posts).
 
 | ID | Priority | Setup and action | Expected result |
 | --- | --- | --- | --- |
-| FEED-001 | P0 | Open `/` signed out. | X posts from the 24 hours that end at the newest post show newest first, in the first HTML, without sign-in. Each links to its original on X. |
+| FEED-001 | P0 | Open `/options-traders/x` signed out. | X posts from the 24 hours that end at the newest post show newest first, in the first HTML, without sign-in. Each links to its original on X. |
 | FEED-002 | P1 | Choose a topic, ticker, kind of trade and language, one at a time and together; clear them. | Every shown post matches all active filters, counts agree with the grid, and clearing restores the first view. |
 | FEED-003 | P1 | Choose "Show older posts", then scroll to the end repeatedly. | Older posts load in order with no duplicates, keep the active filters, and stop at 90 days with a clear end. |
 | FEED-004 | P1 | While older posts load, change a filter. Separately, make the request fail. | A late answer for the old filter is dropped. A failure shows a message and a retry, and loaded posts stay. |
 | FEED-005 | P1 | Rest the mouse on a card, and separately open "Show full post" by touch and by keyboard. Press Escape. Also click it as soon as the mouse arrives, then move the mouse away. Repeat with X blocked. | X's own post opens over the card without moving the grid, and Escape closes it. A clicked post stays open when the mouse leaves. With X blocked, the full text opens for touch, keyboard and click. |
-| FEED-006 | P0 | In an isolated environment, make the store unreadable, first with a good copy cached and then with none. Open `/`, a ticker page and the Reddit, YouTube and traders pages. | The last good posts stay with their date. With none, each page shows an honest notice and answers 503. No posts are invented. |
-| FEED-007 | P0 | Set `hidden` on a post in the test database and wait for the next read. Check the feed, its ticker page and older posts. | The post is gone from every surface. |
+| FEED-006 | P0 | In an isolated environment, make the store unreadable, first with a good copy cached and then with none. Open `/`, `/options-traders/x`, a ticker page and the Reddit, YouTube and traders pages. | The last good posts stay with their date. With none, each page shows an honest notice and answers 503. No posts are invented. |
+| FEED-007 | P0 | Set `hidden` on a post in the test database and wait for the next read. Check the home page, the feed, its ticker page and older posts. | The post is gone from every surface. |
 | FEED-008 | P1 | Open `/options-traders/reddit`, `/options-traders/youtube` and `/options-traders/traders`. | Posts, videos and traders link to their originals. The Reddit and YouTube pages have `noindex, follow`. |
 | FEED-009 | P1 | Open `/tickers/nvda`, then a ticker nobody posted about. | The first redirects to `/tickers/NVDA` and shows dates covered, counts, stated views and linked posts. The second says that nobody posted, with a way back, and has `noindex`. |
 | FEED-010 | P1 | On a ticker page, block TradingView's quote, then its chart, then both. | Each missing widget gets its own notice, both together get one, and the TradingView link still works. |
 | FEED-011 | P1 | Open `/`, `/tools` and `/pricing`, rest the mouse on a ticker in the tape above the header and use its button. Then open `/auth/sign-in` and a lesson. Repeat with reduced motion. | TradingView's tape runs above the header with S&P 500, Nasdaq 100, VIX and Bitcoin first, then the tickers the posts name most, and no error slot. The button opens Tradely's page for the ticker. Sign-in and lessons have no tape. With reduced motion it stands still. |
 | FEED-012 | P1 | In the header search type `N`, then `S`. Choose with the arrow keys and Enter, and separately by clicking a tag. Repeat in the phone menu. | Stocks and funds show TradingView's logo, symbol and day's move; SPX, NDX, NQ and ES stay plain. Both ways open the ticker's page. |
 | FEED-013 | P1 | Block `*.tradingview.com` and `*.tradingview-widget.com`, then open `/tools` and search. Separately, block only TradingView's quote connection. | The tape's strip closes, at once or within 10 seconds, and search keeps plain names. |
+| FEED-014 | P0 | Open `/` signed out. | Traders from X, YouTube and Reddit are in the first HTML, one source after another, each with its rank inside its own source, its reach in views or upvotes, and the tickers it names. The posts below come from all three sources and link to their originals. |
+| FEED-015 | P1 | On `/`, choose X, YouTube and Reddit, then each sort. | The list, the ticker shares and the posts keep to the chosen source. Reach orders by views (Reddit: upvotes), Posts by number, Latest by time. Ranks do not change with the sort. |
+| FEED-016 | P1 | On `/`, pick a trader, then one of their tickers, then a ticker outside the panel's eight. Close each. Repeat by keyboard and on a phone. | A trader opens their week and their posts. A ticker filters the list, opens who named it by source, and shows its posts. On a phone a picked trader's card scrolls into view. Closing returns to the full list. |
+| FEED-017 | P1 | On `/`, make the request for a pick fail, then retry. | A message and a retry replace the posts; the list and the panel stay. |
 
 ### CONN — Connector, sign-in and credits
 
@@ -352,6 +356,7 @@ Every current route module is listed, including metadata endpoints and server-on
 - [api.lesson-media.$lessonSlug.$asset.ts](../../../apps/web/src/routes/api.lesson-media.$lessonSlug.$asset.ts)
 - [api.options-traders.ts](../../../apps/web/src/routes/api.options-traders.ts)
 - [api.options-traders_.avatar.x.$handle.ts](../../../apps/web/src/routes/api.options-traders_.avatar.x.$handle.ts)
+- [api.options-traders_.avatar.youtube.$channel.ts](../../../apps/web/src/routes/api.options-traders_.avatar.youtube.$channel.ts)
 - [api.reddit-options.ts](../../../apps/web/src/routes/api.reddit-options.ts)
 - [api.tools.icon.$slug.ts](../../../apps/web/src/routes/api.tools.icon.$slug.ts)
 - [api.youtube-options.ts](../../../apps/web/src/routes/api.youtube-options.ts)
@@ -377,6 +382,7 @@ Every current route module is listed, including metadata endpoints and server-on
 - [options-traders.tsx](../../../apps/web/src/routes/options-traders.tsx)
 - [options-traders_.reddit.tsx](../../../apps/web/src/routes/options-traders_.reddit.tsx)
 - [options-traders_.traders.tsx](../../../apps/web/src/routes/options-traders_.traders.tsx)
+- [options-traders_.x.tsx](../../../apps/web/src/routes/options-traders_.x.tsx)
 - [options-traders_.youtube.tsx](../../../apps/web/src/routes/options-traders_.youtube.tsx)
 - [pricing.tsx](../../../apps/web/src/routes/pricing.tsx)
 - [privacy.tsx](../../../apps/web/src/routes/privacy.tsx)

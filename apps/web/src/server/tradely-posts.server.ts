@@ -248,6 +248,8 @@ export type AuthorRow = {
 	postedAt: string;
 	views: number | null;
 	likes: number | null;
+	/** The view the collection filed the post under, or empty. */
+	bias: string;
 };
 
 /** A profile link is derived from its handle, so a typo shows up as a broken link, not a stranger's page. */
@@ -276,6 +278,10 @@ export function youtubeChannelUrl(handle: string): string | null {
 	}
 	return null;
 }
+
+/** An author's page on their source, or null when their handle isn't one the source accepts. */
+export const profileUrl = (platform: TraderPlatform, handle: string) =>
+	HANDLES[platform].test(handle) ? PROFILE_URLS[platform](handle) : null;
 
 const metric = z.number().int().nonnegative().nullable();
 const traderSchema = z.object({

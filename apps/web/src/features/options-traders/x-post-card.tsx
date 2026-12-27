@@ -60,8 +60,8 @@ export function XPostCard({
 	post: FeedPost;
 	author: PostAuthor;
 	position: number;
-	/** Where the card's Open on X counts: the feed, or an opened trader on the trader page. */
-	placement?: "feed" | "traders_page";
+	/** Where the card's Open on X counts: the feed, an opened trader on the trader page, or the home page. */
+	placement?: "feed" | "traders_page" | "home";
 }) {
 	const { t, lang } = useUiText();
 	const card = useRef<HTMLElement>(null);
@@ -246,7 +246,7 @@ function CardBody({
 	post: FeedPost;
 	author: PostAuthor;
 	position: number;
-	placement: "feed" | "traders_page";
+	placement: "feed" | "traders_page" | "home";
 	text: string;
 	textRef?: React.Ref<HTMLParagraphElement>;
 	clamp?: boolean;

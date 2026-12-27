@@ -29,11 +29,14 @@ export type VisualLessonSurface = "film" | "walkthrough" | "playground";
 
 /** The public options-traders pages: the trader directory with saved X posts, Reddit posts and YouTube videos. */
 export type OptionsTradersSurface =
+	| "home"
 	| "options_traders"
 	| "options_traders_reddit"
 	| "options_traders_youtube";
 export type OptionsTradersPlatform = "x" | "reddit" | "youtube";
 export type OptionsListFilter =
+	| "source"
+	| "trader"
 	| "ticker"
 	| "kind"
 	| "language"
@@ -187,7 +190,7 @@ export type AnalyticsEventMap = {
 	/** A listed profile opened from an options-traders page; handles are public accounts shown there. */
 	options_profile_opened: {
 		surface: OptionsTradersSurface;
-		placement: "post_author" | "traders_page" | "channel_list";
+		placement: "post_author" | "traders_page" | "channel_list" | "home";
 		platform: OptionsTradersPlatform;
 		handle: string;
 		rank?: number;
@@ -195,7 +198,7 @@ export type AnalyticsEventMap = {
 	/** A saved X post, or a listed Reddit post or YouTube video, opened; `position` is its 1-based place in that list. */
 	options_post_opened: {
 		surface: OptionsTradersSurface;
-		placement: "feed" | "traders_page";
+		placement: "feed" | "traders_page" | "home";
 		platform: OptionsTradersPlatform;
 		post_id: string;
 		position: number;
@@ -505,7 +508,7 @@ export function analyticsRouteName(pathname: string): AnalyticsRouteName {
 	if (pathname.startsWith("/guides/")) return "guide";
 	if (pathname === "/") return "home";
 	if (pathname === "/learn" || pathname === "/learn/") return "learn";
-	if (pathname === "/options-traders") return "options_traders";
+	if (pathname === "/options-traders/x") return "options_traders";
 	if (pathname === "/options-traders/reddit") return "options_traders_reddit";
 	if (pathname === "/options-traders/youtube") return "options_traders_youtube";
 	if (pathname === "/options-traders/traders") return "options_traders_list";

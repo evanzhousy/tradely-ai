@@ -40,7 +40,10 @@ applied differs from this folder: see
 
 `server/options-traders-store.server.ts` (under `apps/web/src/`) keeps a snapshot of recent posts and
 the last good copy, so a failed or suspiciously small read never replaces good data. Older posts,
-longer connector periods and paged searches query Neon directly.
+longer connector periods and paged searches query Neon directly. The home page (`/`) ranks the people
+behind the last week of all three sources from that snapshot (`features/options-traders/home-model.ts`);
+its posts sit in a cache entry of their own, because one entry holds at most 2 MB. Each source keeps its
+own feed page: `/options-traders/x`, `/options-traders/youtube` and `/options-traders/reddit`.
 
 ## Learning
 

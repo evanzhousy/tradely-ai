@@ -59,10 +59,13 @@ export function RedditPostCard({
 	post,
 	position,
 	showSummary,
+	placement = "feed",
 }: {
 	post: RedditPost;
 	position: number;
 	showSummary: boolean;
+	/** Where opening the post counts: this source's feed or the home page. */
+	placement?: "feed" | "home";
 }) {
 	const { capture } = useAnalytics();
 	const { t, lang } = useUiText();
@@ -70,7 +73,7 @@ export function RedditPostCard({
 	const openPost = () =>
 		capture("options_post_opened", {
 			surface: SURFACE,
-			placement: "feed",
+			placement,
 			platform: "reddit",
 			post_id: post.id,
 			position,

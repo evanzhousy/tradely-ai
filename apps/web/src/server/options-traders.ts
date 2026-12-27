@@ -6,6 +6,11 @@ import {
 	TRADE_KINDS,
 	type XPageData,
 } from "@/features/options-traders/feed-model";
+import {
+	HOME_SOURCES,
+	type HomePageData,
+	type HomeSelection,
+} from "@/features/options-traders/home-model";
 import type { TraderListData } from "@/features/options-traders/trader-list-model";
 
 /**
@@ -56,6 +61,45 @@ export const getTraderListPage = createServerFn({ method: "GET" }).handler(
 		};
 	},
 );
+
+/** The home page: who is posting on X, YouTube and Reddit, the tickers they name, and their latest posts. */
+export const getHomePage = createServerFn({ method: "GET" }).handler(
+	async (): Promise<HomePageData> => {
+		const [{ loadHomePage }, { firstScreenVoices }] = await Promise.all([
+			import("./options-traders-store.server"),
+			import("@/features/options-traders/home-model"),
+		]);
+		const data = await loadHomePage();
+		if (data.state !== "ready") return data;
+		return { ...data, listItems: firstScreenVoices(data.snapshot) };
+	},
+);
+
+/** The home page's posts for a source and, when one is picked, a trader or a ticker. */
+export const getHomeSelection = createServerFn({ method: "GET" })
+	.validator(
+		z.object({
+			scope: z.enum(["all", ...HOME_SOURCES]),
+			pick: z
+				.discriminatedUnion("kind", [
+					z.object({
+						kind: z.literal("person"),
+						key: z.string().min(1).max(120),
+					}),
+					z.object({
+						kind: z.literal("ticker"),
+						symbol: z.string().min(1).max(30),
+					}),
+				])
+				.nullable(),
+		}),
+	)
+	.handler(async ({ data }): Promise<HomeSelection> => {
+		const { loadHomeSelection } = await import(
+			"./options-traders-store.server"
+		);
+		return loadHomeSelection(data.scope, data.pick);
+	});
 
 export const getRedditPage = createServerFn({ method: "GET" }).handler(
 	async () => {

@@ -48,6 +48,7 @@ const FIELDS = [
 	"Replies",
 	"Tickers",
 	"Structure",
+	"Bias",
 ] as const satisfies readonly PropertyName[];
 
 const REDDIT_POST_URL =
@@ -181,6 +182,7 @@ export function createRedditReader(
 				postedAt: new Date(posted).toISOString(),
 				views: null,
 				likes: post.score,
+				bias: p.Bias?.select?.name ?? "",
 			});
 		}
 		log.report();
