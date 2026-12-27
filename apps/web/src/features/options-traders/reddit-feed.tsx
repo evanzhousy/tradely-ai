@@ -4,7 +4,13 @@ import type { ReactNode } from "react";
 import { useAnalytics } from "@/analytics/context";
 import { FeedPanel, useFormatDay } from "./feed-ui";
 import { formatMetric } from "./model";
-import { PostFooter, PostHeader, PostStats } from "./post-card-parts";
+import {
+	PostFooter,
+	PostHeader,
+	PostPicture,
+	PostStats,
+	picturePath,
+} from "./post-card-parts";
 import type { RedditPost } from "./reddit-model";
 import { TickerTags } from "./ticker-tags";
 import { TOPIC_LABELS } from "./topic-tabs";
@@ -82,7 +88,7 @@ export function RedditPostCard({
 			subreddit: post.subreddit,
 		});
 	return (
-		<article className="trader-surface feed-card">
+		<article className="trader-surface feed-card picture-card">
 			<PostHeader
 				platform="reddit.com"
 				author={{ name: post.author, handle: post.author, avatar: null }}
@@ -124,32 +130,45 @@ export function RedditPostCard({
 					</>
 				}
 			/>
-			<h3
-				id={`title-${post.id}`}
-				lang={title.lang}
-				dir="auto"
-				className="font-semibold text-base leading-snug [overflow-wrap:anywhere]"
-			>
-				{title.shown?.text ?? post.title}
-			</h3>
-			{title.note}
-			{showSummary && post.summary ? (
-				<p
-					lang={summaryLang(post.summary)}
-					className="text-muted-foreground text-sm leading-relaxed"
-				>
-					{post.summary}
-				</p>
-			) : null}
-			<TickerTags
-				tickers={post.tickers.filter((ticker) => ticker !== "Other")}
-				labels={[
-					...(post.topic ? [t(TOPIC_LABELS[post.topic])] : []),
-					...(post.structure && post.structure !== "Other"
-						? [post.structure]
-						: []),
-				]}
-			/>
+			<div className="picture-card-body">
+				{post.picture ? (
+					<PostPicture
+						src={picturePath("reddit", post.id)}
+						href={post.url}
+						title={post.title}
+						size={post.picture}
+						onOpen={openPost}
+					/>
+				) : null}
+				<div className="flex min-w-0 flex-col gap-3">
+					<h3
+						id={`title-${post.id}`}
+						lang={title.lang}
+						dir="auto"
+						className="font-semibold text-base leading-snug [overflow-wrap:anywhere]"
+					>
+						{title.shown?.text ?? post.title}
+					</h3>
+					{title.note}
+					{showSummary && post.summary ? (
+						<p
+							lang={summaryLang(post.summary)}
+							className="text-muted-foreground text-sm leading-relaxed"
+						>
+							{post.summary}
+						</p>
+					) : null}
+					<TickerTags
+						tickers={post.tickers.filter((ticker) => ticker !== "Other")}
+						labels={[
+							...(post.topic ? [t(TOPIC_LABELS[post.topic])] : []),
+							...(post.structure && post.structure !== "Other"
+								? [post.structure]
+								: []),
+						]}
+					/>
+				</div>
+			</div>
 			<PostFooter
 				href={post.url}
 				onOpen={openPost}

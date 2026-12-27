@@ -1,8 +1,12 @@
 import { cn } from "@tradely/ui/lib/utils";
 import { ArrowUpRightIcon, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useCallback, useState } from "react";
 import { SourceLogo } from "./brand-icons";
-import { formatMetric, type TraderPlatform } from "./model";
+import {
+	formatMetric,
+	type PostPicture as PictureSize,
+	type TraderPlatform,
+} from "./model";
 import { TraderAvatar } from "./trader-avatar";
 import { useUiText } from "./ui-text";
 
@@ -39,6 +43,65 @@ export function PostHeader({
 		</div>
 	);
 }
+
+/** The tallest shape a picture gets, width over height; a longer one shows its top. */
+const TALLEST = 1;
+
+/**
+ * The source's own picture for a post, from Tradely's route, opening the post as the card's link
+ * does. That link is the one keyboards and screen readers get, so this one is hidden from them. A
+ * picture that can't be loaded leaves the card as it is without one.
+ */
+export function PostPicture({
+	src,
+	href,
+	title,
+	size,
+	onOpen,
+}: {
+	src: string;
+	href: string;
+	title: string;
+	size: PictureSize;
+	onOpen: () => void;
+}) {
+	const [missing, setMissing] = useState(false);
+	// A picture can fail before hydration, when no error handler is listening yet.
+	const check = useCallback((image: HTMLImageElement | null) => {
+		if (image?.complete && image.naturalWidth === 0) setMissing(true);
+	}, []);
+	if (missing) return null;
+	return (
+		<div
+			aria-hidden="true"
+			className="post-picture"
+			style={{ aspectRatio: Math.max(size.width / size.height, TALLEST) }}
+		>
+			<a
+				href={href}
+				target="_blank"
+				rel="noopener noreferrer"
+				tabIndex={-1}
+				onClick={onOpen}
+			>
+				<img
+					ref={check}
+					src={src}
+					alt={title}
+					width={size.width}
+					height={size.height}
+					loading="lazy"
+					decoding="async"
+					onError={() => setMissing(true)}
+				/>
+			</a>
+		</div>
+	);
+}
+
+/** The path of a post's picture; the route finds the source's link by the post's id. */
+export const picturePath = (source: "x" | "reddit", id: string) =>
+	`/api/options-traders/picture/${source}:${id}`;
 
 /** The collector's counts as icons; a screen reader hears `label`. A count it didn't read is a dash. */
 export function PostStats({

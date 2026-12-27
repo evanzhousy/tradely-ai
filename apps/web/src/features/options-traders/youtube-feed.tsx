@@ -1,10 +1,15 @@
 import { EyeIcon, ThumbsUpIcon } from "lucide-react";
-import { type ReactNode, useCallback, useState } from "react";
+import type { ReactNode } from "react";
 
 import { useAnalytics } from "@/analytics/context";
 import { FeedPanel, useFormatDay } from "./feed-ui";
 import { formatMetric } from "./model";
-import { PostFooter, PostHeader, PostStats } from "./post-card-parts";
+import {
+	PostFooter,
+	PostHeader,
+	PostPicture,
+	PostStats,
+} from "./post-card-parts";
 import { TickerTags } from "./ticker-tags";
 import { TOPIC_LABELS } from "./topic-tabs";
 import { TraderAvatar } from "./trader-avatar";
@@ -80,48 +85,6 @@ function ChannelName({
 }
 
 /**
- * YouTube's thumbnail, from Tradely's own route, opening the video as the card's link does. That link
- * is the one keyboards and screen readers get, so this one is hidden from them. A video YouTube has
- * no picture for shows its card without one.
- */
-function VideoThumbnail({
-	post,
-	onOpen,
-}: {
-	post: YouTubePost;
-	onOpen: () => void;
-}) {
-	const [missing, setMissing] = useState(false);
-	// A picture can fail before hydration, when no error handler is listening yet.
-	const check = useCallback((image: HTMLImageElement | null) => {
-		if (image?.complete && image.naturalWidth === 0) setMissing(true);
-	}, []);
-	if (missing) return null;
-	return (
-		<div aria-hidden="true" className="video-thumbnail">
-			<a
-				href={post.url}
-				target="_blank"
-				rel="noopener noreferrer"
-				tabIndex={-1}
-				onClick={onOpen}
-			>
-				<img
-					ref={check}
-					src={`/api/options-traders/thumbnail/youtube/${post.id}`}
-					alt={post.title}
-					width={640}
-					height={360}
-					loading="lazy"
-					decoding="async"
-					onError={() => setMissing(true)}
-				/>
-			</a>
-		</div>
-	);
-}
-
-/**
  * A YouTube video as a card, as a Reddit post is: the channel and day, YouTube's thumbnail, the title,
  * translated for a reader of another language, Tradely's Chinese summary on the Chinese page, its tags and the collector's numbers, then one link
  * to the video, described by its title. The video itself is never embedded or played here.
@@ -155,7 +118,7 @@ export function YouTubeVideoCard({
 			handle: post.channelId,
 		});
 	return (
-		<article className="trader-surface feed-card video-card">
+		<article className="trader-surface feed-card picture-card video-card">
 			<PostHeader
 				platform="youtube.com"
 				author={{ name: post.channel, handle: post.channelId, avatar }}
@@ -175,8 +138,15 @@ export function YouTubeVideoCard({
 					</time>
 				}
 			/>
-			<div className="video-card-body">
-				<VideoThumbnail key={post.id} post={post} onOpen={openPost} />
+			<div className="picture-card-body">
+				<PostPicture
+					key={post.id}
+					src={`/api/options-traders/thumbnail/youtube/${post.id}`}
+					href={post.url}
+					title={post.title}
+					size={{ width: 640, height: 360 }}
+					onOpen={openPost}
+				/>
 				<div className="flex min-w-0 flex-col gap-3">
 					<h3
 						id={`title-${post.id}`}

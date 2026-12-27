@@ -1,3 +1,6 @@
+import { createDb, tradelyPost } from "@tradely/db";
+import { env } from "@tradely/env/server";
+import { and, eq } from "drizzle-orm";
 import {
 	forgetMissingAvatar,
 	loadStore,
@@ -21,6 +24,8 @@ const IMAGE_TYPES = new Set([
 	"image/gif",
 ]);
 const MAX_BYTES = 256 * 1024;
+/** Reddit's 640 px screenshots can pass the limit an avatar has. */
+const MAX_PICTURE_BYTES = 1024 * 1024;
 const FETCH_TIMEOUT_MS = 4_000;
 /** X's image host sometimes answers 404 for a picture it serves a moment later. */
 const RETRY_DELAY_MS = 300;
@@ -54,7 +59,10 @@ type Fetched =
 	| { kind: "failed"; sMaxAge: number };
 
 /** One request to an image host this server chose: the picture, a 404, or any other failure. */
-export async function fetchImage(url: string): Promise<Fetched> {
+export async function fetchImage(
+	url: string,
+	maxBytes = MAX_BYTES,
+): Promise<Fetched> {
 	let upstream: Response;
 	try {
 		upstream = await fetch(url, {
@@ -72,7 +80,7 @@ export async function fetchImage(url: string): Promise<Fetched> {
 		!upstream.body ||
 		!type ||
 		!IMAGE_TYPES.has(type) ||
-		length > MAX_BYTES
+		length > maxBytes
 	) {
 		await upstream.body?.cancel().catch(() => {});
 		return upstream.status === 404
@@ -88,7 +96,7 @@ export async function fetchImage(url: string): Promise<Fetched> {
 			const { done, value } = await reader.read();
 			if (done) break;
 			size += value.byteLength;
-			if (size > MAX_BYTES) {
+			if (size > maxBytes) {
 				await reader.cancel();
 				return { kind: "failed", sMaxAge: 3600 };
 			}
@@ -197,4 +205,49 @@ export async function youtubeThumbnailResponse(
 		if (fetched.kind === "failed") return noImage(502, fetched.sMaxAge);
 	}
 	return noImage(404, MISSING_S_MAXAGE);
+}
+
+const POST_ID = /^(?:x:\d{15,25}|reddit:[a-z0-9]{3,12})$/;
+
+/** The address to fetch for a stored picture link, or null when it isn't X's or Reddit's own host. */
+function pictureSource(link: string): string | null {
+	if (!URL.canParse(link)) return null;
+	const url = new URL(link);
+	if (url.protocol !== "https:" || url.port !== "" || url.username !== "") {
+		return null;
+	}
+	if (url.hostname === "pbs.twimg.com" && url.pathname.startsWith("/media/")) {
+		// X's own 680 px size, wide enough for a card on a sharp screen.
+		url.search = "?name=small";
+		return url.href;
+	}
+	// Reddit signs each size, so its link is used as stored.
+	return url.hostname === "preview.redd.it" ||
+		url.hostname === "external-preview.redd.it"
+		? url.href
+		: null;
+}
+
+/** The first picture of a visible X or Reddit post, from the link stored with the post. */
+export async function postPictureResponse(postId: string): Promise<Response> {
+	if (!POST_ID.test(postId) || !env.DATABASE_URL) return noImage(404, 3600);
+	let link: string | null | undefined;
+	try {
+		const [row] = await createDb()
+			.select({ link: tradelyPost.mediaUrl })
+			.from(tradelyPost)
+			.where(and(eq(tradelyPost.postId, postId), eq(tradelyPost.hidden, false)))
+			.limit(1);
+		link = row?.link;
+	} catch (error) {
+		console.error("Post picture link not read", error);
+		return noImage(502, 60);
+	}
+	const source = link ? pictureSource(link) : null;
+	if (!source) return noImage(404, MISSING_S_MAXAGE);
+	const fetched = await fetchImage(source, MAX_PICTURE_BYTES);
+	if (fetched.kind === "image") return imageResponse(fetched);
+	return fetched.kind === "missing"
+		? noImage(404, MISSING_S_MAXAGE)
+		: noImage(502, fetched.sMaxAge);
 }

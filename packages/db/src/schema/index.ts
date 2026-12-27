@@ -91,6 +91,10 @@ export const tradelyPost = pgTable(
 		author: text("author").notNull().default(""),
 		authorHandle: text("author_handle").notNull().default(""),
 		avatarUrl: text("avatar_url"),
+		/** The source's own link to the post's first picture, with its size; X and Reddit only. */
+		mediaUrl: text("media_url"),
+		mediaWidth: integer("media_width"),
+		mediaHeight: integer("media_height"),
 		/** Full text for X only; Reddit and YouTube keep it empty on purpose. */
 		text: text("text").notNull().default(""),
 		summary: text("summary").notNull().default(""),

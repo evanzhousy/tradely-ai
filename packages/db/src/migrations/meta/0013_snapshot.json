@@ -1,5 +1,5 @@
 {
-	"id": "78f5f1de-d79c-4f11-9c6a-18db0c810568",
+	"id": "ba1b294a-552b-4fc5-a2f9-e21ba0933327",
 	"prevId": "9a4dc2b9-fba4-4fd2-8e23-427c848683fe",
 	"version": "7",
 	"dialect": "postgresql",
@@ -432,6 +432,24 @@
 					"primaryKey": false,
 					"notNull": false
 				},
+				"media_url": {
+					"name": "media_url",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"media_width": {
+					"name": "media_width",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"media_height": {
+					"name": "media_height",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": false
+				},
 				"text": {
 					"name": "text",
 					"type": "text",
@@ -570,61 +588,6 @@
 			},
 			"foreignKeys": {},
 			"compositePrimaryKeys": {},
-			"uniqueConstraints": {},
-			"policies": {},
-			"checkConstraints": {},
-			"isRLSEnabled": false
-		},
-		"public.tradely_post_translation": {
-			"name": "tradely_post_translation",
-			"schema": "",
-			"columns": {
-				"post_id": {
-					"name": "post_id",
-					"type": "text",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"locale": {
-					"name": "locale",
-					"type": "text",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"text": {
-					"name": "text",
-					"type": "text",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"source_hash": {
-					"name": "source_hash",
-					"type": "text",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"model": {
-					"name": "model",
-					"type": "text",
-					"primaryKey": false,
-					"notNull": true
-				},
-				"translated_at": {
-					"name": "translated_at",
-					"type": "timestamp with time zone",
-					"primaryKey": false,
-					"notNull": true,
-					"default": "now()"
-				}
-			},
-			"indexes": {},
-			"foreignKeys": {},
-			"compositePrimaryKeys": {
-				"tradely_post_translation_post_id_locale_pk": {
-					"name": "tradely_post_translation_post_id_locale_pk",
-					"columns": ["post_id", "locale"]
-				}
-			},
 			"uniqueConstraints": {},
 			"policies": {},
 			"checkConstraints": {},

@@ -3,6 +3,7 @@ import type {
 	DirectoryListItem,
 	LiveSnapshot,
 	PageData,
+	PostPicture,
 	PostSnapshot,
 	SavedPost,
 	SnapshotFreshness,
@@ -38,6 +39,8 @@ export const isTradeKind = (value: string): value is TradeKind =>
 /** A post as a card shows it: no field the page doesn't show, and the text cut to a preview. */
 export type FeedPost = {
 	id: string;
+	/** The size of the post's first picture, which Tradely's own route serves; absent when it has none. */
+	picture?: PostPicture;
 	handle: string;
 	postedAt: string;
 	/** The post's opening, at most {@link PREVIEW_LENGTH} characters; the card links to X for all of it. */
@@ -146,6 +149,7 @@ export function toFeedPost(post: SavedPost): FeedPost {
 		views: post.views,
 		likes: post.likes,
 		reposts: post.reposts,
+		...(post.picture ? { picture: post.picture } : {}),
 	};
 }
 
