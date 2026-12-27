@@ -10,9 +10,11 @@ import {
 	type OlderPostsPage,
 	type OlderPostsRequest,
 	type PostAuthor,
+	previewText,
 	toFeedPost,
 } from "@/features/options-traders/feed-model";
 import { loadTradersPage } from "./options-traders-store.server";
+import { readTranslations, translatedInto } from "./post-translations.server";
 import { languageOf, postIdOf, topicOf } from "./tradely-posts.server";
 
 /**
@@ -44,6 +46,16 @@ export async function olderPosts(
 	const before = new Date(request.before.postedAt);
 	const beforeId = `x:${request.before.id}`;
 	const ticker = request.ticker?.toUpperCase().replace(/^\$/u, "") ?? null;
+	const inLanguages = request.languages
+		? sql`coalesce(${tradelyPost.language}, 'other') in (${sql.join(
+				request.languages.map((language) => sql`${language}`),
+				sql`, `,
+			)})`
+		: undefined;
+	const translated =
+		inLanguages && request.orTranslated
+			? await translatedInto(request.locale)
+			: null;
 	const rows = await createDb()
 		.select()
 		.from(tradelyPost)
@@ -66,12 +78,7 @@ export async function olderPosts(
 				request.topic
 					? eq(tradelyPost.topic, TOPIC_NAMES[request.topic])
 					: undefined,
-				request.languages
-					? sql`coalesce(${tradelyPost.language}, 'other') in (${sql.join(
-							request.languages.map((language) => sql`${language}`),
-							sql`, `,
-						)})`
-					: undefined,
+				translated ? or(inLanguages, translated) : inLanguages,
 			),
 		)
 		.orderBy(desc(tradelyPost.postedAt), desc(tradelyPost.postId))
@@ -135,9 +142,25 @@ export async function olderPosts(
 			});
 		}
 	}
+	const translations = await readTranslations(
+		posts.map((post) => `x:${post.id}`),
+		request.locale,
+	).catch(() => new Map<string, string>());
 	const full = rows.length === ROWS_PER_PAGE || posts.length === FEED_STEP;
 	return {
-		posts,
+		posts: posts.map((post) => {
+			const whole = translations.get(`x:${post.id}`);
+			if (!whole) return post;
+			const text = previewText(whole);
+			return {
+				...post,
+				translation: {
+					locale: request.locale,
+					text,
+					truncated: text !== whole,
+				},
+			};
+		}),
 		authors: [...authors.values()],
 		next:
 			full && last?.postedAt

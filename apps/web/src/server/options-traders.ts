@@ -12,6 +12,7 @@ import {
 	type HomeSelection,
 } from "@/features/options-traders/home-model";
 import type { TraderListData } from "@/features/options-traders/trader-list-model";
+import { TRANSLATION_LOCALES } from "@/features/options-traders/translation";
 
 /**
  * Each options-traders page reads the store on the server, for its first HTML and for later visits.
@@ -24,19 +25,29 @@ export const getTradersPage = createServerFn({ method: "GET" }).handler(
 			{ loadTradersPage },
 			{ firstScreenPosts, toXPage },
 			{ resolveLocale },
+			{ translationsFor, withTranslation },
 		] = await Promise.all([
 			import("./options-traders-store.server"),
 			import("@/features/options-traders/feed-model"),
 			import("@/i18n/locale"),
+			import("./post-translations.server"),
 		]);
 		const data = await loadTradersPage();
 		if (data.state !== "ready") return data;
 		const { listedTraders, ...snapshot } = data.snapshot;
-		const page = toXPage(snapshot);
+		const locale = resolveLocale();
+		const translate = await translationsFor(locale);
+		const original = toXPage(snapshot);
+		const page = {
+			...original,
+			posts: original.posts.map((post) =>
+				withTranslation("x", post, translate),
+			),
+		};
 		return {
 			state: "ready",
 			snapshot: page,
-			listItems: firstScreenPosts(page, resolveLocale()),
+			listItems: firstScreenPosts(page, locale),
 			listedTraders,
 		};
 	},
@@ -123,6 +134,8 @@ export const getOlderPosts = createServerFn({ method: "GET" })
 				.array(z.string().regex(/^(?:[a-z]{2,3}|other)$/))
 				.max(20)
 				.nullable(),
+			locale: z.enum(TRANSLATION_LOCALES),
+			orTranslated: z.boolean(),
 		}),
 	)
 	.handler(async ({ data }): Promise<OlderPostsPage> => {
@@ -136,6 +149,19 @@ export const getPostText = createServerFn({ method: "GET" })
 	.handler(async ({ data }) => {
 		const { postTextImpl } = await import("./post-text.server");
 		return postTextImpl(data.id);
+	});
+
+/** One X post's whole translation, for a card a reader opens on its translation. */
+export const getPostTranslation = createServerFn({ method: "GET" })
+	.validator(
+		z.object({
+			id: z.string().regex(/^\d{15,25}$/),
+			locale: z.enum(TRANSLATION_LOCALES),
+		}),
+	)
+	.handler(async ({ data }) => {
+		const { postTranslationImpl } = await import("./post-translations.server");
+		return postTranslationImpl(data.id, data.locale);
 	});
 
 export const getYouTubePage = createServerFn({ method: "GET" }).handler(

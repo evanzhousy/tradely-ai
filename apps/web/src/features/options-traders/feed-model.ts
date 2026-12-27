@@ -13,6 +13,7 @@ import {
 	type PostTopic,
 	type TopicFilter,
 } from "./model";
+import type { Translation } from "./translation";
 
 /**
  * The X page is its posts: one grid narrowed by ticker, kind of trade and the post's language.
@@ -43,6 +44,8 @@ export type FeedPost = {
 	text: string;
 	/** Whether {@link text} was cut; the card then loads the whole post when a reader opens it. */
 	truncated: boolean;
+	/** The post in the reader's language, shown before {@link text}; absent when it has none. */
+	translation?: Translation;
 	language: string;
 	/** Fundamentals, Technicals or Options flow, as the collection filed it; null when unfiled. */
 	topic: PostTopic | null;
@@ -209,7 +212,7 @@ export const readerLanguages = (locale: Locale): readonly string[] =>
 	locale === "zh" ? ["zh", "en"] : ["en"];
 
 export type FeedSort = "views" | "newest";
-/** `language` is "default" (the reader's languages), "all", or one language code. */
+/** `language` is "default" (all the reader can read), "all", or one language code. */
 export type FeedFilters = {
 	topic: TopicFilter;
 	ticker: string;
@@ -225,10 +228,18 @@ export const DEFAULT_FEED_FILTERS: FeedFilters = {
 	sort: "newest",
 };
 
+/** Whether a reader can read a post: it is in a language they read, or translated into theirs. */
+export const isReadable = (
+	post: { language: string; translation?: Translation },
+	locale: Locale,
+) =>
+	readerLanguages(locale).includes(post.language) ||
+	post.translation?.locale === locale;
+
 const inLanguage = (post: FeedPost, language: string, locale: Locale) =>
 	language === "all" ||
 	(language === "default"
-		? readerLanguages(locale).includes(post.language)
+		? isReadable(post, locale)
 		: post.language === language);
 
 type Facet = "topic" | "ticker" | "kind" | "language";
@@ -303,9 +314,7 @@ export function feedFacets(
 		},
 		languages: {
 			all: forLanguages.length,
-			reader: forLanguages.filter((post) =>
-				readerLanguages(locale).includes(post.language),
-			).length,
+			reader: forLanguages.filter((post) => isReadable(post, locale)).length,
 			values: countValues(forLanguages.map((post) => post.language)),
 		},
 	};
@@ -330,6 +339,10 @@ export type OlderPostsRequest = {
 	kind: TradeKind | null;
 	/** Null for every language. */
 	languages: string[] | null;
+	/** The reader's language, for translations. */
+	locale: Locale;
+	/** Whether a post in another language belongs too when it is translated into the reader's. */
+	orTranslated: boolean;
 };
 export type OlderPostsPage = {
 	posts: FeedPost[];

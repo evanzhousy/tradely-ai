@@ -8,12 +8,13 @@ import {
 } from "@tradely/ui/components/empty";
 import { cn } from "@tradely/ui/lib/utils";
 import { ArrowUpRightIcon, ChevronDownIcon } from "lucide-react";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import { useAnalytics } from "@/analytics/context";
 import { AppLink } from "@/components/app-link";
 import { EnglishOnlyNote } from "@/components/english-only-note";
 import { PageIntro } from "@/components/page-intro";
+import type { Locale } from "@/i18n/messages";
 import { useI18n } from "@/i18n/provider";
 import { ActionButton, FilterSelect, SearchField } from "./controls";
 import { type FeedPost, traderUrl } from "./feed-model";
@@ -418,9 +419,12 @@ type PostsState =
 	| { status: "ready"; posts: FeedPost[] };
 
 /** A listed trader's posts from the feed API; none when a newer read no longer lists them. */
-async function fetchTraderPosts(handle: string): Promise<FeedPost[]> {
+async function fetchTraderPosts(
+	handle: string,
+	locale: Locale,
+): Promise<FeedPost[]> {
 	const response = await fetch(
-		`/api/options-traders?trader=${encodeURIComponent(handle)}`,
+		`/api/options-traders?trader=${encodeURIComponent(handle)}&lang=${locale}`,
 		{ headers: { Accept: "application/json" } },
 	);
 	if (response.status === 404) return [];
@@ -438,15 +442,26 @@ function TraderItem({ trader }: { trader: ListedTrader }) {
 	const languageName = useLanguageName();
 	const [open, setOpen] = useState(false);
 	const [posts, setPosts] = useState<PostsState>({ status: "idle" });
+	const { locale } = useI18n();
 	const id = `trader-${trader.handle.toLowerCase()}`;
 
 	function load() {
 		setPosts({ status: "loading" });
-		fetchTraderPosts(trader.handle).then(
+		fetchTraderPosts(trader.handle, locale).then(
 			(loaded) => setPosts({ status: "ready", posts: loaded }),
 			() => setPosts({ status: "error" }),
 		);
 	}
+
+	// The posts came with the other language's translations.
+	const loadedIn = useRef(locale);
+	// biome-ignore lint/correctness/useExhaustiveDependencies: only a change of language asks again.
+	useEffect(() => {
+		if (loadedIn.current === locale) return;
+		loadedIn.current = locale;
+		if (open) load();
+		else setPosts({ status: "idle" });
+	}, [locale]);
 
 	function toggle() {
 		setOpen(!open);

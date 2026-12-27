@@ -20,6 +20,7 @@ import {
 	OpenOptionTrades,
 	SourceUnavailableNotice,
 } from "./snapshot-ui";
+import { useReloadForLanguage } from "./translated-text";
 import { useUiText } from "./ui-text";
 import { FeedFilterBar, useFeed, XFeed } from "./x-feed";
 
@@ -168,6 +169,7 @@ export function OptionsTradersPage({ data }: { data: XPageData }) {
 
 function TradersPage({ page, listed }: { page: XPage; listed: number }) {
 	const { t } = useUiText();
+	useReloadForLanguage();
 	const feed = useFeed(page);
 	// The panel follows the language filter only, so it doesn't change with every chip.
 	const inLanguage = useMemo(

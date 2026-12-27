@@ -4,6 +4,7 @@ import {
 	type SnapshotFreshness,
 	type TopicFilter,
 } from "./model";
+import type { Translation } from "./translation";
 
 /**
  * A public YouTube video: its title and link, the channel, numbers with the date they were read, and
@@ -22,6 +23,8 @@ export type YouTubePost = {
 	/** Tradely's own path for the channel's picture; only the YouTube page's posts carry it. */
 	avatar?: string;
 	title: string;
+	/** The title in the reader's language; absent when it has none. */
+	translation?: Translation;
 	/** Tradely's Chinese summary; a page gets it only when it is read in Chinese. */
 	summary?: string;
 	postedAt: string;

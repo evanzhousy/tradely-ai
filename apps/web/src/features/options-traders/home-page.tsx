@@ -41,6 +41,7 @@ import {
 } from "./snapshot-ui";
 import { TickerTags } from "./ticker-tags";
 import { TraderAvatar } from "./trader-avatar";
+import { useReloadForLanguage } from "./translated-text";
 import { useUiText } from "./ui-text";
 import { XPostCard } from "./x-post-card";
 import { YouTubeVideoCard } from "./youtube-feed";
@@ -161,6 +162,7 @@ function TraderHome({ page }: { page: HomeContent }) {
 	const [pick, setPick] = useState<HomePick | null>(null);
 	const [limit, setLimit] = useState(VOICE_STEP);
 	const panel = useRef<HTMLElement>(null);
+	useReloadForLanguage();
 	const { posts, retry } = useSelection(page, scope, pick);
 
 	const symbol = pick?.kind === "ticker" ? pick.symbol : null;

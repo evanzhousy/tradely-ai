@@ -8,6 +8,7 @@ import { PostFooter, PostHeader, PostStats } from "./post-card-parts";
 import { TickerTags } from "./ticker-tags";
 import { TOPIC_LABELS } from "./topic-tabs";
 import { TraderAvatar } from "./trader-avatar";
+import { useTranslated } from "./translated-text";
 import { useUiText } from "./ui-text";
 import type { ChannelCount, YouTubePost } from "./youtube-model";
 
@@ -121,8 +122,8 @@ function VideoThumbnail({
 }
 
 /**
- * A YouTube video as a card, as a Reddit post is: the channel and day, YouTube's thumbnail, the title
- * as written, Tradely's Chinese summary on the Chinese page, its tags and the collector's numbers, then one link
+ * A YouTube video as a card, as a Reddit post is: the channel and day, YouTube's thumbnail, the title,
+ * translated for a reader of another language, Tradely's Chinese summary on the Chinese page, its tags and the collector's numbers, then one link
  * to the video, described by its title. The video itself is never embedded or played here.
  */
 export function YouTubeVideoCard({
@@ -143,6 +144,7 @@ export function YouTubeVideoCard({
 	const { capture } = useAnalytics();
 	const { t, lang } = useUiText();
 	const formatDay = useFormatDay();
+	const title = useTranslated(post);
 	const openPost = () =>
 		capture("options_post_opened", {
 			surface: SURFACE,
@@ -178,11 +180,13 @@ export function YouTubeVideoCard({
 				<div className="flex min-w-0 flex-col gap-3">
 					<h3
 						id={`title-${post.id}`}
+						lang={title.lang}
 						dir="auto"
 						className="font-semibold text-base leading-snug [overflow-wrap:anywhere]"
 					>
-						{post.title}
+						{title.shown?.text ?? post.title}
 					</h3>
+					{title.note}
 					{showSummary && post.summary ? (
 						<p
 							lang={summaryLang(post.summary)}

@@ -1,8 +1,12 @@
 import "@tanstack/react-start/server-only";
+import type { Translation } from "@/features/options-traders/translation";
+import { resolveLocale } from "@/i18n/locale";
 import { answerUnavailable, loadStore } from "./options-traders-store.server";
+import { translationsFor } from "./post-translations.server";
 import {
 	allPosts,
 	coverage,
+	excerpt,
 	filterPosts,
 	normalTicker,
 	type ToolPost,
@@ -21,7 +25,7 @@ export type TickerPageData =
 			symbol: string;
 			coverage: { from: string; to: string; readAt: string };
 			sentiment: Omit<ReturnType<typeof tickerSentiment>, "top">;
-			posts: ToolPost[];
+			posts: (ToolPost & { translation?: Translation })[];
 			related: { ticker: string; posts: number }[];
 	  }
 	| { state: "unavailable"; symbol: string };
@@ -36,12 +40,21 @@ export async function tickerPageImpl(raw: string): Promise<TickerPageData> {
 	const posts = allPosts(state.data);
 	const { top: _top, ...sentiment } = tickerSentiment(posts, symbol);
 	const mentioning = filterPosts(posts, { ticker: symbol });
+	const translate = await translationsFor(resolveLocale());
 	return {
 		state: "ready",
 		symbol,
 		coverage: coverage(state.data),
 		sentiment,
-		posts: mentioning.slice(0, MAX_POSTS),
+		posts: mentioning.slice(0, MAX_POSTS).map((post) => {
+			const translation = translate(post.source, post);
+			return translation
+				? {
+						...post,
+						translation: { ...translation, text: excerpt(translation.text) },
+					}
+				: post;
+		}),
 		// Tickers named in the same posts, for links to their pages.
 		related: topTickers(mentioning, 9)
 			.filter((item) => item.ticker !== symbol)

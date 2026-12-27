@@ -8,6 +8,7 @@ import { PostFooter, PostHeader, PostStats } from "./post-card-parts";
 import type { RedditPost } from "./reddit-model";
 import { TickerTags } from "./ticker-tags";
 import { TOPIC_LABELS } from "./topic-tabs";
+import { useTranslated } from "./translated-text";
 import { useUiText } from "./ui-text";
 
 const SURFACE = "options_traders_reddit";
@@ -51,7 +52,7 @@ function RedditLink({
 }
 
 /**
- * A Reddit post as a card, as an X post is: where and who, the title as written, Tradely's Chinese
+ * A Reddit post as a card, as an X post is: where and who, the title, translated for a reader of another language, Tradely's Chinese
  * summary on the Chinese page, its tags and the collector's numbers, then one link to the post,
  * described by its title. The post's own text is never shown.
  */
@@ -70,6 +71,7 @@ export function RedditPostCard({
 	const { capture } = useAnalytics();
 	const { t, lang } = useUiText();
 	const formatDay = useFormatDay();
+	const title = useTranslated(post);
 	const openPost = () =>
 		capture("options_post_opened", {
 			surface: SURFACE,
@@ -124,11 +126,13 @@ export function RedditPostCard({
 			/>
 			<h3
 				id={`title-${post.id}`}
+				lang={title.lang}
 				dir="auto"
 				className="font-semibold text-base leading-snug [overflow-wrap:anywhere]"
 			>
-				{post.title}
+				{title.shown?.text ?? post.title}
 			</h3>
+			{title.note}
 			{showSummary && post.summary ? (
 				<p
 					lang={summaryLang(post.summary)}

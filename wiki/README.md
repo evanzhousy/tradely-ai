@@ -50,7 +50,7 @@ collectors (outside this repo) --upsert--> Neon: tradely_post
 | Website and server | `apps/web`, TanStack Start on Vercel. A push to `main` deploys production |
 | Trader posts | `apps/web/src/server/options-traders-store.server.ts`, `trader-data.server.ts` |
 | Connector | `apps/web/src/server/mcp.server.ts`; its lesson view is in `apps/web/mcp-app` |
-| Database | `packages/db`: `app_user`, `mcp_credit_account`, `tradely_post`, `tool_submission` |
+| Database | `packages/db`: `app_user`, `mcp_credit_account`, `tradely_post`, `tradely_post_translation`, `tool_submission` |
 | Sign-in | Neon Auth, through `/api/auth/*` |
 | Payments | Stripe, asked directly. There are no webhooks |
 | Course content | `apps/web/src/content` |
