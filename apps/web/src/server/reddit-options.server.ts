@@ -4,7 +4,7 @@ import type {
 	RedditPost,
 	RedditSnapshot,
 } from "@/features/options-traders/reddit-model";
-import { plainText, rowSchema } from "./notion.server";
+import { pictureSchema, plainText, rowSchema } from "./notion.server";
 import {
 	type AuthorRow,
 	checkProperties,
@@ -59,6 +59,7 @@ const metric = z.number().int().nonnegative().nullable();
 
 /** Rejects a deleted author (`[deleted]`) along with anything else Reddit would not accept as a name. */
 const postSchema = z.object({
+	picture: pictureSchema.optional(),
 	id: z.string(),
 	url: z.url(),
 	subreddit: z.string(),
@@ -129,6 +130,7 @@ export function createRedditReader(
 				.replace(/^u\//, "");
 			const capturedAt = p["Ingested at"]?.date?.start ?? null;
 			const parsed = postSchema.safeParse({
+				picture: page.picture,
 				id: match[2],
 				// One canonical link: no tracking parameters, and never a mirror of the site.
 				url: `https://www.reddit.com/r/${match[1]}/comments/${match[2]}/`,

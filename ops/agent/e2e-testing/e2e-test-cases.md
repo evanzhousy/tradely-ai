@@ -83,6 +83,7 @@ Rules: [Trader posts](../../../wiki/ops-domain-invariant.md#trader-posts).
 | FEED-016 | P1 | On `/`, pick a trader, then one of their tickers, then a ticker outside the panel's eight. Close each. Repeat by keyboard and on a phone. | A trader opens their week and their posts. A ticker filters the list, opens who named it by source, and shows its posts. On a phone a picked trader's card scrolls into view. Closing returns to the full list. |
 | FEED-017 | P1 | On `/`, make the request for a pick fail, then retry. | A message and a retry replace the posts; the list and the panel stay. |
 | FEED-018 | P1 | Open `/` and `/options-traders/youtube` on a desktop and a phone. Then make one thumbnail request fail. | Every video shows its own thumbnail without black bars, and clicking it opens the video. Channels show their pictures. The card with the failed thumbnail closes the gap and keeps its title and link. |
+| FEED-019 | P1 | Open `/options-traders/x` and `/options-traders/reddit` on a desktop and a phone, then load older X posts. Then make one picture request fail. | A post with a picture shows it, a long screenshot shows its top, and clicking it opens the post. A text-only post has no gap. Resting the mouse on an X card still opens X's embed. The card with the failed picture closes the gap. |
 
 ### CONN — Connector, sign-in and credits
 

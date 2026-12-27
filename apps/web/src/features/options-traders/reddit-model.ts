@@ -1,5 +1,6 @@
 import {
 	matchesTopic,
+	type PostPicture,
 	type PostTopic,
 	type SnapshotFreshness,
 	type TopicFilter,
@@ -11,6 +12,8 @@ import {
  */
 export type RedditPost = {
 	id: string;
+	/** The size of the post's first picture, which Tradely's own route serves; absent when it has none. */
+	picture?: PostPicture;
 	url: string;
 	subreddit: string;
 	author: string;
