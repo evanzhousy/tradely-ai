@@ -49,33 +49,62 @@ const instructions = (locale: Locale) =>
 /** Cashtags and links, which a translation must carry over. */
 const FIXED = /\$[A-Za-z]{1,6}\b|https?:\/\/[^\s\u3000-\u9fff\uff00-\uffef]+/gu;
 
+/** The tickers and links a translation lost. A ticker counts without its "$" too. */
+function lostParts(source: string, translated: string): string[] {
+	const lower = translated.toLowerCase();
+	return [...new Set(source.match(FIXED) ?? [])].filter(
+		(part) => !lower.includes(part.replace(/^\$/, "").toLowerCase()),
+	);
+}
+
+const FULL_WIDTH: Record<string, string> = {
+	",": "，",
+	";": "；",
+	":": "：",
+	"?": "？",
+	"!": "！",
+};
+/** Chinese punctuation beside Chinese words, where the model sometimes leaves the English marks. */
+const chinesePunctuation = (text: string) =>
+	text.replace(
+		/(?<=[\u4e00-\u9fff])[,;:?!]|[,;:?!](?=[\u4e00-\u9fff])/gu,
+		(mark) => FULL_WIDTH[mark] ?? mark,
+	);
+
 /**
  * The translation, or empty text when there is nothing worth showing: the model declined, was cut
- * off, changed nothing, or lost a ticker or link. Throws when the service can't be reached.
+ * off, changed nothing, or lost a ticker or link twice. Throws when the service can't be reached.
  */
 export async function translatePost(
 	source: string,
 	locale: Locale,
 	signal: AbortSignal,
 ): Promise<{ text: string; model: string }> {
-	const { text, finishReason } = await generateText({
-		model: MODEL,
-		instructions: instructions(locale),
-		prompt: source,
-		maxOutputTokens: 16_000,
-		maxRetries: 1,
-		abortSignal: signal,
-		providerOptions: {
-			anthropic: { thinking: { type: "disabled" }, effort: "low" },
-		},
-	});
-	const translated = text.trim();
-	const lower = translated.toLowerCase();
-	const complete =
-		finishReason === "stop" &&
-		translated !== source.trim() &&
-		(source.match(FIXED) ?? []).every((part) =>
-			lower.includes(part.toLowerCase()),
-		);
-	return { text: complete ? translated : "", model: MODEL };
+	let lost: string[] = [];
+	for (let attempt = 0; attempt < 2; attempt += 1) {
+		const { text, finishReason } = await generateText({
+			model: MODEL,
+			instructions:
+				lost.length > 0
+					? `${instructions(locale)}\nThe translation must contain each of these exactly: ${lost.join(" ")}`
+					: instructions(locale),
+			prompt: source,
+			maxOutputTokens: 16_000,
+			maxRetries: 1,
+			abortSignal: signal,
+			providerOptions: {
+				anthropic: { thinking: { type: "disabled" }, effort: "low" },
+			},
+		});
+		const translated =
+			locale === "zh" ? chinesePunctuation(text.trim()) : text.trim();
+		if (finishReason !== "stop" || text.trim() === source.trim()) {
+			console.info(`No translation into ${locale}: ${finishReason}`);
+			break;
+		}
+		lost = lostParts(source, translated);
+		if (lost.length === 0) return { text: translated, model: MODEL };
+		console.info(`A translation into ${locale} lost ${lost.join(" ")}`);
+	}
+	return { text: "", model: MODEL };
 }
