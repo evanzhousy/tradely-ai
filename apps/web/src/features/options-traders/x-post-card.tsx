@@ -11,7 +11,13 @@ import {
 } from "./feed-model";
 import { KIND_TEXT, useFormatDay } from "./feed-ui";
 import { formatMetric } from "./model";
-import { PostFooter, PostHeader, PostStats } from "./post-card-parts";
+import {
+	PostFooter,
+	PostHeader,
+	PostPicture,
+	PostStats,
+	picturePath,
+} from "./post-card-parts";
 import { TickerTags } from "./ticker-tags";
 import { useUiText } from "./ui-text";
 import { XEmbed } from "./x-embed";
@@ -257,6 +263,15 @@ function CardBody({
 	const { capture } = useAnalytics();
 	const { t, lang } = useUiText();
 	const formatDay = useFormatDay();
+	const openPost = () =>
+		capture("options_post_opened", {
+			surface: "options_traders",
+			placement,
+			platform: "x",
+			post_id: post.id,
+			position,
+			handle: author.handle,
+		});
 	return (
 		<>
 			<PostHeader
@@ -306,22 +321,22 @@ function CardBody({
 				{text}
 			</p>
 			{after}
+			{post.picture ? (
+				<PostPicture
+					src={picturePath("x", post.id)}
+					href={postUrl(post)}
+					title={post.text}
+					size={post.picture}
+					onOpen={openPost}
+				/>
+			) : null}
 			<TickerTags
 				tickers={post.tickers}
 				labels={post.kind ? [t(KIND_TEXT[post.kind].label)] : []}
 			/>
 			<PostFooter
 				href={postUrl(post)}
-				onOpen={() =>
-					capture("options_post_opened", {
-						surface: "options_traders",
-						placement,
-						platform: "x",
-						post_id: post.id,
-						position,
-						handle: author.handle,
-					})
-				}
+				onOpen={openPost}
 				stats={
 					<PostStats
 						label={t("optionsTraders.postMetrics", {

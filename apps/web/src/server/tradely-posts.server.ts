@@ -3,6 +3,7 @@ import { and, asc, desc, eq, gte, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import {
 	compareTraders,
+	type PostPicture,
 	type PostTopic,
 	type TraderPlatform,
 	type TraderProfile,
@@ -383,10 +384,19 @@ const dateOf = (value: Date | string | null) =>
 		: { start: typeof value === "string" ? value : value.toISOString() };
 const choice = (value: string | null) => (value ? { name: value } : null);
 
+/** The size of the picture saved for a row, or undefined when it has none. */
+export const pictureOf = (
+	row: Pick<TradelyPostRow, "mediaUrl" | "mediaWidth" | "mediaHeight">,
+): PostPicture | undefined =>
+	row.mediaUrl && row.mediaWidth && row.mediaHeight
+		? { width: row.mediaWidth, height: row.mediaHeight }
+		: undefined;
+
 /** A Neon row as Notion returns a page, every property with its Notion type. */
 export function notionShape(row: TradelyPostRow) {
 	return {
 		object: "page" as const,
+		picture: pictureOf(row),
 		properties: {
 			Title: { type: "title", title: words(row.title) },
 			Source: { type: "select", select: choice(row.source) },

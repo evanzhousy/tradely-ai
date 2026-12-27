@@ -13,7 +13,12 @@ import {
 	toFeedPost,
 } from "@/features/options-traders/feed-model";
 import { loadTradersPage } from "./options-traders-store.server";
-import { languageOf, postIdOf, topicOf } from "./tradely-posts.server";
+import {
+	languageOf,
+	pictureOf,
+	postIdOf,
+	topicOf,
+} from "./tradely-posts.server";
 
 /**
  * Older X posts for the home feed's "Show older posts", newest first, straight from Tradely Posts in
@@ -107,6 +112,7 @@ export async function olderPosts(
 		posts.push(
 			toFeedPost({
 				id,
+				picture: pictureOf(row),
 				handle,
 				url: `https://x.com/${handle}/status/${id}`,
 				postedAt: row.postedAt.toISOString(),

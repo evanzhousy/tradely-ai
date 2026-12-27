@@ -39,8 +39,14 @@ const propertySchema = z.object({
 });
 type NotionProperty = z.infer<typeof propertySchema>;
 
+export const pictureSchema = z.object({
+	width: z.number().int().positive(),
+	height: z.number().int().positive(),
+});
 export const rowSchema = z.object({
 	object: z.literal("page"),
+	/** Only a Neon row has one; the Notion backup never stored pictures. */
+	picture: pictureSchema.optional(),
 	properties: z.record(z.string(), propertySchema),
 	in_trash: z.boolean().optional(),
 	is_archived: z.boolean().optional(),

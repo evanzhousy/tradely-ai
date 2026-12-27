@@ -92,6 +92,13 @@
 			"when": 1798180997040,
 			"tag": "0012_free_credits_monthly",
 			"breakpoints": true
+		},
+		{
+			"idx": 13,
+			"version": "7",
+			"when": 1798403458535,
+			"tag": "0013_post_pictures",
+			"breakpoints": true
 		}
 	]
 }

@@ -84,8 +84,13 @@ export type TraderProfile = {
 	rank?: number;
 };
 
+/** A picture's own width and height, so a card keeps its room before it loads. */
+export type PostPicture = { width: number; height: number };
+
 export type SavedPost = {
 	id: string;
+	/** The size of the post's first picture, which Tradely's own route serves; absent when it has none. */
+	picture?: PostPicture;
 	handle: string;
 	url: string;
 	postedAt: string;

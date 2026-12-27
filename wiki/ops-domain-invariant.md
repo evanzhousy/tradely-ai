@@ -26,7 +26,7 @@ are under `apps/web/src/`. The repository has no unit tests, so every check is a
 | P9 | The Reddit and YouTube feed pages stay out of search until the owner decides otherwise | `index: false` entries in `seo/pages.ts` | View source: `noindex, follow` |
 | P10 | TradingView's free widgets show US stocks 15 minutes late; only crypto and brokers' index prices stream in real time. Never call a stock price there live, and keep TradingView's credit line. Ask its tags for a US listing (`NASDAQ:NVDA`), never a bare name: bare `SPX` draws a German listing of SpaceX | `components/market-tape.tsx`; `components/tradingview-tag.tsx`; TradingView's [widget data FAQ](https://www.tradingview.com/widget-docs/faq/data/) | Open `/`: delayed quotes in the tape carry a "D" and its credit line shows |
 | P11 | The home page never compares reach across sources. Views on X, views on YouTube and upvotes on Reddit are ranked inside their own source, and "All" takes the sources in turn. It covers the 7 days ending at the newest post, lists people with 3 posts on X or 2 on YouTube or Reddit, and says that reach is attention, not accuracy | `features/options-traders/home-model.ts` | Open `/`: the first three rows are number 1 of X, YouTube and Reddit |
-| P12 | The browser loads YouTube pictures from Tradely, never from YouTube. The thumbnail route fetches only videos Tradely lists, and a video is never embedded or played on Tradely | `server/options-traders-avatar.server.ts` | Open `/options-traders/youtube`: pictures come from `/api/options-traders/`; an unlisted video's id answers 404 |
+| P12 | The browser loads every source picture from Tradely, never from X, Reddit or YouTube. The routes serve only posts and videos Tradely lists, from the sources' own image hosts. A post without a picture shows none, and a video is never embedded or played on Tradely | `server/options-traders-avatar.server.ts`; `media_url` on `tradelyPost` | Open `/`: pictures come from `/api/options-traders/`; an unlisted id answers 404 |
 
 ## Connector, credits and Pro
 
@@ -97,7 +97,8 @@ are under `apps/web/src/`. The repository has no unit tests, so every check is a
 These need an owner decision or a separate change. Do not settle them by guessing.
 
 1. **Production migrations.** On 2026-12-25 production's Drizzle journal held 4 entries while the
-   repository has 13 migrations. Later tables and columns were created directly. `lesson_progress` and
+   repository had 13 migrations. Later tables and columns were created directly, `0013`'s picture
+   columns included (2026-12-27). `lesson_progress` and
    `lesson_attempt` still exist there, although migration `0008` drops them. So `pnpm db:migrate` on
    production would try to replay old migrations, including that drop. Do not run it there until the
    journal is reconciled.

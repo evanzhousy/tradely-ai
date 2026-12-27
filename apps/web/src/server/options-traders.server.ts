@@ -6,7 +6,7 @@ import type {
 	TraderProfile,
 } from "@/features/options-traders/model";
 import { snapshotPosts } from "@/features/options-traders/model";
-import { plainText, rowSchema } from "./notion.server";
+import { pictureSchema, plainText, rowSchema } from "./notion.server";
 import {
 	type AuthorRow,
 	buildTraders,
@@ -57,6 +57,7 @@ const moment = z.union([timestamp, z.iso.date()]);
 const metric = z.number().int().nonnegative().nullable();
 
 const savedPostSchema = z.object({
+	picture: pictureSchema.optional(),
 	id: z.string().regex(/^\d{15,25}$/),
 	handle: z.string().regex(/^[a-zA-Z0-9_]{1,15}$/),
 	url: z.url(),
@@ -139,6 +140,7 @@ export function createXReader(store: PostsStore, now: () => number = Date.now) {
 			const capturedAt = p["Ingested at"]?.date?.start ?? null;
 			const metricsCapturedAt = p["Metrics captured at"]?.date?.start ?? null;
 			const parsed = savedPostSchema.safeParse({
+				picture: page.picture,
 				id,
 				handle,
 				url: `https://x.com/${handle}/status/${id}`,
