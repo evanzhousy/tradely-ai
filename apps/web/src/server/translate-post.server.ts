@@ -46,8 +46,18 @@ const instructions = (locale: Locale) =>
 		`If the post is already in ${LANGUAGES[locale]}, or has no words to translate, answer with it unchanged.`,
 	].join("\n");
 
-/** Cashtags and links, which a translation must carry over. */
-const FIXED = /\$[A-Za-z]{1,6}\b|https?:\/\/[^\s\u3000-\u9fff\uff00-\uffef]+/gu;
+/**
+ * Asked once more after an answer that is the post itself. The model sometimes gives a post back that
+ * has plenty to translate, so this names the few posts for which that is right.
+ */
+const translateAfterAll = (locale: Locale) =>
+	`An earlier answer gave this post back unchanged. That is right only if it holds nothing but tickers, names of companies, products or people, numbers and links, or is already wholly in ${LANGUAGES[locale]}. Otherwise translate all of it, however short it is and however many ${LANGUAGES[locale]} or trading terms it mixes in.`;
+
+/**
+ * Cashtags and links, which a translation must carry over. A link ends at a letter, digit or slash, so
+ * the full stop or emoji after it isn't taken for part of it.
+ */
+const FIXED = /\$[A-Za-z]{1,6}\b|https?:\/\/[\w./?=&%#~+:@!$'*,;()-]*[\w/]/gu;
 
 /** The tickers and links a translation lost. A ticker counts without its "$" too. */
 function lostParts(source: string, translated: string): string[] {
@@ -72,22 +82,20 @@ const chinesePunctuation = (text: string) =>
 	);
 
 /**
- * The translation, or empty text when there is nothing worth showing: the model declined, was cut
- * off, changed nothing, or lost a ticker or link twice. Throws when the service can't be reached.
+ * The translation, or empty text when there is nothing worth showing: the model declined or was cut
+ * off, or twice changed nothing or lost a ticker or link. A post that is only tickers or names comes
+ * back unchanged both times, so it stays as written. Throws when the service can't be reached.
  */
 export async function translatePost(
 	source: string,
 	locale: Locale,
 	signal: AbortSignal,
 ): Promise<{ text: string; model: string }> {
-	let lost: string[] = [];
+	let correction = "";
 	for (let attempt = 0; attempt < 2; attempt += 1) {
 		const { text, finishReason } = await generateText({
 			model: MODEL,
-			instructions:
-				lost.length > 0
-					? `${instructions(locale)}\nThe translation must contain each of these exactly: ${lost.join(" ")}`
-					: instructions(locale),
+			instructions: instructions(locale) + correction,
 			prompt: source,
 			maxOutputTokens: 16_000,
 			maxRetries: 1,
@@ -96,15 +104,23 @@ export async function translatePost(
 				anthropic: { thinking: { type: "disabled" }, effort: "low" },
 			},
 		});
-		const translated =
-			locale === "zh" ? chinesePunctuation(text.trim()) : text.trim();
-		if (finishReason !== "stop" || text.trim() === source.trim()) {
-			console.info(`No translation into ${locale}: ${finishReason}`);
+		const answer = text.trim();
+		if (finishReason !== "stop" || !answer) {
+			console.info(
+				`No translation into ${locale}: ${answer ? finishReason : `empty answer, ${finishReason}`}`,
+			);
 			break;
 		}
-		lost = lostParts(source, translated);
+		if (answer === source.trim()) {
+			console.info(`A translation into ${locale} changed nothing`);
+			correction = `\n${translateAfterAll(locale)}`;
+			continue;
+		}
+		const translated = locale === "zh" ? chinesePunctuation(answer) : answer;
+		const lost = lostParts(source, translated);
 		if (lost.length === 0) return { text: translated, model: MODEL };
 		console.info(`A translation into ${locale} lost ${lost.join(" ")}`);
+		correction = `\nThe translation must contain each of these exactly: ${lost.join(" ")}`;
 	}
 	return { text: "", model: MODEL };
 }

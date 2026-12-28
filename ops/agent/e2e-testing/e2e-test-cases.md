@@ -90,6 +90,7 @@ Rules: [Trader posts](../../../wiki/ops-domain-invariant.md#trader-posts).
 | FEED-023 | P0 | In an isolated environment, remove `tradely_post_translation`, and separately make the AI gateway fail. Then change a translated post's words. | Every page answers 200 with originals. Saved translations stay when only the gateway fails. A changed post shows its original until it is translated again. |
 | FEED-024 | P1 | In an isolated environment with translation on, save a new English post, then `POST /api/options-traders/collected` twice without opening a page. Repeat once the run has ended. | The first call answers 202 and the second 503 with `Retry-After`. The post gets a translation with no visit, and later calls answer 200 `up_to_date`. |
 | FEED-025 | P1 | In an isolated environment with translation on, delete one post's translation, open the feed after its data is 15 minutes old, then `POST /api/options-traders/translate`. | The visit shows the original and starts no translation. The job answers 202, and the translation is back. |
+| FEED-026 | P1 | Run `pnpm check-translation` in `apps/web`. With translation on in an isolated environment, save a Chinese post that mixes in English trading terms, a post that ends with a link and a full stop, and one that is only tickers, then run the job. | The check passes. The first two show translations with their links intact. The ticker post shows as written, with no translation line. |
 
 ### CONN — Connector, sign-in and credits
 
