@@ -52,6 +52,8 @@ import {
 	tradersFor,
 } from "./options-traders.server";
 import {
+	isTranslating,
+	lastCollectedAt,
 	syncTranslations,
 	translationsFor,
 	withTranslation,
@@ -771,6 +773,51 @@ export async function loadStore({
 	return record.data
 		? { kind: "ready", data: record.data, attempt: record.attempt }
 		: { kind: "unavailable", attempt: record.attempt };
+}
+
+/**
+ * The answer to a collector that has just saved posts: they are translated, then the store is read,
+ * so a post is usually in both languages when a page first shows it. The call carries no secret,
+ * because it can't do more than a visit does: it starts work only when Neon holds posts newer than
+ * the last good read, and one run at a time. A 503 asks the collector to try again; if it never does,
+ * the next visit that finds old data does the same work.
+ */
+export async function collectedResponse(): Promise<Response> {
+	const answer = (status: string, code: number, retryAfter?: number) =>
+		Response.json(
+			{ status },
+			{
+				status: code,
+				headers: {
+					"Cache-Control": "no-store",
+					...(retryAfter ? { "Retry-After": String(retryAfter) } : {}),
+				},
+			},
+		);
+	const store = postsStore();
+	if (!store) return answer("unconfigured", 404);
+	const record = await current();
+	if (Date.now() < time(record.attempt?.retryAt))
+		return answer("unavailable", 503, 60);
+	let collected: Date | null;
+	try {
+		collected = await lastCollectedAt();
+	} catch (error) {
+		console.error("The last collected post could not be read", error);
+		return answer("unavailable", 503, 60);
+	}
+	if (!collected || collected.getTime() <= time(record.data?.readAt))
+		return answer("up_to_date", 200);
+	if (
+		reading ||
+		(await cache.get(READING_KEY).catch(() => null)) ||
+		(await isTranslating())
+	) {
+		return answer("busy", 503, 60);
+	}
+	// Translating never throws and stops after 90 seconds, so the read always follows.
+	afterResponse(syncTranslations().then(() => startRead(store, false)));
+	return answer("started", 202);
 }
 
 /** A snapshot's freshness with the store's last attempt, when that attempt failed after the data. */
