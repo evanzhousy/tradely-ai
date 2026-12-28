@@ -54,7 +54,8 @@ import {
 import {
 	isTranslating,
 	lastCollectedAt,
-	syncTranslations,
+	refreshTranslations,
+	translateNewPosts,
 	translationsFor,
 	withTranslation,
 } from "./post-translations.server";
@@ -760,8 +761,7 @@ export async function loadStore({
 	if (wait && age >= FRESH_MS && !retryLater) {
 		const blocking = !record.data;
 		const pending = startRead(store, blocking);
-		// Translating takes longer than a read, so it follows the response and no visitor waits for it.
-		afterResponse(pending.then(syncTranslations));
+		afterResponse(pending.then(refreshTranslations));
 		if (blocking) {
 			await Promise.race([
 				pending,
@@ -775,49 +775,61 @@ export async function loadStore({
 		: { kind: "unavailable", attempt: record.attempt };
 }
 
+const jobAnswer = (status: string, code: number, retryAfter?: number) =>
+	Response.json(
+		{ status },
+		{
+			status: code,
+			headers: {
+				"Cache-Control": "no-store",
+				...(retryAfter ? { "Retry-After": String(retryAfter) } : {}),
+			},
+		},
+	);
+
+/**
+ * The hourly job (`apps/web/vercel.json`): translates what the collectors' calls missed and works
+ * through older posts. No secret, as for {@link collectedResponse}: a post with a translation of its
+ * current words is never translated again, so more calls don't cost more.
+ */
+export async function translateResponse(): Promise<Response> {
+	if (await isTranslating()) return jobAnswer("busy", 200);
+	afterResponse(translateNewPosts());
+	return jobAnswer("started", 202);
+}
+
 /**
  * The answer to a collector that has just saved posts: they are translated, then the store is read,
  * so a post is usually in both languages when a page first shows it. The call carries no secret,
- * because it can't do more than a visit does: it starts work only when Neon holds posts newer than
+ * because it can't be made to repeat work: it starts only when Neon holds posts newer than
  * the last good read, and one run at a time. A 503 asks the collector to try again; if it never does,
- * the next visit that finds old data does the same work.
+ * the hourly job translates the posts and the next visit that finds old data reads them.
  */
 export async function collectedResponse(): Promise<Response> {
-	const answer = (status: string, code: number, retryAfter?: number) =>
-		Response.json(
-			{ status },
-			{
-				status: code,
-				headers: {
-					"Cache-Control": "no-store",
-					...(retryAfter ? { "Retry-After": String(retryAfter) } : {}),
-				},
-			},
-		);
 	const store = postsStore();
-	if (!store) return answer("unconfigured", 404);
+	if (!store) return jobAnswer("unconfigured", 404);
 	const record = await current();
 	if (Date.now() < time(record.attempt?.retryAt))
-		return answer("unavailable", 503, 60);
+		return jobAnswer("unavailable", 503, 60);
 	let collected: Date | null;
 	try {
 		collected = await lastCollectedAt();
 	} catch (error) {
 		console.error("The last collected post could not be read", error);
-		return answer("unavailable", 503, 60);
+		return jobAnswer("unavailable", 503, 60);
 	}
 	if (!collected || collected.getTime() <= time(record.data?.readAt))
-		return answer("up_to_date", 200);
+		return jobAnswer("up_to_date", 200);
 	if (
 		reading ||
 		(await cache.get(READING_KEY).catch(() => null)) ||
 		(await isTranslating())
 	) {
-		return answer("busy", 503, 60);
+		return jobAnswer("busy", 503, 60);
 	}
 	// Translating never throws and stops after 90 seconds, so the read always follows.
-	afterResponse(syncTranslations().then(() => startRead(store, false)));
-	return answer("started", 202);
+	afterResponse(translateNewPosts().then(() => startRead(store, false)));
+	return jobAnswer("started", 202);
 }
 
 /** A snapshot's freshness with the store's last attempt, when that attempt failed after the data. */

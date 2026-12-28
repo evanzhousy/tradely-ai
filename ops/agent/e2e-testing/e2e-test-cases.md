@@ -89,6 +89,7 @@ Rules: [Trader posts](../../../wiki/ops-domain-invariant.md#trader-posts).
 | FEED-022 | P1 | Change the site language on a feed page and with a trader open on the traders page. Then show older posts. | Translations follow the new language without a reload by hand. Older posts include those translated into it. |
 | FEED-023 | P0 | In an isolated environment, remove `tradely_post_translation`, and separately make the AI gateway fail. Then change a translated post's words. | Every page answers 200 with originals. Saved translations stay when only the gateway fails. A changed post shows its original until it is translated again. |
 | FEED-024 | P1 | In an isolated environment with translation on, save a new English post, then `POST /api/options-traders/collected` twice without opening a page. Repeat once the run has ended. | The first call answers 202 and the second 503 with `Retry-After`. The post gets a translation with no visit, and later calls answer 200 `up_to_date`. |
+| FEED-025 | P1 | In an isolated environment with translation on, delete one post's translation, open the feed after its data is 15 minutes old, then `POST /api/options-traders/translate`. | The visit shows the original and starts no translation. The job answers 202, and the translation is back. |
 
 ### CONN — Connector, sign-in and credits
 
