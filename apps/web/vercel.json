@@ -1,0 +1,9 @@
+{
+	"$schema": "https://openapi.vercel.sh/vercel.json",
+	"schedules": {
+		"translate-posts": {
+			"schedule": "40 * * * *",
+			"path": "/api/options-traders/translate"
+		}
+	}
+}

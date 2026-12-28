@@ -25,7 +25,7 @@ import { translatePost } from "./translate-post.server";
 
 /**
  * Posts in the reader's language. Each new post is translated once, when a collector says it has
- * saved posts or, failing that, after a store read, and kept in
+ * saved posts or, failing that, by the hourly job, and kept in
  * Neon (`tradely_post_translation`); visitors never start a translation, so traffic doesn't change
  * what it costs. A page reads the translations from memory or the Runtime Cache. Without the table,
  * or a translation, a page shows the post as written: nothing here can take a page down.
@@ -297,12 +297,12 @@ async function translateMissing(): Promise<boolean> {
 	return saved > 0;
 }
 
-let syncing: Promise<void> | undefined;
+let translating: Promise<void> | undefined;
 
 /** Whether a run is under way, here or on another instance: posts saved since it began aren't in it. */
 export async function isTranslating(): Promise<boolean> {
 	return (
-		syncing !== undefined ||
+		translating !== undefined ||
 		Boolean(await cache.get(RUNNING_KEY).catch(() => null))
 	);
 }
@@ -316,16 +316,24 @@ export async function lastCollectedAt(): Promise<Date | null> {
 	return row?.at ?? null;
 }
 
+/** After a store read: shows the translations Neon has. It never makes one, so visits cost nothing. */
+export async function refreshTranslations(): Promise<void> {
+	try {
+		if (await hasTable()) await Promise.all(TRANSLATION_LOCALES.map(loadBook));
+	} catch (error) {
+		console.error("Translations not refreshed", error);
+	}
+}
+
 /**
- * Runs after a collector's call or a store read: shows the translations Neon has, then makes the missing ones. One run at a
- * time on this instance, and none while another instance holds the mark, so no post is paid for twice.
+ * Makes the missing translations, for a collector's call and the hourly job. One run at a time on
+ * this instance, and none while another instance holds the mark, so no post is paid for twice. It
+ * never throws.
  */
-export function syncTranslations(): Promise<void> {
-	syncing ??= (async () => {
+export function translateNewPosts(): Promise<void> {
+	translating ??= (async () => {
 		try {
-			if (!(await hasTable())) return;
-			await Promise.all(TRANSLATION_LOCALES.map(loadBook));
-			if (!translationIsOn()) return;
+			if (!translationIsOn() || !(await hasTable())) return;
 			if (await cache.get(RUNNING_KEY).catch(() => null)) return;
 			await cache
 				.set(RUNNING_KEY, true, { ttl: RUN_MS / 1000 + 30 })
@@ -339,8 +347,8 @@ export function syncTranslations(): Promise<void> {
 		} catch (error) {
 			console.error("Post translations not updated", error);
 		} finally {
-			syncing = undefined;
+			translating = undefined;
 		}
 	})();
-	return syncing;
+	return translating;
 }
