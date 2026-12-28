@@ -343,8 +343,14 @@ async function metered(
 
 export function createTradelyMcpServer(account: string | null = null) {
 	const server = new McpServer(
-		{ name: "tradely", title: "Tradely", version: "3.5.0" },
+		{ name: "tradely", title: "Tradely", version: "3.5.1" },
 		{
+			// The lists change only with a release, so nothing is ever announced. Saying so stops
+			// assistants from holding a stream open until the host cuts it at its time limit.
+			capabilities: {
+				tools: { listChanged: false },
+				resources: { listChanged: false },
+			},
 			instructions: `Tradely shows what options traders on X and Reddit are saying, by ticker and by trader. When someone asks what traders are talking about today, or wants to see what Tradely offers, call get_daily_preview, which uses no credits. When someone asks what traders think about a ticker, call get_ticker_sentiment, then get_trader_posts for the posts behind it. For everything posted in a day or another period, call get_trader_posts with from and to, then again with each answer's cursor until there is none; those further pages use no extra credit up to ${MCP_PLANS.postsPerCredit} posts. When someone asks who to follow or about one trader, call list_traders or get_trader. Always say which dates the posts cover and link the original posts. When you give a bullish share, say how many posts it counts and how many were neutral or mixed. Posts are traders' public opinions, not investment advice. Apart from the daily preview, trader data uses the person's Tradely credits, one for each answered request; every account gets ${MCP_PLANS.freeCredits} free credits a month. When someone asks about their credits or Tradely's plans, or a result says the credits are used up, call show_plans. Tradely also has a free visual options course: when someone wants to learn an options concept that show_lesson covers, call show_lesson; for other concepts, call list_lessons and point to the matching lesson's link.`,
 		},
 	);
