@@ -24,6 +24,7 @@ type Case = {
 };
 
 const UNCHANGED = /gave this post back unchanged/;
+const NOT_TRANSLATED = /An earlier answer was not a translation/;
 const LINK = "https://t.co/Ab1Cd2Ef3G";
 
 const post = "$NVDA dealers are short gamma below 180. Calls look cheap.";
@@ -68,6 +69,72 @@ const CASES: Case[] = [
 			correction: /tickers, names of companies/,
 		}),
 	),
+	{
+		name: "an answer to a title that is a question is asked for once more",
+		source: "Should I buy Nvidia now or wait till Monday?",
+		locale: "zh",
+		answers: [
+			{ text: "I can only translate posts, so I can't answer this question." },
+			{ text: "我现在该买英伟达，还是等到周一？" },
+		],
+		shows: "我现在该买英伟达，还是等到周一？",
+		correction: NOT_TRANSLATED,
+	},
+	{
+		name: "a note around a translation twice is not shown",
+		source: "Is it over",
+		locale: "zh",
+		answers: [
+			{ text: "以下是译文：\n\n结束了吗" },
+			{ text: "Here is the translation:\n\n结束了吗" },
+		],
+		shows: "",
+		correction: NOT_TRANSLATED,
+	},
+	{
+		name: "a post reworded in its own script is not shown",
+		source: "今晚 $ANT 多空对决，你站哪一边？",
+		locale: "en",
+		answers: [
+			{ text: "今晚 $ANT 多空决战，你站哪边？" },
+			{ text: "今晚 $ANT 多空决战，你选哪边？" },
+		],
+		shows: "",
+		correction: NOT_TRANSLATED,
+	},
+	{
+		name: "a Spanish post reworded in Spanish is asked for once more",
+		source:
+			"Los 7.400 siguen siendo la primera barrera y la volatilidad se comprime antes del dato de empleo mientras los creadores de mercado reducen cobertura",
+		locale: "en",
+		answers: [
+			{
+				text: "Los 7.400 siguen siendo la primera barrera y la volatilidad se comprime antes del dato de empleo mientras los creadores de mercado bajan cobertura",
+			},
+			{
+				text: "7,400 is still the first barrier and volatility is compressing before the jobs report while market makers cut hedges",
+			},
+		],
+		shows:
+			"7,400 is still the first barrier and volatility is compressing before the jobs report while market makers cut hedges",
+		correction: NOT_TRANSLATED,
+	},
+	{
+		name: "English that says one thing translates into another is shown",
+		source: "短期订单增速放缓，会影响四季度收入",
+		locale: "en",
+		answers: [
+			{ text: "Slower short-term orders translate into weaker Q4 revenue" },
+		],
+		shows: "Slower short-term orders translate into weaker Q4 revenue",
+	},
+	{
+		name: "a post that is itself about translation is shown",
+		source: "Claude's translation of the 10-Q beats Google's",
+		locale: "zh",
+		answers: [{ text: "Claude 对 10-Q 的翻译胜过谷歌" }],
+		shows: "Claude 对 10-Q 的翻译胜过谷歌",
+	},
 	{
 		name: "a full stop after a link isn't part of it",
 		source: `Read this: ${LINK}.`,
