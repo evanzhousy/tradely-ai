@@ -47,7 +47,9 @@ behind the last week of all three sources from that snapshot (`features/options-
 its posts sit in a cache entry of their own, because one entry holds at most 2 MB. Each source keeps its
 own feed page: `/options-traders/x`, `/options-traders/youtube` and `/options-traders/reddit`.
 
-After a store read, `server/post-translations.server.ts` translates new posts of the last 30 days into the
+When a collector finishes, it calls `POST /api/options-traders/collected`; the site translates the new posts and
+then reads the store, so they usually appear in both languages. A store read started by a visit does the same as a
+backup. `server/post-translations.server.ts` translates new posts of the last 30 days into the
 site's other language: all of an X post, the title of a Reddit post or video. Claude Haiku does it through
 Vercel's AI Gateway, up to 200 posts a read, newest first. Production does this by default; `TRANSLATE_POSTS`
 turns it on or off. Cards show the translation first with "Show original". If the table, the gateway or one

@@ -2,7 +2,17 @@ import "@tanstack/react-start/server-only";
 import { createDb, tradelyPost, tradelyPostTranslation } from "@tradely/db";
 import { env } from "@tradely/env/server";
 import { getCache } from "@vercel/functions";
-import { and, desc, eq, gte, inArray, ne, notExists, sql } from "drizzle-orm";
+import {
+	and,
+	desc,
+	eq,
+	gte,
+	inArray,
+	max,
+	ne,
+	notExists,
+	sql,
+} from "drizzle-orm";
 import { z } from "zod";
 
 import { fullText, previewText } from "@/features/options-traders/feed-model";
@@ -14,7 +24,8 @@ import type { Locale } from "@/i18n/messages";
 import { translatePost } from "./translate-post.server";
 
 /**
- * Posts in the reader's language. Each new post is translated once, after a store read, and kept in
+ * Posts in the reader's language. Each new post is translated once, when a collector says it has
+ * saved posts or, failing that, after a store read, and kept in
  * Neon (`tradely_post_translation`); visitors never start a translation, so traffic doesn't change
  * what it costs. A page reads the translations from memory or the Runtime Cache. Without the table,
  * or a translation, a page shows the post as written: nothing here can take a page down.
@@ -22,7 +33,7 @@ import { translatePost } from "./translate-post.server";
 
 /** How far back posts are translated: the longest window a page opens on. */
 const TRANSLATE_DAYS = 30;
-/** The most translations one store read starts, newest posts first; the rest wait for the next. */
+/** The most translations one run starts, newest posts first; the rest wait for the next. */
 const MAX_PER_RUN = 200;
 const CONCURRENCY = 8;
 const RUN_MS = 90_000;
@@ -281,15 +292,32 @@ async function translateMissing(): Promise<boolean> {
 	}
 	await Promise.all(Array.from({ length: CONCURRENCY }, work));
 	console.info(
-		`Translated ${saved} posts, ${errors} failed, ${queue.length} left for the next read`,
+		`Translated ${saved} posts, ${errors} failed, ${queue.length} left for the next run`,
 	);
 	return saved > 0;
 }
 
 let syncing: Promise<void> | undefined;
 
+/** Whether a run is under way, here or on another instance: posts saved since it began aren't in it. */
+export async function isTranslating(): Promise<boolean> {
+	return (
+		syncing !== undefined ||
+		Boolean(await cache.get(RUNNING_KEY).catch(() => null))
+	);
+}
+
+/** When a collector last saved a post, or null without a Neon store. */
+export async function lastCollectedAt(): Promise<Date | null> {
+	if (!neonConfigured()) return null;
+	const [row] = await createDb()
+		.select({ at: max(tradelyPost.ingestedAt) })
+		.from(tradelyPost);
+	return row?.at ?? null;
+}
+
 /**
- * Runs after a store read: shows the translations Neon has, then makes the missing ones. One run at a
+ * Runs after a collector's call or a store read: shows the translations Neon has, then makes the missing ones. One run at a
  * time on this instance, and none while another instance holds the mark, so no post is paid for twice.
  */
 export function syncTranslations(): Promise<void> {
