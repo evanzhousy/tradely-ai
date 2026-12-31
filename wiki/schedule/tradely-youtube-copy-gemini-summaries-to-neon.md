@@ -20,11 +20,23 @@ collector queues new videos in its 7:47 AM, 1:47 PM and 7:47 PM runs; this task 
 The times are set in the project's Scheduled tasks tab. If they differ from this section, tell Evan;
 don't change either one yourself.
 
+## Private sources
+
+This page names its sources; it never shows their identifiers, because this repository is public:
+
+- `Tradely AI`: Neon project. Use its default branch, database `neondb`.
+- `YouTube watch list (Gemini)`: Notion data source.
+
+Before the first step that needs one, look its name up in the project's Library, in
+`/mnt/project-files/private/schedule-sources.md`. If the file or the entry is missing, find the source by
+its exact name with the Notion or Neon connector, and use it only if exactly one matches. Otherwise treat it
+as unavailable, as described below. Never guess an identifier, and never put one in the repository, a pull
+request or a message.
+
 ## Limits
 
-- Notion is read-only for this task. The list's data source is
-  `collection://43f91446-9b98-8176-86f7-000ba2efdea8`.
-- Neon: project `winter-fire-23212462`, default branch, database `neondb`, table `tradely_post`, through the
+- Notion is read-only for this task. The list is `YouTube watch list (Gemini)`.
+- Neon: project `Tradely AI`, default branch, database `neondb`, table `tradely_post`, through the
   Neon connector's `run_sql`. Only `UPDATE` existing rows with `source = 'YouTube'`, and only the columns
   named in the steps. Never run `INSERT`, `DELETE`, `TRUNCATE`, `DROP` or `ALTER`, and never change
   `hidden`, `text` or `ingested_at`.
@@ -84,4 +96,5 @@ If a run teaches something that would change these instructions, open a small pu
 evanzhousy/tradely-ai that changes only this file, from a new branch off the latest `main`, and link it
 in the last message. That is the only commit or push a run may make. Evan merges it: never merge it
 yourself, and leave the thread open until Evan has decided. Never put the change in the scheduled
-prompt or in the Library copy. Keep passwords, keys and customer data out: this repository is public.
+prompt or in the Library copy. Keep passwords, keys,
+customer data and private identifiers out: this repository is public.

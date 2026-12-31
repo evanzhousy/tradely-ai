@@ -18,6 +18,18 @@ is new since the previous 4:17 PM instead. If the schedule changes, change `16:1
 The times are set in the project's Scheduled tasks tab. If they differ from this section, tell Evan;
 don't change either one yourself.
 
+## Private sources
+
+This page names its sources; it never shows their identifiers, because this repository is public:
+
+- `Tradely AI`: Neon project. Use its default branch, database `neondb`.
+
+Before the first step that needs one, look its name up in the project's Library, in
+`/mnt/project-files/private/schedule-sources.md`. If the file or the entry is missing, find the source by
+its exact name with the Neon connector, and use it only if exactly one matches. Otherwise treat it
+as unavailable, as described below. Never guess an identifier, and never put one in the repository, a pull
+request or a message.
+
 ## Limits
 
 - Read-only: only the `SELECT` below. Don't approve, reject, refund, pay or edit anything, and don't change
@@ -28,8 +40,8 @@ don't change either one yourself.
 
 ## Steps
 
-1. With the Neon connector's `run_sql` (project `winter-fire-23212462`, branch `br-young-night-afo4dv8d`,
-   the production branch), run:
+1. With the Neon connector's `run_sql` (project `Tradely AI`, default branch,
+   which is production), run:
 
    ```sql
    with c as (  -- the latest 4:17 PM Pacific time that has passed
@@ -96,4 +108,5 @@ If a run teaches something that would change these instructions, open a small pu
 evanzhousy/tradely-ai that changes only this file, from a new branch off the latest `main`, and link it
 in a message to Evan. That is the only commit or push a run may make. Evan merges it: never merge it
 yourself, and leave the thread open until Evan has decided. Never put the change in the scheduled
-prompt or in the Library copy. Keep passwords, keys and customer data out: this repository is public.
+prompt or in the Library copy. Keep passwords, keys,
+customer data and private identifiers out: this repository is public.

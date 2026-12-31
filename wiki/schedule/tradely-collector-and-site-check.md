@@ -16,6 +16,18 @@ Phone notification on.
 The times are set in the project's Scheduled tasks tab. If they differ from this section, tell Evan;
 don't change either one yourself.
 
+## Private sources
+
+This page names its sources; it never shows their identifiers, because this repository is public:
+
+- `Tradely AI`: Neon project. Use its default branch, database `neondb`.
+
+Before the first step that needs one, look its name up in the project's Library, in
+`/mnt/project-files/private/schedule-sources.md`. If the file or the entry is missing, find the source by
+its exact name with the Neon connector, and use it only if exactly one matches. Otherwise treat it
+as unavailable, as described below. Never guess an identifier, and never put one in the repository, a pull
+request or a message.
+
 ## Limits
 
 - This is a read-only check: change nothing, start no collector, retry nothing except where a step says
@@ -52,7 +64,7 @@ If today (Pacific time) is a weekend or a NYSE/Nasdaq holiday (next ones: 2027-0
 
 ### 3. Collectors: read the last saves
 
-With the Neon connector's `run_sql` (project `winter-fire-23212462`, default branch, database `neondb`), run
+With the Neon connector's `run_sql` (project `Tradely AI`, default branch, database `neondb`), run
 this query once, exactly as written:
 
 ```sql
@@ -123,4 +135,5 @@ If a run teaches something that would change these instructions, open a small pu
 evanzhousy/tradely-ai that changes only this file, from a new branch off the latest `main`, and link it
 in one short message. That is the only commit or push a run may make. Evan merges it: never merge it
 yourself, and leave the thread open until Evan has decided. Never put the change in the scheduled
-prompt or in the Library copy. Keep passwords, keys and customer data out: this repository is public.
+prompt or in the Library copy. Keep passwords, keys,
+customer data and private identifiers out: this repository is public.

@@ -16,11 +16,23 @@ Weekdays at 7:28 AM, 1:28 PM and 7:28 PM Pacific time
 The times are set in the project's Scheduled tasks tab. If they differ from this section, tell Evan;
 don't change either one yourself.
 
+## Private sources
+
+This page names its sources; it never shows their identifiers, because this repository is public:
+
+- `Tradely AI`: Neon project. Use its default branch, database `neondb`.
+- `Reddit inbox (Gemini)`: Notion data source.
+
+Before the first step that needs one, look its name up in the project's Library, in
+`/mnt/project-files/private/schedule-sources.md`. If the file or the entry is missing, find the source by
+its exact name with the Notion or Neon connector, and use it only if exactly one matches. Otherwise treat it
+as unavailable, as described below. Never guess an identifier, and never put one in the repository, a pull
+request or a message.
+
 ## Limits
 
-- The inbox (data source `collection://43e91446-9b98-8120-bcb9-000b6742d9e7`) is read-only: never edit or
-  delete Notion rows.
-- Neon: project `winter-fire-23212462`, default branch, database `neondb`, table `tradely_post`, through the
+- The Notion inbox `Reddit inbox (Gemini)` is read-only: never edit or delete its rows.
+- Neon: project `Tradely AI`, default branch, database `neondb`, table `tradely_post`, through the
   Neon connector's `run_sql`, by `post_id` `reddit:<id>`, with `text` always empty.
 - Never run `DELETE`, `TRUNCATE`, `DROP` or `ALTER`, and never change `hidden`.
 - Don't call AIsa and don't search Reddit yourself.
@@ -37,9 +49,9 @@ The rules below are in Chinese, as they were in the prompt this runbook replaces
 ### 步骤
 
 1. 太平洋时间的周六、周日或美股休市日：只回复“休市，未运行”，结束。开市日先做下面的「翻译核对」，再继续第 2 步。
-2. 用 Notion 连接器 notion-query-data-sources（mode: sql，数据源 collection://43e91446-9b98-8120-bcb9-000b6742d9e7）读出最近 48 小时新增的行：
-   `SELECT * FROM "collection://43e91446-9b98-8120-bcb9-000b6742d9e7" WHERE datetime("Added") > datetime('now','-48 hours')`。只读，不改、不删 Notion 里的任何行。若 SQL 有次数限制，改用 rows 模式。
-3. 用 Neon run_sql（project_id winter-fire-23212462，默认分支，数据库 neondb）查这些 post_id 哪些已经在 tradely_post 里。
+2. 用 Notion 连接器 notion-query-data-sources（mode: sql，数据源 Reddit inbox (Gemini)）读出最近 48 小时新增的行：
+   `SELECT * FROM "<Reddit inbox (Gemini) 的数据源标识>" WHERE datetime("Added") > datetime('now','-48 hours')`（标识按「Private sources」一节在运行时查出来再代入）。只读，不改、不删 Notion 里的任何行。若 SQL 有次数限制，改用 rows 模式。
+3. 用 Neon run_sql（项目 Tradely AI，默认分支，数据库 neondb）查这些 post_id 哪些已经在 tradely_post 里。
 4. 逐行检查还没有的帖子，下面任何一条不满足就跳过，并在回复里说明跳过几条、为什么：
    - PostID 是 reddit:<小写字母和数字>，而且和 PostURL 里 /comments/ 后面的 id 相同；Subreddit 和 PostURL 里的子版相同。
    - Title、Author、Summary、Topic 都有。PostedAt 可以空；有值时必须是合法 UTC 时间，不合法就当作空。
@@ -142,7 +154,7 @@ from f order by n;
 
 网站通知可能被拦，但网站每小时 :40 还会自己补翻译。每轮都是新会话，不知道上一轮有没有被拦，所以每轮都核对最近 4 天写入、而且之后已经过了一次 :40 的 Reddit 帖子（多留 5 分钟给它跑完）。本轮刚写入的帖子不查，留给下一轮。
 
-用 Neon run_sql（project_id winter-fire-23212462，默认分支，数据库 neondb）原样跑一次这条只读查询：
+用 Neon run_sql（项目 Tradely AI，默认分支，数据库 neondb）原样跑一次这条只读查询：
 
 ```sql
 with w as (
@@ -212,4 +224,5 @@ If a run teaches something that would change these instructions, open a small pu
 evanzhousy/tradely-ai that changes only this file, from a new branch off the latest `main`, and link it
 in the last message. That is the only commit or push a run may make. Evan merges it: never merge it
 yourself, and leave the thread open until Evan has decided. Never put the change in the scheduled
-prompt or in the Library copy. Keep passwords, keys and customer data out: this repository is public.
+prompt or in the Library copy. Keep passwords, keys,
+customer data and private identifiers out: this repository is public.

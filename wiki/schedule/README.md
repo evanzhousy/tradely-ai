@@ -27,7 +27,9 @@ on 2026-12-31.
   `main` before its prompt points to it. Paused tasks stay paused.
 - **The project's Library holds a copy of this wiki**, made one way from `main` and marked as a copy. Never
   edit the copy. Refresh it after a wiki change is merged.
-- Passwords, keys and customer data never go in a runbook. The repository is public.
+- Passwords, keys, customer data and private identifiers (such as Notion collection or Neon project IDs)
+  never go in a runbook. The repository is public. Runbooks name a source, and a run looks up the name in
+  the private file `private/schedule-sources.md` in the project's Library.
 
 The collecting rules are in Chinese, word for word from the prompts they replace, so that nothing was
 lost in translation.
