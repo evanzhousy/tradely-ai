@@ -40,6 +40,7 @@ import { PostGrid } from "./post-grid";
 import { NoNewPosts, noNewPostsSince } from "./snapshot-ui";
 import { TOPIC_LABELS } from "./topic-tabs";
 import { useUiText } from "./ui-text";
+import { useNearEnd } from "./use-near-end";
 import { XPostCard } from "./x-post-card";
 
 /** Tickers shown as chips; the rest are in More. */
@@ -47,7 +48,7 @@ const TICKER_CHIPS = 7;
 
 /** Older posts the reader has loaded for the current filters, and where the next page starts. */
 type Older = {
-	/** False until the reader asks for older posts; after that, scrolling loads the next page. */
+	/** Whether a page of older posts has been asked for, by scrolling or with the button. */
 	open: boolean;
 	posts: FeedPost[];
 	authors: PostAuthor[];
@@ -435,7 +436,8 @@ export function FeedFilterBar({ feed }: { feed: Feed }) {
 
 /**
  * The posts the filters select, in the chosen order, as a grid of Tradely's own cards: the latest
- * 24 hours first, then "Show older posts", after which scrolling to the end loads the next page.
+ * 24 hours first, then older ones, a page at a time, as the reader nears the end. By views, older
+ * posts take places among those already read, so there each page waits for "Show older posts".
  */
 export function XFeed({ feed }: { feed: Feed }) {
 	const { t, lang } = useUiText();
@@ -443,7 +445,11 @@ export function XFeed({ feed }: { feed: Feed }) {
 	const hash = useLocation({
 		select: (location) => location.hash.toLowerCase(),
 	});
-	const end = useRef<HTMLDivElement>(null);
+	const newestFirst = feed.filters.sort === "newest";
+	const end = useNearEnd<HTMLDivElement>(
+		newestFirst && older.status === "idle",
+		loadOlder,
+	);
 
 	// A link to a post reveals it even when the filters left it out.
 	useEffect(() => {
@@ -458,20 +464,6 @@ export function XFeed({ feed }: { feed: Feed }) {
 		if (hash.startsWith("post-"))
 			document.getElementById(hash)?.scrollIntoView();
 	}, [hash, selected]);
-
-	// Once the reader has asked for older posts, reaching the end of the grid loads the next page.
-	useEffect(() => {
-		const target = end.current;
-		if (!older.open || older.status !== "idle" || !target) return;
-		const observer = new IntersectionObserver(
-			(entries) => {
-				if (entries.some((entry) => entry.isIntersecting)) loadOlder();
-			},
-			{ rootMargin: "800px 0px" },
-		);
-		observer.observe(target);
-		return () => observer.disconnect();
-	}, [older.open, older.status, loadOlder]);
 
 	// A card shows only with its author, from the same read.
 	const shown = selected.flatMap((post) => {
@@ -538,7 +530,7 @@ export function XFeed({ feed }: { feed: Feed }) {
 							{t("optionsTraders.noOlderPosts", { days: OLDER_MAX_DAYS })}
 						</p>
 					) : null
-				) : !older.open && shown.length > 0 ? (
+				) : (!older.open || !newestFirst) && shown.length > 0 ? (
 					<ActionButton onClick={loadOlder}>
 						{t("optionsTraders.showOlderPosts")}
 					</ActionButton>
