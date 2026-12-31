@@ -11,7 +11,7 @@ on 2026-12-31.
 | [Tradely YouTube collector, incremental runs (Neon)](tradely-youtube-collector-incremental-runs-neon.md) | Weekdays 1:47 AM, 7:47 AM, 7:47 PM | A new thread each run |
 | [Tradely YouTube collector, daily digest run (Neon)](tradely-youtube-collector-daily-digest-run-neon.md) | Weekdays 1:47 PM | A new thread each run |
 | [Tradely YouTube: copy Gemini's summaries to Neon](tradely-youtube-copy-gemini-summaries-to-neon.md) | Weekdays 9:30 AM, 3:30 PM, 9:30 PM | A new thread each run |
-| [Tradely tool submissions check](tradely-tool-submissions-check.md) | Every day 4:17 PM | The tools directory thread |
+| [Tradely tool submissions check](tradely-tool-submissions-check.md) | Every day 4:17 PM | A new thread each run |
 
 ## Rules
 

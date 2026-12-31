@@ -12,8 +12,8 @@ what needs a decision.
 
 Every day at 4:17 PM Pacific time (`CRON_TZ=America/Los_Angeles 17 16 * * *`), weekends included.
 
-This task wakes the project thread where the tools directory was built, instead of starting a thread
-of its own. "This thread" below means that one.
+Each run starts its own thread, so it can't see what earlier runs reported. The query below marks what
+is new since the previous 4:17 PM instead. If the schedule changes, change `16:17` in the query too.
 
 The times are set in the project's Scheduled tasks tab. If they differ from this section, tell Evan;
 don't change either one yourself.
@@ -32,27 +32,40 @@ don't change either one yourself.
    the production branch), run:
 
    ```sql
+   with c as (  -- the latest 4:17 PM Pacific time that has passed
+     select (d + time '16:17' - case when pt::time < time '16:17' then interval '1 day' else interval '0' end) as upto
+     from (select now() at time zone 'America/Los_Angeles' as pt, (now() at time zone 'America/Los_Angeles')::date as d) t
+   ),
+   w as (
+     select (upto - interval '1 day') at time zone 'America/Los_Angeles' as since,
+       upto at time zone 'America/Los_Angeles' as upto from c
+   )
    select name, url, category, status, submitted_at, paid_at, refunded_at,
-     stripe_checkout_session_id is not null as opened_checkout
-   from tool_submission
+     stripe_checkout_session_id is not null as opened_checkout,
+     submitted_at >= w.since and submitted_at < w.upto as is_new,
+     coalesce(refunded_at >= w.since and refunded_at < w.upto
+       and refunded_at = (select min(refunded_at) from tool_submission), false) as is_first_refund
+   from tool_submission cross join w
    where status = 'pending' or refunded_at is not null
    order by paid_at nulls last, submitted_at;
    ```
 
-2. Nothing pending and no refund reminder to give (step 5): say nothing.
-3. Don't repeat a free submission already reported in this thread.
-4. Something new, or a paid one still undecided: post the message described under
-   [Report format](#report-format). A row with `opened_checkout` true and no `paid_at` may already be paid.
+2. Nothing to report under step 4 and no refund reminder to give (step 5): say nothing.
+3. Report a free submission once: only when it is pending and `is_new` is true. An older one was reported
+   by an earlier run. One sent after 4:17 PM today waits for tomorrow's run.
+4. Something new, or a paid one still undecided (pending, with `paid_at`, however old): post
+   the message described under [Report format](#report-format). A row with `opened_checkout` true and no `paid_at` may already be paid.
    Opening the review page confirms it, so say that it should be looked at the same day.
 5. First real refund reminder (Evan asked to keep it on 2026-12-28):
    - When you report a paid pending submission and no row has `refunded_at` yet, add that if Evan rejects
      it, Evan should confirm in Stripe that the refund succeeded.
-   - The first time any row has `refunded_at`, remind Evan once to check in Stripe that this refund
+   - Only when a row has `is_first_refund` true, remind Evan once to check in Stripe that this refund
      succeeded and reaches the customer, naming the tool. `refunded_at` only means that the site recorded
-     a refund, not that the money arrived. Don't repeat this once it is already in this thread.
+     a refund, not that the money arrived.
    - If the review page reported a failed refund, the submission stays pending: refund by hand in Stripe,
      then tick the box on the review page. That is Evan's step, never this task's.
-6. If the query fails, tell Evan once that the check failed.
+6. If the query fails, tell Evan once that the check failed, and that free submissions from the last day
+   won't show up in the next check, so https://www.tradely.ai/tools/review needs a look.
 
 ## When to alert Evan
 
@@ -71,15 +84,16 @@ A short message in Chinese with:
 
 ## Closing the thread
 
-- Never resolve this thread from this task. It also holds one-time work, and closing it could hide
-  something unfinished.
-- If you posted something that waits on Evan and the thread is resolved, reopen it
-  (`set_thread_resolved` with `resolved` false).
+Each run works in its own thread.
+
+1. Nothing needs Evan: resolve this thread (`set_thread_resolved`) and say nothing.
+2. Something needs Evan: post the one message and leave the thread open.
+3. If Evan has asked for other work in this thread and it isn't finished, leave the thread open.
 
 ## Improving this runbook
 
 If a run teaches something that would change these instructions, open a small pull request in
 evanzhousy/tradely-ai that changes only this file, from a new branch off the latest `main`, and link it
 in a message to Evan. That is the only commit or push a run may make. Evan merges it: never merge it
-yourself. Never put the change in the scheduled prompt or in the Library copy. Keep passwords, keys and
-customer data out: this repository is public.
+yourself, and leave the thread open until Evan has decided. Never put the change in the scheduled
+prompt or in the Library copy. Keep passwords, keys and customer data out: this repository is public.
