@@ -328,9 +328,9 @@ export const byHandle = <Author extends Pick<PostAuthor, "handle">>(
 	authors: readonly Author[],
 ) => new Map(authors.map((author) => [author.handle.toLowerCase(), author]));
 
-/** Posts the grid shows before a reader asks for more, and how many more each time. */
+/** Posts in the structured data's list, and in each page of older posts. */
 export const FEED_STEP = 20;
-/** How far back "Show older posts" goes. */
+/** How far back older posts go. */
 export const OLDER_MAX_DAYS = 90;
 
 /** Where the next page of older posts starts: just before this post. */

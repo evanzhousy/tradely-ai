@@ -119,7 +119,7 @@ export const getRedditPage = createServerFn({ method: "GET" }).handler(
 	},
 );
 
-/** The home feed's older posts, a page at a time, for "Show older posts" and the scroll after it. */
+/** The home feed's older posts, a page at a time, as a reader nears the end or asks for them. */
 export const getOlderPosts = createServerFn({ method: "GET" })
 	.validator(
 		z.object({

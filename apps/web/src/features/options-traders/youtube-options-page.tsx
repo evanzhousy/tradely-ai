@@ -5,7 +5,7 @@ import {
 	EmptyHeader,
 	EmptyTitle,
 } from "@tradely/ui/components/empty";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useAnalytics } from "@/analytics/context";
 import { AppLink } from "@/components/app-link";
 import { EnglishOnlyNote } from "@/components/english-only-note";
@@ -27,6 +27,7 @@ import {
 import { TOPIC_LABELS, TopicEmpty, topicCounts } from "./topic-tabs";
 import { useReloadForLanguage } from "./translated-text";
 import { useUiText } from "./ui-text";
+import { useNearEnd } from "./use-near-end";
 import { ChannelPanel, YouTubeVideoCard } from "./youtube-feed";
 import {
 	type ChannelCount,
@@ -38,7 +39,7 @@ import {
 	type YouTubeSnapshot,
 } from "./youtube-model";
 
-/** Videos the list shows before a reader asks for more, and how many more each time. */
+/** Videos the list shows first, and how many more each time a reader nears its end. */
 const STEP = 20;
 
 /** The first and last time these posts' numbers were read, or null when none was. */
@@ -240,6 +241,11 @@ export function YouTubeOptionsPage({
 	};
 	const shown = selected.slice(0, limit);
 	const more = Math.min(STEP, selected.length - shown.length);
+	const showMore = useCallback(
+		() => setLimit(shown.length + STEP),
+		[shown.length],
+	);
+	const end = useNearEnd<HTMLDivElement>(more > 0, showMore);
 
 	return (
 		<main lang="en" className="page-shell options-traders-page">
@@ -308,11 +314,8 @@ export function YouTubeOptionsPage({
 									</ol>
 								)}
 								{more > 0 ? (
-									<div data-trader-controls>
-										<ActionButton
-											lang={lang}
-											onClick={() => setLimit((current) => current + STEP)}
-										>
+									<div ref={end} data-trader-controls>
+										<ActionButton lang={lang} onClick={showMore}>
 											{t("optionsTraders.showMoreVideos", { count: more })}
 										</ActionButton>
 									</div>
