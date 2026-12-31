@@ -10,7 +10,8 @@ handoff before execution.
 
 This index owns root-level operational runbooks. Keep one canonical procedure
 per task and update this index when a root runbook is added, moved, or removed.
-Existing subdirectory runbooks retain their own indexes.
+Existing subdirectory runbooks retain their own indexes. Runbooks of scheduled tasks live in
+[wiki/schedule](../wiki/schedule/README.md).
 
 ## Indexed workflows
 

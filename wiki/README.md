@@ -14,6 +14,7 @@ named here are missing until you pull.
 | Do anything in this repository | [AGENTS.md](../AGENTS.md), then this page |
 | Change behaviour, data, billing, sign-in, analytics or media | The matching section of [Operational rules](ops-domain-invariant.md) |
 | Run a review, a browser check, an analysis or a changelog update | [Operations runbooks](../ops/README.md) |
+| Create, change or run a scheduled task | [Scheduled task runbooks](schedule/README.md) |
 | Look up a contract, a plan or an old decision | [Docs index](../docs/README.md), which says what is current |
 | Change how things look | [DESIGN.md](../DESIGN.md) |
 | Maintain this wiki | [Wiki Manager](team/wiki-manager.md) |
@@ -57,7 +58,8 @@ collectors (outside this repo) --upsert--> Neon: tradely_post
 | Lesson media | Private Cloudflare R2 bucket, listed in `scripts/media-manifest.json` |
 | Analytics | PostHog and Google Analytics, consent-gated, in `apps/web/src/analytics` |
 
-The collectors that fill `tradely_post` run outside this repository. Their row format is a contract:
+The collectors that fill `tradely_post` run outside this repository. The scheduled ones that Claude runs
+follow the [runbooks](schedule/README.md) here. Their row format is a contract:
 see [Trader posts](ops-domain-invariant.md#trader-posts).
 
 ## Checks
@@ -80,6 +82,7 @@ Then check the change in a browser. The acceptance cases are in
 | --- | --- |
 | Confirmed rules and stable orientation | `wiki/` |
 | Drafts, plans, handoffs, reports, decisions still open | `docs/` |
-| Step-by-step procedures | `ops/` and `docs/runbook/` |
+| Runbooks of the scheduled tasks | `wiki/schedule/` |
+| Other step-by-step procedures | `ops/` and `docs/runbook/` |
 | Screenshots, GIFs, raw captures, browser run reports | Outside the repository |
 | Customer data, revenue or traffic figures, secrets | Never here. The repository is public |
