@@ -88,16 +88,26 @@ const chinesePunctuation = (text: string) =>
 
 /**
  * The translation, or empty text when there is nothing worth showing: the model declined or was cut
- * off, or twice changed nothing, wrote something else or lost a ticker or link. A post that is only tickers or names comes
+ * off, or every time changed nothing, wrote something else or lost a ticker or link. A post that is only tickers or names comes
  * back unchanged both times, so it stays as written. Throws when the service can't be reached.
  */
 export async function translatePost(
 	source: string,
 	locale: Locale,
 	signal: AbortSignal,
+	/** The language the post is saved with, when it is known. */
+	language = "other",
 ): Promise<{ text: string; model: string }> {
+	// The model sometimes gives back a post that is plainly in another language, so that gets two more
+	// tries. Only into English: into Chinese, a post of only tickers or names looks the same.
+	const foreign =
+		locale === "en" &&
+		language !== "other" &&
+		language !== locale &&
+		notTranslated(source, source, locale) !== null;
+	const attempts = foreign ? 4 : 2;
 	let correction = "";
-	for (let attempt = 0; attempt < 2; attempt += 1) {
+	for (let attempt = 0; attempt < attempts; attempt += 1) {
 		const { text, finishReason } = await generateText({
 			model: MODEL,
 			instructions: instructions(locale) + correction,

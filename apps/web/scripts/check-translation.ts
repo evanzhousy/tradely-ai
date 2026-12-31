@@ -16,6 +16,8 @@ type Case = {
 	name: string;
 	source: string;
 	locale: Locale;
+	/** The language the post is saved with. */
+	language?: string;
 	/** The model's answers in order. The case fails unless exactly these are asked for. */
 	answers: Answer[];
 	shows: string;
@@ -29,6 +31,18 @@ const LINK = "https://t.co/Ab1Cd2Ef3G";
 
 const post = "$NVDA dealers are short gamma below 180. Calls look cheap.";
 const zh = "$NVDA 低于 180 时做市商做空 gamma。看涨期权看起来便宜。";
+
+const ZH_POST =
+	"$NVDA 今年回调不少，但隐含波动率仍然偏高，卖出看跌期权的权利金还不错。";
+const ZH_POST_EN =
+	"$NVDA has pulled back a lot this year, but implied volatility is still high, so put premium is decent.";
+const DE_POST =
+	"Der letzte Handelstag des Jahres steht an und der $QQQ hat unter seiner wichtigen Durchschnittslinie geschlossen, deshalb bleiben viele Händler vorsichtig";
+const DE_POST_EN =
+	"The last trading day of the year is here and $QQQ closed below its key average, so many traders stay cautious";
+const EN_POST =
+	"The last trading day of the year is here and dealers are short gamma below the key average, so many traders stay cautious";
+const NAMES = "NVIDIA – Novo Nordisk – Broadcom";
 
 const CASES: Case[] = [
 	{
@@ -211,6 +225,50 @@ const CASES: Case[] = [
 		answers: [{ text: "" }],
 		shows: "",
 	},
+	...[2, 3].map(
+		(times): Case => ({
+			name: `a Chinese post given back unchanged ${times} times is still translated`,
+			source: ZH_POST,
+			locale: "en",
+			language: "zh",
+			answers: [...Array(times).fill({ text: ZH_POST }), { text: ZH_POST_EN }],
+			shows: ZH_POST_EN,
+			correction: UNCHANGED,
+		}),
+	),
+	{
+		name: "a Chinese post given back unchanged four times stops there",
+		source: ZH_POST,
+		locale: "en",
+		language: "zh",
+		answers: Array(4).fill({ text: ZH_POST }),
+		shows: "",
+	},
+	{
+		name: "a German post given back unchanged twice is still translated",
+		source: DE_POST,
+		locale: "en",
+		language: "de",
+		answers: [{ text: DE_POST }, { text: DE_POST }, { text: DE_POST_EN }],
+		shows: DE_POST_EN,
+		correction: UNCHANGED,
+	},
+	{
+		name: "an English post saved without a known language stops after two tries",
+		source: EN_POST,
+		locale: "en",
+		language: "other",
+		answers: Array(2).fill({ text: EN_POST }),
+		shows: "",
+	},
+	{
+		name: "a German post of only names stops after two tries",
+		source: NAMES,
+		locale: "en",
+		language: "de",
+		answers: Array(2).fill({ text: NAMES }),
+		shows: "",
+	},
 ];
 
 let requests: string[] = [];
@@ -235,13 +293,22 @@ console.info = () => undefined;
 const { translatePost } = await import("../src/server/translate-post.server");
 
 let failed = 0;
-for (const { name, source, locale, answers, shows, correction } of CASES) {
+for (const {
+	name,
+	source,
+	locale,
+	language,
+	answers,
+	shows,
+	correction,
+} of CASES) {
 	requests = [];
 	queue = [...answers];
 	const { text } = await translatePost(
 		source,
 		locale,
 		new AbortController().signal,
+		language,
 	);
 	const problem =
 		requests.length !== answers.length

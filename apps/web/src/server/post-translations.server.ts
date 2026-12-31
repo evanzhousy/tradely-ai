@@ -221,6 +221,7 @@ async function untranslated(locale: Locale) {
 		.select({
 			postId: tradelyPost.postId,
 			postedAt: tradelyPost.postedAt,
+			language: tradelyPost.language,
 			text: sourceText,
 			hash: sourceHash,
 		})
@@ -270,6 +271,7 @@ async function translateMissing(): Promise<boolean> {
 					fullText(item.text),
 					item.locale,
 					signal,
+					item.language ?? undefined,
 				);
 				const row = { text, model, sourceHash: item.hash };
 				await db
