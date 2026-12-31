@@ -1129,6 +1129,12 @@
 .options-traders-page > #posts {
 	margin-top: -12px;
 }
+/* When a fast scroll lands below a feed, the posts that then load appear there, on screen, instead of
+   above it: the browser must not hold these sections in place. */
+.options-traders-page > #posts ~ *,
+body:has(.options-traders-page > #posts) footer {
+	overflow-anchor: none;
+}
 @media (max-width: 1023px) {
 	.page-intro-split.options-traders-intro {
 		grid-template-columns: minmax(0, 1fr);
