@@ -21,6 +21,7 @@ import {
 	type Translation,
 } from "@/features/options-traders/translation";
 import type { Locale } from "@/i18n/messages";
+import { changedPartsCache, dayPart } from "./changed-parts-cache.server";
 import { translatePost } from "./translate-post.server";
 
 /**
@@ -41,11 +42,15 @@ const RUN_MS = 90_000;
 const MAX_ERRORS = 3;
 
 const cache = getCache({ namespace: "tradely" });
-const bookKey = (locale: Locale) => `options-traders/translations/v1/${locale}`;
+const bookCaches = new Map(
+	TRANSLATION_LOCALES.map((locale) => [
+		locale,
+		changedPartsCache(`options-traders/translations/v2/${locale}`),
+	]),
+);
 const RUNNING_KEY = "options-traders/translating/v1";
-const BOOK_TTL_SECONDS = 14 * 86_400;
-/** The Runtime Cache keeps items up to 2 MB. */
-const MAX_CACHE_BYTES = 1_900_000;
+/** The most one language's translations take in memory and in the Runtime Cache. */
+const MAX_BOOK_BYTES = 1_900_000;
 /** How long an instance uses its copy before it looks for a newer one. */
 const BOOK_FRESH_MS = 2 * 60_000;
 
@@ -86,11 +91,16 @@ async function hasTable(): Promise<boolean> {
 
 const windowStart = () => new Date(Date.now() - TRANSLATE_DAYS * 86_400_000);
 
-/** Reads one language's translations from Neon into memory and the Runtime Cache. */
+/**
+ * Reads one language's translations from Neon into memory and the Runtime Cache, where each day's are
+ * a part of their own, so only days with a new, changed or removed translation are written.
+ */
 async function loadBook(locale: Locale) {
+	const readAt = Date.now();
 	const rows = await createDb()
 		.select({
 			postId: tradelyPost.postId,
+			postedAt: tradelyPost.postedAt,
 			source: tradelyPost.source,
 			text: tradelyPostTranslation.text,
 		})
@@ -107,32 +117,36 @@ async function loadBook(locale: Locale) {
 				gte(tradelyPost.postedAt, windowStart()),
 			),
 		)
-		.orderBy(desc(tradelyPost.postedAt));
+		.orderBy(desc(tradelyPost.postedAt), tradelyPost.postId);
 	const book: Book = {};
+	const days: Record<string, Book> = {};
 	let bytes = 0;
 	for (const row of rows) {
 		const text = row.source === "X" ? previewText(row.text) : row.text;
 		// Newest first, so what doesn't fit in the cache is the oldest.
 		bytes += Buffer.byteLength(row.postId) + Buffer.byteLength(text) + 60;
-		if (bytes > MAX_CACHE_BYTES) break;
-		book[row.postId] = { text, truncated: text !== row.text };
+		if (bytes > MAX_BOOK_BYTES || !row.postedAt) break;
+		const entry = { text, truncated: text !== row.text };
+		book[row.postId] = entry;
+		const day = dayPart(row.postedAt);
+		days[day] ??= {};
+		days[day][row.postId] = entry;
 	}
 	books.set(locale, { book, at: Date.now() });
-	await cache
-		.set(bookKey(locale), book, {
-			ttl: BOOK_TTL_SECONDS,
-			tags: ["options-traders"],
-		})
-		.catch((error) => console.error("Translations not cached", error));
+	await bookCaches.get(locale)?.save([readAt, 0], null, days);
 }
 
 async function bookFor(locale: Locale): Promise<Book> {
 	const known = books.get(locale);
 	if (known && Date.now() - known.at < BOOK_FRESH_MS) return known.book;
-	const cached = bookSchema.safeParse(
-		await cache.get(bookKey(locale)).catch(() => null),
-	);
-	const book = cached.success ? cached.data : (known?.book ?? {});
+	const stored = await bookCaches
+		.get(locale)
+		?.load()
+		.catch(() => null);
+	const cached = z.record(z.string(), bookSchema).safeParse(stored?.parts);
+	const book: Book = cached.success
+		? Object.assign({}, ...Object.values(cached.data))
+		: (known?.book ?? {});
 	books.set(locale, { book, at: Date.now() });
 	return book;
 }

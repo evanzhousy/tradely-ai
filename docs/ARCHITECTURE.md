@@ -43,9 +43,17 @@ applied differs from this folder: see
 `server/options-traders-store.server.ts` (under `apps/web/src/`) keeps a snapshot of recent posts and
 the last good copy, so a failed or suspiciously small read never replaces good data. Older posts,
 longer connector periods and paged searches query Neon directly. The home page (`/`) ranks the people
-behind the last week of all three sources from that snapshot (`features/options-traders/home-model.ts`);
-its posts sit in a cache entry of their own, because one entry holds at most 2 MB. Each source keeps its
-own feed page: `/options-traders/x`, `/options-traders/youtube` and `/options-traders/reddit`.
+behind the last week of all three sources from that snapshot (`features/options-traders/home-model.ts`).
+Each source keeps its own feed page: `/options-traders/x`, `/options-traders/youtube` and
+`/options-traders/reddit`.
+
+The snapshot and each language's translations sit in Vercel's Runtime Cache, which bills every 8 KB
+written. `server/changed-parts-cache.server.ts` keeps each as one part per day of posts, a few parts for
+the rest, and an index that names them. A refresh writes the index and only the parts whose content
+changed. The index is written last, so a reader never sees half a save, and an older read never replaces
+a newer one. Parts last 14 days; an unchanged one is written again after 7, so it never expires while in
+use. If the cache drops a part, the instance that misses it deletes the index, and the next save writes
+every part again.
 
 When a collector finishes, it calls `POST /api/options-traders/collected`; the site translates the new posts
 and then reads the store, so they usually appear in both languages. An hourly Vercel schedule

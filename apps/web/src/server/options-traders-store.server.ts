@@ -45,6 +45,12 @@ import type {
 } from "@/features/options-traders/youtube-model";
 import { resolveLocale } from "@/i18n/locale";
 import type { Locale } from "@/i18n/messages";
+import {
+	changedPartsCache,
+	dayPart,
+	inKeyOrder,
+	type Parts,
+} from "./changed-parts-cache.server";
 import { SourceUnavailable } from "./notion.server";
 import {
 	buildLiveSnapshot,
@@ -104,13 +110,10 @@ const READ_TIMEOUT_MS = 60_000;
 /** After a failed read, unless Notion asks for longer. */
 const RETRY_MS = 60_000;
 
-/** The record's shape is in the key, so a deploy that changes it starts from Notion, not a stale shape. */
-const CACHE_KEY = "options-traders/snapshot/v7";
-/** The home page's posts, beside the record because the two together pass the cache's item limit. */
-const HOME_KEY = "options-traders/home/v1";
+/** The record's shape is in the key, so a deploy that changes it starts from the store, not a stale shape. */
+const CACHE_KEY = "options-traders/snapshot/v8";
 /** Set while one instance reads, so another doesn't start a second read against Notion's rate. */
 const READING_KEY = "options-traders/reading/v1";
-const CACHE_TTL_SECONDS = 14 * 86_400;
 const READING_TTL_SECONDS = 90;
 /**
  * Avatar links X answered 404 for, every way the avatar route asked, with the first and the latest
@@ -128,8 +131,6 @@ const avatarMissesSchema = z.record(
 	z.object({ first: z.iso.datetime(), last: z.iso.datetime() }),
 );
 type AvatarMisses = z.infer<typeof avatarMissesSchema>;
-/** The Runtime Cache keeps items up to 2 MB. */
-const MAX_CACHE_BYTES = 1_900_000;
 
 /**
  * A read with far fewer X posts than the last good one is more likely a collector fault than a real
@@ -233,50 +234,158 @@ function newer(a: StoreRecord, b: StoreRecord): StoreRecord {
 	return time(a.attempt?.at) >= time(b.attempt?.at) ? a : b;
 }
 
+const recordCache = changedPartsCache(CACHE_KEY);
+
+/** The lists of posts, which are kept by day; everything else in the data is small or rarely changes. */
+const LISTS = ["x", "traderPosts", "reddit", "youtube", "home"] as const;
+type ListName = (typeof LISTS)[number];
+type ListItem = { key: string; postedAt: string; item: unknown };
+
+function listsOf(data: StoreData): Record<ListName, ListItem[]> {
+	const byId = (post: { id: string; postedAt: string }) => ({
+		key: post.id,
+		postedAt: post.postedAt,
+		item: post,
+	});
+	return {
+		x: data.x.posts.map(byId),
+		traderPosts: data.traderPosts.map(byId),
+		reddit: data.reddit.posts.map(byId),
+		youtube: data.youtube.posts.map(byId),
+		home: data.home.posts.map((item) => ({
+			key: `${item.source}:${item.post.id}`,
+			postedAt: item.post.postedAt,
+			item,
+		})),
+	};
+}
+
+type DayPart = Partial<Record<ListName, Record<string, unknown>>>;
+
+/** The record as the cache keeps it: each day's posts, the order of each list, and the rest. */
+function toParts({ data, attempt }: StoreRecord): {
+	head: unknown;
+	parts: Parts;
+} {
+	if (!data) return { head: { version: 1, data: null, attempt }, parts: {} };
+	const lists = listsOf(data);
+	const days: Record<string, DayPart> = {};
+	for (const name of LISTS) {
+		// By key, so a post whose views moved it up the list changes the order and not its day.
+		const sorted = [...lists[name]].sort((a, b) => (a.key < b.key ? -1 : 1));
+		for (const { key, postedAt, item } of sorted) {
+			const day = dayPart(postedAt);
+			days[day] ??= {};
+			days[day][name] ??= {};
+			days[day][name][key] = item;
+		}
+	}
+	const { posts: _x, profiles, embeds, ...x } = data.x;
+	const { posts: _reddit, ...reddit } = data.reddit;
+	const { posts: _youtube, ...youtube } = data.youtube;
+	const { posts: _home, people, ...home } = data.home;
+	return {
+		head: {
+			version: 1,
+			attempt,
+			data: {
+				readAt: data.readAt,
+				x,
+				reddit,
+				youtube,
+				home,
+				embedsCheckedAt: data.embedsCheckedAt,
+			},
+		},
+		parts: {
+			...days,
+			order: Object.fromEntries(
+				LISTS.map((name) => [name, lists[name].map(({ key }) => key)]),
+			),
+			profiles: profiles ?? [],
+			people,
+			avatars: inKeyOrder(data.avatars),
+			embeds: inKeyOrder(embeds ?? {}),
+		},
+	};
+}
+
+const headSchema = z.object({
+	version: z.literal(1),
+	attempt: z.unknown(),
+	data: z
+		.object({
+			readAt: z.string(),
+			x: z.looseObject({}),
+			reddit: z.looseObject({}),
+			youtube: z.looseObject({}),
+			home: z.looseObject({}),
+			embedsCheckedAt: z.unknown(),
+		})
+		.nullable(),
+});
+const orderSchema = z.record(z.enum(LISTS), z.array(z.string()));
+
+/** The record {@link toParts} took apart. Throws when anything in it is missing. */
+function fromParts(storedHead: unknown, parts: Parts): StoreRecord {
+	const { data, ...head } = headSchema.parse(storedHead);
+	if (!data) return recordSchema.parse({ ...head, data: null }) as StoreRecord;
+	const order = orderSchema.parse(parts.order);
+	const found = new Map<string, unknown>();
+	for (const [name, part] of Object.entries(parts)) {
+		if (!name.startsWith("day/")) continue;
+		for (const [list, items] of Object.entries(part as DayPart)) {
+			for (const [key, item] of Object.entries(items ?? {})) {
+				found.set(`${list} ${key}`, item);
+			}
+		}
+	}
+	const posts = (list: ListName) =>
+		order[list].map((key) => {
+			const item = found.get(`${list} ${key}`);
+			if (!item) throw new Error(`${list} ${key} is not in the cached posts`);
+			return item;
+		});
+	return recordSchema.parse({
+		...head,
+		data: {
+			...data,
+			x: {
+				...data.x,
+				posts: posts("x"),
+				profiles: parts.profiles,
+				embeds: parts.embeds,
+			},
+			reddit: { ...data.reddit, posts: posts("reddit") },
+			youtube: { ...data.youtube, posts: posts("youtube") },
+			avatars: parts.avatars,
+			traderPosts: posts("traderPosts"),
+			home: homeSchema.parse({
+				...data.home,
+				people: parts.people,
+				posts: posts("home"),
+			}),
+		},
+	}) as StoreRecord;
+}
+
 async function fromCache(): Promise<StoreRecord | null> {
 	try {
-		const [stored, storedHome] = await Promise.all([
-			cache.get(CACHE_KEY),
-			cache.get(HOME_KEY),
-		]);
-		const parsed = recordSchema.safeParse(stored);
-		if (!parsed.success) return null;
-		const record = parsed.data as StoreRecord;
-		if (!record.data) return record;
-		// The two are written one after the other, so they can be one read apart; each names its dates.
-		const home = homeSchema.safeParse(storedHome);
-		return home.success
-			? { ...record, data: { ...record.data, home: home.data as HomeData } }
-			: null;
+		const stored = await recordCache.load();
+		return stored?.complete ? fromParts(stored.head, stored.parts) : null;
 	} catch {
 		return null;
 	}
 }
 
-async function toCache({ data, ...record }: StoreRecord) {
-	const { home, ...rest } = data ?? {};
-	// The home page's posts go first, so a record is never found without them.
-	const items: [key: string, value: object][] = [
-		...(home ? [[HOME_KEY, home] satisfies [string, object]] : []),
-		[CACHE_KEY, { ...record, data: data ? rest : null }],
-	];
-	for (const [key, value] of items) {
-		const size = JSON.stringify(value).length;
-		if (size > MAX_CACHE_BYTES) {
-			console.error(`${key} is too large to cache: ${size} bytes`);
-			return;
-		}
-		console.info(`${key} is ${size} bytes`);
-		try {
-			await cache.set(key, value, {
-				ttl: CACHE_TTL_SECONDS,
-				tags: ["options-traders"],
-			});
-		} catch (error) {
-			console.error(`${key} not cached`, error);
-			return;
-		}
-	}
+async function toCache(record: StoreRecord) {
+	const { head, parts } = toParts(record);
+	const ms = (value: string | undefined) => (value ? Date.parse(value) : 0);
+	await recordCache.save(
+		[ms(record.data?.readAt), ms(record.attempt?.at)],
+		head,
+		parts,
+	);
 }
 
 /** A deploy or another instance may hold a newer record; this instance's own copy is checked first. */
