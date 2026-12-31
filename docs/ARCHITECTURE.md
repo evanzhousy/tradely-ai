@@ -52,8 +52,8 @@ written. `server/changed-parts-cache.server.ts` keeps each as one part per day o
 the rest, and an index that names them. A refresh writes the index and only the parts whose content
 changed. The index is written last, so a reader never sees half a save, and an older read never replaces
 a newer one. Parts last 14 days; an unchanged one is written again after 7, so it never expires while in
-use. If the cache drops a part, the instance that misses it deletes the index, and the next save writes
-every part again.
+use. An instance that can't find a part notes it in the cache, and the next save, on any instance, writes
+that part again.
 
 When a collector finishes, it calls `POST /api/options-traders/collected`; the site translates the new posts
 and then reads the store, so they usually appear in both languages. An hourly Vercel schedule

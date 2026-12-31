@@ -41,6 +41,8 @@ const indexSchema = z.object({
 	),
 });
 
+const lostSchema = z.array(z.string());
+
 const hashOf = (json: string) =>
 	createHash("sha256").update(json).digest("hex").slice(0, 32);
 
@@ -56,6 +58,8 @@ export const dayPart = (postedAt: string | Date) =>
 
 export function changedPartsCache(key: string) {
 	const cache = getCache({ namespace: "tradely" });
+	/** Names the parts a reader could not find, so the next save writes them, whichever instance it's on. */
+	const lostKey = `${key}/lost`;
 	const partKey = (name: string, hash: string) => `${key}/${name}/${hash}`;
 	/** This instance's copy of each part, so it only fetches the parts it doesn't have. */
 	let held = new Map<string, unknown>();
@@ -87,9 +91,16 @@ export function changedPartsCache(key: string) {
 			);
 			const present = found.filter(({ value }) => value !== null);
 			const complete = present.length === found.length;
-			// The cache may drop a part early or lose a write. Without the index, the next save writes
-			// every part again, whichever instance it runs on.
-			if (!complete) await cache.delete(key);
+			// The cache may drop a part early or lose a write. The index stays: this may only be a slow
+			// request, and another instance may have just saved a newer one.
+			if (!complete) {
+				const lost = found.filter(({ value }) => value === null);
+				await cache.set(
+					lostKey,
+					lost.map(({ item }) => item),
+					{ ttl: TTL_SECONDS, tags: TAGS },
+				);
+			}
 			held = new Map(present.map(({ item, value }) => [item, value]));
 			return {
 				head: index.head,
@@ -105,6 +116,8 @@ export function changedPartsCache(key: string) {
 			try {
 				const stored = await readIndex().catch(() => null);
 				if (stored && isNewer(stored.age, age)) return;
+				const noted = lostSchema.safeParse(await cache.get(lostKey));
+				const lost = new Set(noted.success ? noted.data : []);
 				const now = Date.now();
 				const options = { ttl: TTL_SECONDS, tags: TAGS };
 				const kept = new Map<string, unknown>();
@@ -120,7 +133,9 @@ export function changedPartsCache(key: string) {
 					const item = partKey(name, hash);
 					const known = stored?.parts[name];
 					const reuse =
-						known?.hash === hash && now - known.writtenAt < REWRITE_MS;
+						known?.hash === hash &&
+						now - known.writtenAt < REWRITE_MS &&
+						!lost.has(item);
 					if (!reuse) {
 						const bytes = Buffer.byteLength(json);
 						if (bytes > MAX_CACHE_BYTES) {
@@ -143,6 +158,7 @@ export function changedPartsCache(key: string) {
 				if (latest && isNewer(latest.age, age)) return;
 				await cache.set(key, index, options);
 				held = kept;
+				if (lost.size > 0) await cache.delete(lostKey);
 				console.info(
 					`${key} wrote ${writes.length} of ${kept.size} parts, ${writes.reduce((sum, { bytes }) => sum + bytes, 0)} bytes`,
 				);
