@@ -171,11 +171,11 @@ Runtime capture:
 
 ```text
 VITE_POSTHOG_KEY=<browser-visible PostHog project token>
-VITE_POSTHOG_HOST=https://us.i.posthog.com
+VITE_POSTHOG_HOST=https://z.tradely.ai
 VITE_APP_RELEASE=<Vercel commit SHA; injected by vite.config.ts>
 VITE_GOOGLE_ANALYTICS_MEASUREMENT_ID=G-TGJJLS7M42
 POSTHOG_PROJECT_TOKEN=<same project token; optional when VITE_POSTHOG_KEY is present at runtime>
-POSTHOG_HOST=https://us.i.posthog.com
+POSTHOG_HOST=https://z.tradely.ai
 ```
 
 Build-time source maps:
@@ -187,7 +187,7 @@ POSTHOG_CLI_PROJECT_ID=582920
 POSTHOG_CLI_API_KEY=<personal API key>
 ```
 
-`POSTHOG_CLI_API_KEY` must remain a sensitive Vercel build variable and must never be prefixed with `VITE_`, printed, or committed. The active `Tradely source maps` key is restricted to project `582920` and `error_tracking:write`; PostHog disables organization-level scopes on project-restricted keys. The Rollup plugin injects chunk IDs, uploads client and server source maps under release name `tradely-web`, and deletes maps after a successful upload. Production builds and runtime env validation fail closed unless `POSTHOG_SOURCEMAPS_ENABLED=true`, the credentials are present, `POSTHOG_CLI_PROJECT_ID=582920`, and the ingestion/control hosts remain `https://us.i.posthog.com` and `https://us.posthog.com` respectively.
+`POSTHOG_CLI_API_KEY` must remain a sensitive Vercel build variable and must never be prefixed with `VITE_`, printed, or committed. The active `Tradely source maps` key is restricted to project `582920` and `error_tracking:write`; PostHog disables organization-level scopes on project-restricted keys. The Rollup plugin injects chunk IDs, uploads client and server source maps under release name `tradely-web`, and deletes maps after a successful upload. Production builds and runtime env validation fail closed unless `POSTHOG_SOURCEMAPS_ENABLED=true`, the credentials are present, `POSTHOG_CLI_PROJECT_ID=582920`, and the ingestion/control hosts remain `https://z.tradely.ai` and `https://us.posthog.com` respectively.
 
 The 2026-08-29 repository secret audit found no PostHog credential outside ignored environment files; the only tracked `phc_` matches are schema validators and test placeholders. `.env` and `.env*.local` remain ignored, source-map credentials are expected only in Vercel build configuration, and `pnpm check` now reruns the credential, SDK-boundary, and build-only-key scan against tracked and non-ignored files without printing values. Browser and Node SDK imports must remain behind their shared consent/redaction modules, and `POSTHOG_CLI_API_KEY` may only be read by `vite.config.ts`.
 
