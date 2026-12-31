@@ -23,7 +23,7 @@ import {
 } from "./tradely-posts.server";
 
 /**
- * Older X posts for the home feed's "Show older posts", newest first, straight from Tradely Posts in
+ * Older X posts for the end of the X feed, newest first, straight from Tradely Posts in
  * Neon. Each row gets the X reader's own checks: the link, the Post ID and the author must agree, and
  * a reply is left out. A trader's picture shows only when the store's read knows it.
  */

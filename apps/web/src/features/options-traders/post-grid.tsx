@@ -98,7 +98,7 @@ function usePostGrid(
 
 /**
  * The ordered list of posts. `layoutKey` changes when the cards shown change (the filters, the
- * order, "Show more"), so they are placed again before the browser paints them.
+ * order, older posts), so they are placed again before the browser paints them.
  */
 export function PostGrid({
 	label,
