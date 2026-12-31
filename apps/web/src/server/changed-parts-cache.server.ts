@@ -76,6 +76,7 @@ export function changedPartsCache(key: string) {
 	return {
 		/** The stored value, or null when there is none. It isn't `complete` when a part of it is gone. */
 		async load(): Promise<{
+			age: Age;
 			head: unknown;
 			parts: Parts;
 			complete: boolean;
@@ -103,6 +104,7 @@ export function changedPartsCache(key: string) {
 			}
 			held = new Map(present.map(({ item, value }) => [item, value]));
 			return {
+				age: index.age,
 				head: index.head,
 				parts: Object.fromEntries(
 					present.map(({ name, value }) => [name, value]),

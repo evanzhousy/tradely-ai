@@ -53,7 +53,8 @@ the rest, and an index that names them. A refresh writes the index and only the 
 changed. The index is written last, so a reader never sees half a save, and an older read never replaces
 a newer one. Parts last 14 days; an unchanged one is written again after 7, so it never expires while in
 use. An instance that can't find a part notes it in the cache, and the next save, on any instance, writes
-that part again.
+that part again. Until then a translation never comes from an older copy of a changed day: an instance
+whose own copy is as new as the cache's keeps it, and any other reads the translations from Neon.
 
 When a collector finishes, it calls `POST /api/options-traders/collected`; the site translates the new posts
 and then reads the store, so they usually appear in both languages. An hourly Vercel schedule
