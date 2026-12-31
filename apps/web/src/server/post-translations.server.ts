@@ -55,6 +55,8 @@ const MAX_BOOK_BYTES = 1_900_000;
 const BOOK_FRESH_MS = 2 * 60_000;
 /** How long a visit waits for Neon when the cache has lost some of the translations. */
 const REREAD_WAIT_MS = 2_000;
+/** How long after that failed the next visit asks Neon again. Every visit still asks the cache. */
+const REREAD_RETRY_MS = 10_000;
 
 /** Translations by post ID as stored (`x:<id>`), each as a card first shows it. */
 type Book = Record<string, { text: string; truncated: boolean }>;
@@ -140,33 +142,40 @@ async function loadBook(locale: Locale) {
 	await bookCaches.get(locale)?.save([readAt, 0], null, days);
 }
 
-const rereads = new Map<Locale, Promise<void>>();
+const rereads = new Map<Locale, Promise<boolean>>();
+/** When a visit last went without Neon, so an outage doesn't slow every visit after it. */
+const rereadMissedAt = new Map<Locale, number>();
 
 /** Reads the translations from Neon for a visit, which waits two seconds at most. Null when it can't. */
 async function rereadBook(locale: Locale): Promise<Book | null> {
-	const startedAt = Date.now();
+	if (Date.now() - (rereadMissedAt.get(locale) ?? 0) < REREAD_RETRY_MS)
+		return null;
 	const reread =
 		rereads.get(locale) ??
 		(async () => {
 			try {
-				if (await hasTable()) await loadBook(locale);
+				if (!(await hasTable())) return false;
+				await loadBook(locale);
+				return true;
 			} catch (error) {
 				console.error("Translations not read again", error);
+				return false;
 			} finally {
 				rereads.delete(locale);
 			}
 		})();
 	rereads.set(locale, reread);
 	let timer: ReturnType<typeof setTimeout> | undefined;
-	await Promise.race([
+	const done = await Promise.race([
 		reread,
-		new Promise((resolve) => {
-			timer = setTimeout(resolve, REREAD_WAIT_MS);
+		new Promise<boolean>((resolve) => {
+			timer = setTimeout(resolve, REREAD_WAIT_MS, false);
 		}),
 	]);
 	clearTimeout(timer);
-	const read = books.get(locale);
-	return read && read.readAt >= startedAt ? read.book : null;
+	if (done) return books.get(locale)?.book ?? null;
+	rereadMissedAt.set(locale, Date.now());
+	return null;
 }
 
 async function bookFor(locale: Locale): Promise<Book> {
@@ -181,7 +190,7 @@ async function bookFor(locale: Locale): Promise<Book> {
 	const latest = books.get(locale);
 	// This copy is as new as the cache's, or the cache didn't answer.
 	if (latest && (!cached.success || latest.readAt >= readAt)) {
-		latest.at = Date.now();
+		if (latest.readAt > 0) latest.at = Date.now();
 		return latest.book;
 	}
 	// A newer copy with days missing: those days changed, so the older copy of them may hold removed
@@ -193,11 +202,13 @@ async function bookFor(locale: Locale): Promise<Book> {
 	const book: Book = cached.success
 		? Object.assign({}, ...Object.values(cached.data))
 		: {};
-	// With days missing it counts as older than any copy, so the next check looks for a whole one.
+	// With days missing it is never fresh and counts as older than any copy, so the next visit looks
+	// for a whole one. The days it has are the cache's current ones, whichever copy they came from.
+	const whole = cached.success && stored?.complete === true;
 	books.set(locale, {
 		book,
-		readAt: stored?.complete ? readAt : 0,
-		at: Date.now(),
+		readAt: whole ? readAt : 0,
+		at: whole ? Date.now() : 0,
 	});
 	return book;
 }

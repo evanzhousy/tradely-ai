@@ -55,6 +55,7 @@ a newer one. Parts last 14 days; an unchanged one is written again after 7, so i
 use. An instance that can't find a part notes it in the cache, and the next save, on any instance, writes
 that part again. Until then a translation never comes from an older copy of a changed day: an instance
 whose own copy is as new as the cache's keeps it, and any other reads the translations from Neon.
+If Neon fails too, the missing days show originals and the next visit checks again.
 
 When a collector finishes, it calls `POST /api/options-traders/collected`; the site translates the new posts
 and then reads the store, so they usually appear in both languages. An hourly Vercel schedule

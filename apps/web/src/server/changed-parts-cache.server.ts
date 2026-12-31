@@ -116,23 +116,26 @@ export function changedPartsCache(key: string) {
 		/** Writes the parts that changed, then the index. Never throws. */
 		async save(age: Age, head: unknown, parts: Parts): Promise<void> {
 			try {
+				const items = Object.entries(parts).map(([name, value]) => {
+					const json = JSON.stringify(value);
+					const hash = hashOf(json);
+					return { name, value, json, hash, item: partKey(name, hash) };
+				});
+				// Kept whatever happens below: a key names its content, so these are right for any index.
+				held = new Map(items.map(({ item, value }) => [item, value]));
 				const stored = await readIndex().catch(() => null);
 				if (stored && isNewer(stored.age, age)) return;
 				const noted = lostSchema.safeParse(await cache.get(lostKey));
 				const lost = new Set(noted.success ? noted.data : []);
 				const now = Date.now();
 				const options = { ttl: TTL_SECONDS, tags: TAGS };
-				const kept = new Map<string, unknown>();
 				const index: z.infer<typeof indexSchema> = {
 					age: [age[0], age[1]],
 					head,
 					parts: {},
 				};
 				const writes: { item: string; value: unknown; bytes: number }[] = [];
-				for (const [name, value] of Object.entries(parts)) {
-					const json = JSON.stringify(value);
-					const hash = hashOf(json);
-					const item = partKey(name, hash);
+				for (const { name, value, json, hash, item } of items) {
 					const known = stored?.parts[name];
 					const reuse =
 						known?.hash === hash &&
@@ -150,7 +153,6 @@ export function changedPartsCache(key: string) {
 						hash,
 						writtenAt: reuse ? known.writtenAt : now,
 					};
-					kept.set(item, value);
 				}
 				await Promise.all(
 					writes.map(({ item, value }) => cache.set(item, value, options)),
@@ -159,10 +161,9 @@ export function changedPartsCache(key: string) {
 				const latest = await readIndex().catch(() => null);
 				if (latest && isNewer(latest.age, age)) return;
 				await cache.set(key, index, options);
-				held = kept;
 				if (lost.size > 0) await cache.delete(lostKey);
 				console.info(
-					`${key} wrote ${writes.length} of ${kept.size} parts, ${writes.reduce((sum, { bytes }) => sum + bytes, 0)} bytes`,
+					`${key} wrote ${writes.length} of ${items.length} parts, ${writes.reduce((sum, { bytes }) => sum + bytes, 0)} bytes`,
 				);
 			} catch (error) {
 				console.error(`${key} not cached`, error);
