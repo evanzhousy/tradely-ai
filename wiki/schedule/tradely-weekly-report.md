@@ -26,7 +26,7 @@ This page names its sources; it never shows their identifiers, because this repo
 - `Tradely AI`: Neon project. Use its default branch, database `neondb`.
 - `Tradely analytics`: PostHog project.
 - `Owner account`: the account ID to leave out of sign-ups and MCP use.
-- `Owner devices`: a condition that matches the devices that are probably Evan's.
+- `Owner devices`: a condition that matches the devices that are Evan's.
 
 Look each name up in the project's Library, in `/mnt/project-files/private/schedule-sources.md`. If the
 file or an entry is missing:
@@ -69,7 +69,7 @@ SELECT
             AND properties.$timezone = 'America/New_York', 'automated',
         properties.$os = 'Linux' AND properties.$browser = 'Chrome'
             AND toInt(properties.$screen_width) = 1364 AND toInt(properties.$screen_height) = 1024, 'automated',
-        OWNER_DEVICES, 'probably Evan',
+        OWNER_DEVICES, 'Evan',
         'visitor') AS who,
     uniq(distinct_id) AS visitors,
     count() AS views
@@ -94,7 +94,7 @@ How to read it:
   is the firmest number.
 - `no choice yet`: the visitor ID changes every day, so `visitors` are daily visits, not people. Someone
   who returns on three days counts three times.
-- Report `visitor` as real visitors. Give `automated` and `probably Evan` as one short line each.
+- Report `visitor` as real visitors. Give `automated` and `Evan` as one short line each.
 - The automated rules are two fixed browser profiles found in the data plus PostHog's own bot list. Bots
   that look like ordinary browsers still get through, so call the "no choice yet" number an upper limit.
 
@@ -238,7 +238,7 @@ One message in plain English, under 200 words, with the week's dates in Pacific 
    choice, sign-ups, new MCP connections. Give counts, and no percentages while a count is below 20.
 3. MCP credits so far this month, how many accounts used them, and active Pro plans.
 4. The three to five most used pages or areas, and the top sources.
-5. What was left out (automated visits, probably Evan) and any burst, in one or two lines.
+5. What was left out (automated visits, Evan's own) and any burst, in one or two lines.
 6. At most one suggestion, and only if the numbers support it. At these small counts, don't call a change
    of a few visitors a trend, and don't state a cause as fact.
 
