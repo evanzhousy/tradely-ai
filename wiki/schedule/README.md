@@ -6,12 +6,13 @@ on 2026-12-31.
 
 | Scheduled task | Runs (Pacific time) | Works in |
 | --- | --- | --- |
-| [Tradely collector and site check](tradely-collector-and-site-check.md) | Weekdays 10:03 AM, 10:03 PM | A new thread each run |
+| [Tradely collector and site check](tradely-collector-and-site-check.md) | Every day 10:03 AM, 10:03 PM | A new thread each run |
 | [Tradely Reddit: Gemini inbox to Neon](tradely-reddit-gemini-inbox-to-neon.md) | Weekdays 7:28 AM, 1:28 PM, 7:28 PM | A new thread each run |
 | [Tradely YouTube collector, incremental runs (Neon)](tradely-youtube-collector-incremental-runs-neon.md) | Weekdays 1:47 AM, 7:47 AM, 7:47 PM | A new thread each run |
 | [Tradely YouTube collector, daily digest run (Neon)](tradely-youtube-collector-daily-digest-run-neon.md) | Weekdays 1:47 PM | A new thread each run |
 | [Tradely YouTube: copy Gemini's summaries to Neon](tradely-youtube-copy-gemini-summaries-to-neon.md) | Weekdays 9:30 AM, 3:30 PM, 9:30 PM | A new thread each run |
 | [Tradely tool submissions check](tradely-tool-submissions-check.md) | Every day 4:17 PM | A new thread each run |
+| [Tradely weekly report](tradely-weekly-report.md) | Mondays 9:20 AM | A new thread each run |
 
 ## Rules
 

@@ -10,7 +10,8 @@ message Evan only when something is wrong.
 
 ## Schedule
 
-Weekdays at 10:03 AM and 10:03 PM Pacific time (`CRON_TZ=America/Los_Angeles 3 10,22 * * 1-5`).
+Every day at 10:03 AM and 10:03 PM Pacific time (`CRON_TZ=America/Los_Angeles 3 10,22 * * *`). On
+weekends and holidays only the site is checked (step 2).
 Phone notification on.
 
 The times are set in the project's Scheduled tasks tab. If they differ from this section, tell Evan;
