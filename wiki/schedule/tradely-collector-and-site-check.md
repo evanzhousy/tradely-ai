@@ -11,7 +11,7 @@ message Evan only when something is wrong.
 ## Schedule
 
 Every day at 10:03 AM and 10:03 PM Pacific time (`CRON_TZ=America/Los_Angeles 3 10,22 * * *`). On
-weekends and holidays only the site is checked (step 2).
+weekends and market holidays only the site is checked (step 2 says which days those are).
 Phone notification on.
 
 The times are set in the project's Scheduled tasks tab. If they differ from this section, tell Evan;
@@ -60,8 +60,17 @@ echo "exit=$rc http=$code bytes=$(wc -c <"$f") checkpoint=$(grep -ci 'security c
 
 ### 2. Collectors: is it a trading day?
 
-If today (Pacific time) is a weekend or a NYSE/Nasdaq holiday (next ones: 2027-01-01, 01-18, 02-15,
-03-26, 05-31, 06-18, 07-05, 09-06, 11-25, 12-24), they are off: skip steps 3 to 5.
+If today (Pacific time) is a weekend or a NYSE/Nasdaq holiday, they are off: skip steps 3 to 5.
+
+These full-day holidays are for **2027 only**: 2027-01-01, 2027-01-18, 2027-02-15, 2027-03-26,
+2027-05-31, 2027-06-18, 2027-07-05, 2027-09-06, 2027-11-25, 2027-12-24. Never reuse or shift them for
+another year.
+
+On a weekday in any later year, check the date in the official calendar for that year: NYSE's
+[Holidays & Trading Hours](https://www.nyse.com/markets/hours-calendars), or the holiday calendar
+press release from NYSE Group's owner at ir.theice.com. Never work a holiday out from memory or from a
+pattern. If neither can be read, don't guess: skip steps 3 to 5 and tell Evan that the collectors were
+not checked because the market calendar could not be confirmed.
 
 ### 3. Collectors: read the last saves
 
@@ -115,6 +124,7 @@ Only for these, and leave the thread open:
 
 - The home page failed twice (step 1), or the site test could not run because of this environment's network.
 - A source, or one of X's topics, saved nothing (step 4).
+- The market calendar for a year after 2027 could not be confirmed (step 2).
 - The collector check could not run (step 5).
 
 ## Report format
