@@ -69,6 +69,7 @@ pnpm check-types
 pnpm check                        # lint, credential scan, media boundary
 pnpm -C apps/web check-concepts   # lesson content changed
 pnpm -C apps/web check-i18n       # any interface or lesson text changed
+pnpm -C apps/web check-titles     # a page was added, or its title or route changed
 ```
 
 Then check the change in a browser. The acceptance cases are in

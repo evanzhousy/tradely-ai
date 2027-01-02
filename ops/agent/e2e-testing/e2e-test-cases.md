@@ -146,7 +146,7 @@ Rules: [Tools directory](../../../wiki/ops-domain-invariant.md#tools-directory).
 | TOOLS-008 | P0 | Approve a paid submission and inspect its page. | The paid review is labelled, its link carries `sponsored`, and its place in the list is still by name. |
 | TOOLS-009 | P0 | Reject a paid submission. Repeat with a key that may not refund. | The refund appears in Stripe before the rejection is saved. When the refund fails, nothing is decided and the page explains the manual route. |
 | TOOLS-010 | P1 | Remove an approved listing, then open its old address. | The confirmation is asked for first, the tool leaves the list, and the address shows a not-found page. |
-| TOOLS-011 | P1 | Open `/tools`, `/options-traders/traders`, a curated tool, a tool approved from a submission, `/tools/no-such-tool` and `/no-such-page`. For each, compare the title in the server's HTML with the browser's title 3 seconds after loading. Then go from `/tools` to a tool and back by link, and switch the language on a tool page and on `/tools/no-such-tool`. | Each real page answers 200 and keeps its own title, description and share tags after loading; a tool's title names the tool. Both missing addresses answer 404 with `noindex`, and their loaded title says the page was not found, in the chosen language. |
+| TOOLS-011 | P1 | Open `/tools`, `/options-traders/traders`, a curated tool, a tool approved from a submission, `/tools/no-such-tool` and `/no-such-page`. For each, compare the title in the server's HTML with the browser's title 3 seconds after loading. Then go from `/tools` to a tool and back by link, and switch the language on a tool page and on `/tools/no-such-tool`. | Each real page answers 200 and keeps its own title, description and share tags after loading; a tool's title names the tool. Both missing addresses answer 404 with `noindex`, and both titles say the page was not found, in the chosen language. |
 
 ### AUTH — Authentication and account isolation
 
@@ -303,6 +303,7 @@ Rules: [Tools directory](../../../wiki/ops-domain-invariant.md#tools-directory).
 | UX-006 | P2 | Force house model/context load failure then Retry; leave and re-enter route. | Clear failure/retry state; fresh renderer recovers and prior resources/listeners are disposed. |
 | UX-007 | P2 | Inspect homepage trading-hall background on desktop/mobile and reduced motion. | Background does not block content, input or primary navigation; fallback remains usable. |
 | UX-008 | P1 | Inspect title/canonical/description/social tags, robots and sitemap for every public route. | Metadata matches current route registry; private dynamic lesson data is absent and sitemap URLs are canonical. |
+| UX-009 | P1 | Open an address that no route answers, such as `/no-such-page`, in English and Chinese, then switch the language. | Status 404, `noindex, follow`, and the not-found title in the page source and after loading. The title follows the language switch. |
 
 ## Per-lesson acceptance sweep
 

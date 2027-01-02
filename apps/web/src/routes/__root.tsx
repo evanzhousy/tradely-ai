@@ -4,7 +4,6 @@ import {
 	Outlet,
 	Scripts,
 	useLocation,
-	useMatches,
 } from "@tanstack/react-router";
 import { env } from "@tradely/env/web";
 import { Link as HeroLink } from "@tradely/ui/components/link";
@@ -22,7 +21,7 @@ import { htmlLang } from "../i18n/messages";
 import { useI18n } from "../i18n/provider";
 import appCss from "../index.css?url";
 import { useReloadOnStaleBuild } from "../lib/stale-build";
-import { isToolPagePath, localizedPageMetadata } from "../seo/pages";
+import { localizedPageMetadata } from "../seo/pages";
 
 const TanStackRouterDevtools = lazy(() =>
 	import("@tanstack/react-router-devtools").then((module) => ({
@@ -112,14 +111,10 @@ function RootDocument() {
 function LocalizedDocumentMetadata() {
 	const location = useLocation();
 	const { locale } = useI18n();
-	const notFound = useMatches({
-		select: (matches) => matches.some((match) => match.status === "notFound"),
-	});
-	// Only the tool route's loader knows a listing's title, so its own head stands.
-	const keepsRouteHead = isToolPagePath(location.pathname) && !notFound;
 	useEffect(() => {
-		if (keepsRouteHead) return;
 		const metadata = localizedPageMetadata(location.pathname, locale);
+		// The route's own head stands, as on a tool's page or a missing one.
+		if (!metadata) return;
 		const updates = [
 			['meta[name="description"]', metadata.description],
 			['meta[property="og:title"]', metadata.title],
@@ -143,7 +138,7 @@ function LocalizedDocumentMetadata() {
 			subtree: true,
 		});
 		return () => observer.disconnect();
-	}, [keepsRouteHead, locale, location.pathname]);
+	}, [locale, location.pathname]);
 	return null;
 }
 

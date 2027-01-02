@@ -12,6 +12,7 @@
 		"check-types": "tsr generate && tsc --noEmit",
 		"check-concepts": "tsx --tsconfig scripts/scripts-tsconfig.json scripts/check-concepts.ts",
 		"check-i18n": "tsx --tsconfig scripts/scripts-tsconfig.json scripts/check-i18n.ts",
+		"check-titles": "tsx --tsconfig scripts/scripts-tsconfig.json scripts/check-titles.ts",
 		"check-translation": "tsx --tsconfig scripts/scripts-tsconfig.json scripts/check-translation.ts",
 		"serve": "vite preview",
 		"dev": "vite dev",
