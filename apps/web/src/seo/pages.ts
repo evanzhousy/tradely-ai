@@ -374,6 +374,10 @@ export function seoPage(path: string): SeoPage | undefined {
 	return undefined;
 }
 
+/** A tool's own page. Its text is in the listing, which can be in the database, so `seoPage` has none. */
+export const isToolPagePath = (path: string) =>
+	/^\/tools\/[^/]+\/?$/.test(path) && !seoPage(path);
+
 export function localizedPageMetadata(
 	path: string,
 	locale: Locale,
