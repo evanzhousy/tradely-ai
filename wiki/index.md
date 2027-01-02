@@ -5,4 +5,5 @@ open `index.md`.
 
 - [Home](README.md)
 - [Operational rules](ops-domain-invariant.md)
+- [Scheduled task runbooks](schedule/README.md)
 - [Wiki Manager](team/wiki-manager.md)

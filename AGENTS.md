@@ -37,6 +37,9 @@
 - **`wiki/` holds durable knowledge only.** Promote something from `docs/` once
   the owner or the shipped code confirms it, and it will still matter in later
   work. Never put plans, handoffs, reports, dated status or open decisions there.
+- **`wiki/schedule/` holds one runbook for each scheduled task**, the only source of truth for that task.
+  Read its [rules](wiki/schedule/README.md) before you create, change or run one. The owner merges
+  changes to these runbooks.
 - **Update knowledge with the implementation.** A change that alters a rule,
   contract or user-visible behaviour also updates, in the same change, the wiki
   rule with its evidence and check, the affected contract in `docs/`, and the
