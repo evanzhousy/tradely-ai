@@ -8,11 +8,17 @@ import {
 	EmptyHeader,
 } from "@tradely/ui/components/empty";
 import { cn } from "@tradely/ui/lib/utils";
+import { useEffect } from "react";
 import { useI18n } from "@/i18n/provider";
+import { notFoundTitle } from "@/seo/pages";
 import { BrandOwl } from "./brand-owl";
 
 export default function NotFound() {
-	const { t } = useI18n();
+	const { t, locale } = useI18n();
+	// The route's head has the server's language; this follows the reader's switch.
+	useEffect(() => {
+		document.title = notFoundTitle(locale);
+	}, [locale]);
 	return (
 		<main className="state-page" aria-labelledby="not-found-title">
 			<DotPattern />
