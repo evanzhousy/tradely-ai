@@ -5,6 +5,7 @@ runbook's handoff before execution.
 
 | Task | Canonical procedure |
 | --- | --- |
+| Set up a cloud container, run the site with posts and check it | [Cloud development](cloud-development.md) |
 | Blind, adversarial review of every discoverable page as a first-time user | [New-user platform review](new-user-review.md) |
 | Refresh source-based acceptance coverage and execute one Browser test case per round | [Browser E2E testing](e2e-testing/README.md) |
 | Analyze website traffic and learner/product behavior | [PostHog analysis](../../docs/runbook/posthog-analysis.md) |
