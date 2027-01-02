@@ -146,6 +146,7 @@ Rules: [Tools directory](../../../wiki/ops-domain-invariant.md#tools-directory).
 | TOOLS-008 | P0 | Approve a paid submission and inspect its page. | The paid review is labelled, its link carries `sponsored`, and its place in the list is still by name. |
 | TOOLS-009 | P0 | Reject a paid submission. Repeat with a key that may not refund. | The refund appears in Stripe before the rejection is saved. When the refund fails, nothing is decided and the page explains the manual route. |
 | TOOLS-010 | P1 | Remove an approved listing, then open its old address. | The confirmation is asked for first, the tool leaves the list, and the address shows a not-found page. |
+| TOOLS-011 | P1 | In English and Chinese, open a curated tool's page, an approved submission's page, `/options-traders/traders` and `/tools/no-such-tool`. Compare the title, description and `og:title` in the page source with those after loading. Reach a tool's page from `/tools` too. | The existing pages keep their own title and description and never become "Page Not Found". The missing tool answers 404 with the not-found title both times. |
 
 ### AUTH — Authentication and account isolation
 
@@ -302,6 +303,7 @@ Rules: [Tools directory](../../../wiki/ops-domain-invariant.md#tools-directory).
 | UX-006 | P2 | Force house model/context load failure then Retry; leave and re-enter route. | Clear failure/retry state; fresh renderer recovers and prior resources/listeners are disposed. |
 | UX-007 | P2 | Inspect homepage trading-hall background on desktop/mobile and reduced motion. | Background does not block content, input or primary navigation; fallback remains usable. |
 | UX-008 | P1 | Inspect title/canonical/description/social tags, robots and sitemap for every public route. | Metadata matches current route registry; private dynamic lesson data is absent and sitemap URLs are canonical. |
+| UX-009 | P1 | Open an address that no route answers, such as `/no-such-page`, in English and Chinese, then switch the language. | Status 404, `noindex, follow`, and the not-found title in the page source and after loading. The title follows the language switch. |
 
 ## Per-lesson acceptance sweep
 

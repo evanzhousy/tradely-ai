@@ -374,17 +374,19 @@ export function seoPage(path: string): SeoPage | undefined {
 	return undefined;
 }
 
+export const notFoundTitle = (locale: Locale) =>
+	locale === "zh" ? "页面未找到 | Tradely" : "Page Not Found | Tradely";
+
+/**
+ * Nothing for a path that isn't listed here. That doesn't mean the page is missing: a tool's page,
+ * for one, gets its title from data that only its route has.
+ */
 export function localizedPageMetadata(
 	path: string,
 	locale: Locale,
-): Pick<SeoPage, "title" | "description"> {
+): Pick<SeoPage, "title" | "description"> | undefined {
 	const page = seoPage(path);
-	if (!page)
-		return {
-			title:
-				locale === "zh" ? "页面未找到 | Tradely" : "Page Not Found | Tradely",
-			description: "",
-		};
+	if (!page) return undefined;
 	if (locale === "en") return page;
 	const normalized = path.replace(/\/+$/, "") || "/";
 	const fixed = chineseStaticMetadata[normalized];
@@ -425,14 +427,17 @@ export function pageHead(
 	const locale =
 		(matches?.[0]?.loaderData as { locale?: Locale } | undefined)?.locale ??
 		DEFAULT_LOCALE;
-	const { title, description } = localizedPageMetadata(path, locale);
 	const page = seoPage(path);
-	if (!page)
+	const metadata = localizedPageMetadata(path, locale);
+	if (!page || !metadata)
 		return {
-			meta: [{ title }, { name: "robots", content: "noindex, follow" }],
+			meta: [
+				{ title: notFoundTitle(locale) },
+				{ name: "robots", content: "noindex, follow" },
+			],
 			links: [],
 		};
-	return headOf(page, title, description);
+	return headOf(page, metadata.title, metadata.description);
 }
 
 /** A tool's own page. Its facts come from the server, so they are not in `seoPage`. */

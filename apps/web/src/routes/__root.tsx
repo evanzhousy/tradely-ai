@@ -113,6 +113,8 @@ function LocalizedDocumentMetadata() {
 	const { locale } = useI18n();
 	useEffect(() => {
 		const metadata = localizedPageMetadata(location.pathname, locale);
+		// The route's own head stands, as on a tool's page or a missing one.
+		if (!metadata) return;
 		const updates = [
 			['meta[name="description"]', metadata.description],
 			['meta[property="og:title"]', metadata.title],
