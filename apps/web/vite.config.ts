@@ -30,6 +30,20 @@ if (
 	);
 }
 
+// The app refuses to start with any other PostHog host. A production build fails on one, below; any
+// other build goes without analytics instead, so an old preview setting can't take every page down.
+if (
+	!isProductionBuild &&
+	process.env.VITE_POSTHOG_HOST &&
+	normalizePostHogHost(process.env.VITE_POSTHOG_HOST) !== POSTHOG_PROXY_HOST
+) {
+	console.warn(
+		"VITE_POSTHOG_HOST is not Tradely's PostHog proxy: building without browser analytics",
+	);
+	delete process.env.VITE_POSTHOG_HOST;
+	delete process.env.VITE_POSTHOG_KEY;
+}
+
 const posthogProjectToken = process.env.VITE_POSTHOG_KEY?.trim();
 const posthogIngestionHost = normalizePostHogHost(
 	process.env.VITE_POSTHOG_HOST,

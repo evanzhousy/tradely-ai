@@ -21,6 +21,7 @@ import {
 	type Translation,
 } from "@/features/options-traders/translation";
 import type { Locale } from "@/i18n/messages";
+import { changedPartsCache, dayPart } from "./changed-parts-cache.server";
 import { translatePost } from "./translate-post.server";
 
 /**
@@ -41,13 +42,21 @@ const RUN_MS = 90_000;
 const MAX_ERRORS = 3;
 
 const cache = getCache({ namespace: "tradely" });
-const bookKey = (locale: Locale) => `options-traders/translations/v1/${locale}`;
+const bookCaches = new Map(
+	TRANSLATION_LOCALES.map((locale) => [
+		locale,
+		changedPartsCache(`options-traders/translations/v2/${locale}`),
+	]),
+);
 const RUNNING_KEY = "options-traders/translating/v1";
-const BOOK_TTL_SECONDS = 14 * 86_400;
-/** The Runtime Cache keeps items up to 2 MB. */
-const MAX_CACHE_BYTES = 1_900_000;
+/** The most one language's translations take in memory and in the Runtime Cache. */
+const MAX_BOOK_BYTES = 1_900_000;
 /** How long an instance uses its copy before it looks for a newer one. */
 const BOOK_FRESH_MS = 2 * 60_000;
+/** How long a visit waits for Neon when the cache has lost some of the translations. */
+const REREAD_WAIT_MS = 2_000;
+/** How long after that failed the next visit asks Neon again. Every visit still asks the cache. */
+const REREAD_RETRY_MS = 10_000;
 
 /** Translations by post ID as stored (`x:<id>`), each as a card first shows it. */
 type Book = Record<string, { text: string; truncated: boolean }>;
@@ -55,7 +64,8 @@ const bookSchema = z.record(
 	z.string(),
 	z.object({ text: z.string(), truncated: z.boolean() }),
 );
-const books = new Map<Locale, { book: Book; at: number }>();
+/** Each language's copy: when Neon was read for it, and when it was last checked against the cache. */
+const books = new Map<Locale, { book: Book; readAt: number; at: number }>();
 
 /** The words a translation is made from: all of an X post, or a Reddit post's or a video's title. */
 const sourceText = sql<string>`case when ${tradelyPost.source} = 'X' then ${tradelyPost.text} else ${tradelyPost.title} end`;
@@ -86,11 +96,16 @@ async function hasTable(): Promise<boolean> {
 
 const windowStart = () => new Date(Date.now() - TRANSLATE_DAYS * 86_400_000);
 
-/** Reads one language's translations from Neon into memory and the Runtime Cache. */
+/**
+ * Reads one language's translations from Neon into memory and the Runtime Cache, where each day's are
+ * a part of their own, so only days with a new, changed or removed translation are written.
+ */
 async function loadBook(locale: Locale) {
+	const readAt = Date.now();
 	const rows = await createDb()
 		.select({
 			postId: tradelyPost.postId,
+			postedAt: tradelyPost.postedAt,
 			source: tradelyPost.source,
 			text: tradelyPostTranslation.text,
 		})
@@ -107,33 +122,94 @@ async function loadBook(locale: Locale) {
 				gte(tradelyPost.postedAt, windowStart()),
 			),
 		)
-		.orderBy(desc(tradelyPost.postedAt));
+		.orderBy(desc(tradelyPost.postedAt), tradelyPost.postId);
 	const book: Book = {};
+	const days: Record<string, Book> = {};
 	let bytes = 0;
 	for (const row of rows) {
 		const text = row.source === "X" ? previewText(row.text) : row.text;
 		// Newest first, so what doesn't fit in the cache is the oldest.
 		bytes += Buffer.byteLength(row.postId) + Buffer.byteLength(text) + 60;
-		if (bytes > MAX_CACHE_BYTES) break;
-		book[row.postId] = { text, truncated: text !== row.text };
+		if (bytes > MAX_BOOK_BYTES || !row.postedAt) break;
+		const entry = { text, truncated: text !== row.text };
+		book[row.postId] = entry;
+		const day = dayPart(row.postedAt);
+		days[day] ??= {};
+		days[day][row.postId] = entry;
 	}
-	books.set(locale, { book, at: Date.now() });
-	await cache
-		.set(bookKey(locale), book, {
-			ttl: BOOK_TTL_SECONDS,
-			tags: ["options-traders"],
-		})
-		.catch((error) => console.error("Translations not cached", error));
+	if ((books.get(locale)?.readAt ?? 0) <= readAt)
+		books.set(locale, { book, readAt, at: Date.now() });
+	await bookCaches.get(locale)?.save([readAt, 0], null, days);
+}
+
+const rereads = new Map<Locale, Promise<boolean>>();
+/** When a visit last went without Neon, so an outage doesn't slow every visit after it. */
+const rereadMissedAt = new Map<Locale, number>();
+
+/** Reads the translations from Neon for a visit, which waits two seconds at most. Null when it can't. */
+async function rereadBook(locale: Locale): Promise<Book | null> {
+	if (Date.now() - (rereadMissedAt.get(locale) ?? 0) < REREAD_RETRY_MS)
+		return null;
+	const reread =
+		rereads.get(locale) ??
+		(async () => {
+			try {
+				if (!(await hasTable())) return false;
+				await loadBook(locale);
+				return true;
+			} catch (error) {
+				console.error("Translations not read again", error);
+				return false;
+			} finally {
+				rereads.delete(locale);
+			}
+		})();
+	rereads.set(locale, reread);
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const done = await Promise.race([
+		reread,
+		new Promise<boolean>((resolve) => {
+			timer = setTimeout(resolve, REREAD_WAIT_MS, false);
+		}),
+	]);
+	clearTimeout(timer);
+	if (done) return books.get(locale)?.book ?? null;
+	rereadMissedAt.set(locale, Date.now());
+	return null;
 }
 
 async function bookFor(locale: Locale): Promise<Book> {
 	const known = books.get(locale);
 	if (known && Date.now() - known.at < BOOK_FRESH_MS) return known.book;
-	const cached = bookSchema.safeParse(
-		await cache.get(bookKey(locale)).catch(() => null),
-	);
-	const book = cached.success ? cached.data : (known?.book ?? {});
-	books.set(locale, { book, at: Date.now() });
+	const stored = await bookCaches
+		.get(locale)
+		?.load()
+		.catch(() => null);
+	const cached = z.record(z.string(), bookSchema).safeParse(stored?.parts);
+	const readAt = stored?.age[0] ?? 0;
+	const latest = books.get(locale);
+	// This copy is as new as the cache's, or the cache didn't answer.
+	if (latest && (!cached.success || latest.readAt >= readAt)) {
+		if (latest.readAt > 0) latest.at = Date.now();
+		return latest.book;
+	}
+	// A newer copy with days missing: those days changed, so the older copy of them may hold removed
+	// or outdated translations. Neon has the current ones, and reading it writes them back.
+	if (cached.success && !stored?.complete) {
+		const book = await rereadBook(locale);
+		if (book) return book;
+	}
+	const book: Book = cached.success
+		? Object.assign({}, ...Object.values(cached.data))
+		: {};
+	// With days missing it is never fresh and counts as older than any copy, so the next visit looks
+	// for a whole one. The days it has are the cache's current ones, whichever copy they came from.
+	const whole = cached.success && stored?.complete === true;
+	books.set(locale, {
+		book,
+		readAt: whole ? readAt : 0,
+		at: whole ? Date.now() : 0,
+	});
 	return book;
 }
 
