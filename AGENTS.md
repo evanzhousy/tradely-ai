@@ -19,6 +19,15 @@
 - Exception: the blind [new-user review](ops/agent/new-user-review.md) must not
   read the wiki, the docs or the source first.
 
+## Where work runs
+
+- Write code and run checks in a Claude Code cloud container by default, not on
+  the owner's Mac, which is short of memory. Follow
+  [cloud development](ops/agent/cloud-development.md).
+- Use the Mac only for a check the cloud cannot do, and ask the owner first.
+- The X collector and the Gemini app's schedules stay on the Mac. Development
+  work never starts, stops or reschedules them.
+
 ## Documentation
 
 - **`docs/` is the default for written work.** When a task needs a plan, draft,
@@ -60,7 +69,8 @@ acceptance checks where relevant.
   for a separate user request or confirmation to commit.
 - Keep unrelated user changes out of the commit.
 - Commits stay local. Push or deploy only when the user asks. This also covers
-  `npm run publish` in the `videos/` projects.
+  `npm run publish` in the `videos/` projects. In a cloud container, whose disk is
+  temporary, push finished work to your own branch and open a pull request.
 
 ## Browser verification evidence
 

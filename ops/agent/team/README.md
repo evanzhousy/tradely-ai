@@ -4,6 +4,9 @@ Tradely is run by a producer session and the nested sessions it starts in the Cl
 Each nested session gets one runbook from this folder as its system prompt. The owner makes every
 decision that changes something outside this Mac.
 
+This setup runs on the owner's Mac. Coding and checks now run
+[in the cloud](../cloud-development.md) by default, so use it only when the owner asks for it.
+
 ## Roster
 
 | Role | Session name | Runbook | Works in | When |
